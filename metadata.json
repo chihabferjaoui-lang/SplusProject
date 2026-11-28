@@ -1,0 +1,8 @@
+{
+  "name": "S+ English Academy",
+  "description": "S+ English Academy — Elite Online English Academy website, placement test, booking, student portal, and admin workspace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

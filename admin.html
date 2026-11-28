@@ -1,0 +1,1367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="S+ Academy administrator workspace.">
+  <title>Admin Workspace | S+ Academy</title>
+  <link rel="stylesheet" href="css/portal.css">
+  <link rel="stylesheet" href="css/admin-workspace.css">
+</head>
+<body class="admin-body">
+  <div class="admin-shell">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar" aria-label="Admin sidebar">
+      <a class="admin-sidebar-brand" href="index.html">
+        <span>S+ Academy</span>
+      </a>
+
+      <nav class="admin-nav-container" aria-label="Main modules">
+        <button type="button" class="admin-nav-btn active" data-nav-target="overview">Overview</button>
+
+        <div class="admin-nav-group-title">MODULES</div>
+        <button type="button" class="admin-nav-btn" data-nav-target="customers">Customers</button>
+        <button type="button" class="admin-nav-btn" data-nav-target="era">Era</button>
+        <button type="button" class="admin-nav-btn" data-nav-target="kronos">Kronos</button>
+        <button type="button" class="admin-nav-btn" data-nav-target="genius">Genius · Lessons</button>
+        <button type="button" class="admin-nav-btn" data-nav-target="live_classroom">Live Classroom</button>
+        <button type="button" class="admin-nav-btn" data-nav-target="notifications">Notifications</button>
+
+        <div class="admin-nav-group-title">ACADEMY</div>
+        <button type="button" class="admin-nav-btn" data-nav-target="applications">Applications</button>
+        <button type="button" class="admin-nav-btn" data-nav-target="class_slots">Class slots</button>
+        <button type="button" class="admin-nav-btn" data-nav-target="newsletter">Newsletter</button>
+      </nav>
+
+      <div class="admin-sidebar-footer">
+        <div class="admin-user-pill" data-user-email>admin@splusacademy.com</div>
+        <button type="button" class="admin-signout-btn" data-sign-out>Sign out</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Content -->
+    <main class="admin-main">
+      <div class="admin-toast-message" data-portal-message role="status" aria-live="polite"></div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section class="admin-view-panel" data-admin-panel="overview">
+        <header class="admin-view-header">
+          <div class="admin-view-titles">
+            <h1>Admin workspace</h1>
+            <p>Students, invoices, schedule and lessons in one place.</p>
+          </div>
+          <div class="admin-view-actions">
+            <button type="button" class="btn-sample-toggle active" data-toggle-sample>Sample data</button>
+          </div>
+        </header>
+
+        <div class="admin-stats-row">
+          <div class="admin-stat-card">
+            <div class="stat-val" data-stat="active_students">42</div>
+            <div class="stat-lbl">Active students</div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="stat-val" data-stat="overdue_invoices">3</div>
+            <div class="stat-lbl">Overdue invoices</div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="stat-val" data-stat="sessions_today">6</div>
+            <div class="stat-lbl">Sessions today</div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="stat-val" data-stat="lessons_week">28</div>
+            <div class="stat-lbl">Lessons pushed this week</div>
+          </div>
+        </div>
+
+        <div class="grid-2col-50-50">
+          <!-- Today's Sessions (Kronos) -->
+          <div class="admin-card">
+            <h2 class="admin-card-title">Today's sessions (Kronos)</h2>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Student</th>
+                    <th>Teacher</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody data-tbody="overview_sessions">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Invoices Needing Attention (Era) -->
+          <div class="admin-card">
+            <h2 class="admin-card-title">Invoices needing attention (Era)</h2>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Invoice</th>
+                    <th>Customer</th>
+                    <th>MAD</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody data-tbody="overview_invoices">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: KRONOS -->
+      <section class="admin-view-panel" data-admin-panel="kronos" hidden>
+        <header class="admin-view-header">
+          <div class="admin-view-titles">
+            <h1>Schedule</h1>
+            <p id="kronosWeekSubtitle">Multi-week calendar. Scroll horizontally to browse dates. Past dates are view-only with booking disabled.</p>
+          </div>
+          <div class="admin-view-actions">
+            <div class="kronos-nav-bar">
+              <button type="button" class="table-pagination-btn" id="kronosScrollLeft" title="Scroll earlier">◀ Earlier</button>
+              <button type="button" class="table-pagination-btn" id="kronosTodayBtn" style="font-weight: 700;">Today</button>
+              <button type="button" class="table-pagination-btn" id="kronosScrollRight" title="Scroll later">Later ▶</button>
+              <div style="display: flex; align-items: center; gap: 6px; margin-left: 6px;">
+                <span style="font-size: 12px; color: var(--admin-muted); font-weight: 600;">Jump:</span>
+                <input type="date" id="kronosJumpDate" class="table-search-input" style="width: 140px; padding: 4px 8px; font-size: 12px;">
+              </div>
+            </div>
+            <button type="button" class="btn-sample-toggle active" data-toggle-sample>Sample data</button>
+            <button type="button" class="btn-admin-primary" data-modal-open="book_session">Book session</button>
+          </div>
+        </header>
+
+        <div class="grid-2col-70-30">
+          <!-- Calendar columns container with smooth horizontal scrolling -->
+          <div class="admin-card" style="overflow: hidden;">
+            <div class="kronos-calendar-scroll-wrap" id="kronosScrollContainer">
+              <div class="kronos-week-calendar" id="kronosWeekGrid">
+                <!-- Dynamically populated day columns via renderKronos() -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Teacher hours & Availability -->
+          <div class="admin-card">
+            <h2 class="admin-card-title">Teacher hours</h2>
+            <div style="font-weight: 650; font-size: 14.5px; margin-bottom: 2px;">Chihab · 14.5 h this week</div>
+            <div class="admin-progress-track">
+              <div class="admin-progress-fill" style="width: 72%;"></div>
+            </div>
+            <p style="font-size: 13px; color: var(--admin-muted); margin: 0 0 24px;">3 sessions waiting for approval</p>
+
+            <h2 class="admin-card-title" style="margin-top: 10px;">Availability</h2>
+            <div style="font-size: 14px; font-weight: 500; margin-bottom: 6px;">Mon to Fri, 09:00 to 18:00</div>
+            <p style="font-size: 13px; color: var(--admin-muted); margin: 0 0 26px;">Double bookings are blocked automatically.</p>
+
+            <button type="button" class="btn-admin-primary btn-full" id="btnApproveTimesheet">Approve timesheet</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: GENIUS · LESSONS & COURSE DESIGNER -->
+      <section class="admin-view-panel" data-admin-panel="genius" hidden>
+        <div class="genius-hero-banner">
+          <div>
+            <div class="genius-hero-kicker">✦ Genius Studio</div>
+            <h1>Genius · Lessons &amp; Course Designer</h1>
+            <p>Craft interactive courses with quizzes, word scrambles, 3D flashcards, and speaking challenges—test-play them live and push straight to learners.</p>
+          </div>
+          <div class="genius-hero-actions">
+            <button type="button" class="btn-genius-glass" id="btnGeniusPlayActive">▶ Play Interactive Mode</button>
+            <button type="button" class="btn-genius-glass" id="btnGeniusNewCourse">+ New Course</button>
+            <button type="button" class="btn-genius-white" data-modal-open="new_lesson">+ Create Lesson</button>
+          </div>
+        </div>
+
+        <div class="genius-kpi-strip">
+          <div class="genius-kpi-card">
+            <div class="genius-kpi-icon" style="background:#eef1fd;color:#2f2b96;">📚</div>
+            <div>
+              <div class="genius-kpi-val" id="geniusKpiCourses">0</div>
+              <div class="genius-kpi-lbl">Interactive Courses</div>
+            </div>
+          </div>
+          <div class="genius-kpi-card">
+            <div class="genius-kpi-icon" style="background:#e8f7ee;color:#107548;">🧩</div>
+            <div>
+              <div class="genius-kpi-val" id="geniusKpiLessons">0</div>
+              <div class="genius-kpi-lbl">Lessons in Library</div>
+            </div>
+          </div>
+          <div class="genius-kpi-card">
+            <div class="genius-kpi-icon" style="background:#fef3c7;color:#b45309;">⚡</div>
+            <div>
+              <div class="genius-kpi-val" id="geniusKpiActivities">0</div>
+              <div class="genius-kpi-lbl">Playable Activities</div>
+            </div>
+          </div>
+          <div class="genius-kpi-card">
+            <div class="genius-kpi-icon" style="background:#fce7f3;color:#be123c;">🚀</div>
+            <div>
+              <div class="genius-kpi-val" id="geniusKpiDispatches">0</div>
+              <div class="genius-kpi-lbl">Sent to Learners</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="genius-subtabs-bar">
+          <div class="genius-subtabs" role="tablist" aria-label="Genius workspace sections">
+            <button type="button" class="genius-tab-btn active" data-genius-tab="lessons">
+              Lessons Library <span class="genius-tab-count" id="geniusTabCountLessons">0</span>
+            </button>
+            <button type="button" class="genius-tab-btn" data-genius-tab="courses">
+              Course Designer <span class="genius-tab-count" id="geniusTabCountCourses">0</span>
+            </button>
+            <button type="button" class="genius-tab-btn" data-genius-tab="player">
+              ▶ Interactive Player
+            </button>
+            <button type="button" class="genius-tab-btn" data-genius-tab="dispatches">
+              Sent to Learners <span class="genius-tab-count" id="geniusTabCountDispatches">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- GENIUS TAB 1: LESSONS -->
+        <div data-genius-panel="lessons">
+          <div class="grid-2col-65-35">
+            <!-- Interactive Lessons Grid -->
+            <div class="admin-card">
+              <div class="genius-filter-bar" style="flex-direction:column;align-items:stretch;gap:10px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <div class="genius-view-toggle" role="group" aria-label="Lessons view mode">
+                      <button type="button" class="genius-view-btn active" data-genius-view="path">🗺️ Learning Path</button>
+                      <button type="button" class="genius-view-btn" data-genius-view="grid">▦ Card Grid</button>
+                    </div>
+                    <div class="genius-chip-group" id="geniusLevelFilterChips" aria-label="Filter lessons by CEFR level">
+                      <button type="button" class="genius-chip active" data-genius-level="ALL">All Levels</button>
+                      <button type="button" class="genius-chip" data-genius-level="A2">A2</button>
+                      <button type="button" class="genius-chip" data-genius-level="B1">B1</button>
+                      <button type="button" class="genius-chip" data-genius-level="B2">B2</button>
+                      <button type="button" class="genius-chip" data-genius-level="C1">C1</button>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <input type="search" id="geniusLessonSearch" class="admin-input" placeholder="Search lessons or Cambridge units..." style="max-width:220px;">
+                    <button type="button" class="btn-xs btn-xs-neutral" id="btnRestoreCambridgeCurriculum" title="Add or restore all Cambridge In Use lessons &amp; courses">📚 Cambridge Curriculum</button>
+                  </div>
+                </div>
+                <div class="genius-chip-group" id="geniusTrackFilterChips" aria-label="Filter lessons by Cambridge In Use book">
+                  <button type="button" class="genius-chip active" data-genius-track="ALL">All Cambridge Books</button>
+                  <button type="button" class="genius-chip" data-genius-track="Grammar in Use">📘 Grammar in Use</button>
+                  <button type="button" class="genius-chip" data-genius-track="Pronunciation in Use">🎙️ Pronunciation in Use</button>
+                  <button type="button" class="genius-chip" data-genius-track="Vocabulary in Use">📗 Vocabulary in Use</button>
+                  <button type="button" class="genius-chip" data-genius-track="Idioms & Collocations">📙 Idioms &amp; Collocations</button>
+                </div>
+              </div>
+
+              <div class="genius-lessons-grid" data-tbody="genius_lessons">
+                <!-- Populated dynamically as interactive lesson cards -->
+              </div>
+            </div>
+
+            <!-- Push to learner Card -->
+            <div class="admin-card">
+              <h2 class="admin-card-title">Push Lesson to Learner</h2>
+              <div style="font-weight: 650; font-size: 13px; margin-bottom: 12px; color: var(--admin-muted);" id="geniusSelectedLessonTitle">
+                Selected: Writing Business Emails
+              </div>
+
+              <div class="admin-field-group">
+                <label for="geniusPushLessonName">Lesson name</label>
+                <input type="text" id="geniusPushLessonName" class="admin-input" placeholder="Type or select a lesson name...">
+              </div>
+
+              <div class="admin-field-group">
+                <label for="geniusStudentSelect">Learner (type or choose customer)</label>
+                <input type="text" id="geniusStudentSelect" class="admin-input" list="geniusLearnersDatalist" placeholder="Type learner name or pick customer..." autocomplete="off">
+                <datalist id="geniusLearnersDatalist"></datalist>
+              </div>
+
+              <div class="admin-field-group">
+                <label for="geniusDueDate">Due date</label>
+                <input type="text" id="geniusDueDate" class="admin-input" value="Fri 20 Nov">
+              </div>
+
+              <div style="font-size: 13px; color: var(--admin-muted); margin-top: 14px;">The learner sees this on their dashboard:</div>
+              <div class="genius-preview-box">
+                <div class="genius-preview-title" id="geniusPreviewTitle">New lesson: Writing Business Emails</div>
+                <div class="genius-preview-meta" id="geniusPreviewMeta">About 45 min · due Fri 20 Nov</div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button type="button" class="btn-admin-outline btn-full" id="btnPlaySelectedLesson">▶ Preview &amp; Play Lesson</button>
+                <button type="button" class="btn-admin-primary btn-full" id="btnPushLesson">Push Lesson to Learner</button>
+                <button type="button" class="btn-admin-danger btn-full" id="btnDeleteLesson">Delete Selected Lesson</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GENIUS TAB 2: COURSE DESIGNER -->
+        <div data-genius-panel="courses" hidden>
+          <div class="genius-studio-grid">
+            <!-- Saved Courses List + Fun Templates -->
+            <div class="admin-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <h2 class="admin-card-title" style="margin:0;">Courses</h2>
+                <button type="button" class="btn-xs btn-xs-primary" id="btnCourseCreateQuick">+ Blank</button>
+              </div>
+              <div id="geniusCoursesList" style="display:flex;flex-direction:column;gap:10px;">
+                <!-- Populated dynamically -->
+              </div>
+
+              <div class="genius-template-strip">
+                <div style="font-size:11.5px;font-weight:750;text-transform:uppercase;letter-spacing:0.06em;color:var(--admin-muted);">Cambridge &amp; Fun Templates</div>
+                <button type="button" class="genius-template-btn" data-course-template="cam_grammar">
+                  <strong>📘 Grammar in Use · Full Track</strong>
+                  <span>A2–C1 · Tenses, conditionals, modals &amp; inversion</span>
+                </button>
+                <button type="button" class="genius-template-btn" data-course-template="cam_pronunciation">
+                  <strong>🎙️ Pronunciation in Use · Full Track</strong>
+                  <span>A2–C1 · Minimal pairs, -ed, schwa /ə/ &amp; linking</span>
+                </button>
+                <button type="button" class="genius-template-btn" data-course-template="cam_vocabulary">
+                  <strong>📗 Vocabulary &amp; Idioms in Use</strong>
+                  <span>A2–C1 · Collocations, phrasal verbs &amp; idioms</span>
+                </button>
+                <button type="button" class="genius-template-btn" data-course-template="speaking">
+                  <strong>🎤 Speaking Confidence Quest</strong>
+                  <span>B1–B2 · Flashcards, speaking timer &amp; debate challenges</span>
+                </button>
+                <button type="button" class="genius-template-btn" data-course-template="business">
+                  <strong>💼 Executive Pitch &amp; Meetings</strong>
+                  <span>B2–C1 · Real meeting roleplays, idioms &amp; email sprint</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Course Studio Editor -->
+            <div class="admin-card" id="geniusCourseEditorCard">
+              <div class="genius-course-banner theme-indigo" id="geniusCourseBanner">
+                <div>
+                  <div style="font-size:12px;font-weight:700;opacity:0.85;text-transform:uppercase;letter-spacing:0.06em;" id="courseBannerMeta">B1 · Business English</div>
+                  <div style="font-size:20px;font-weight:800;margin-top:2px;" id="courseBannerTitle">Business English Essentials</div>
+                  <div style="font-size:12.5px;opacity:0.9;margin-top:4px;" id="courseBannerStats">2 modules · 2 interactive activities · 180 XP total</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <button type="button" class="btn-genius-white" id="btnPlaySelectedCourse">▶ Play &amp; Test Course</button>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                  <h2 class="admin-card-title" style="margin:0;">Course Studio</h2>
+                  <div class="genius-theme-dots" aria-label="Course theme color">
+                    <button type="button" class="genius-theme-dot active" data-course-theme="indigo" style="background:#3d35b8;" title="Indigo"></button>
+                    <button type="button" class="genius-theme-dot" data-course-theme="teal" style="background:#0e8d8f;" title="Teal"></button>
+                    <button type="button" class="genius-theme-dot" data-course-theme="amber" style="background:#d97706;" title="Amber"></button>
+                    <button type="button" class="genius-theme-dot" data-course-theme="rose" style="background:#e11d48;" title="Rose"></button>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" class="btn-admin-primary" id="btnSaveCourse">Save Course</button>
+                  <button type="button" class="btn-admin-danger" id="btnDeleteCourse">Delete Course</button>
+                </div>
+              </div>
+
+              <input type="hidden" id="courseEditId">
+              <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;">
+                <div class="admin-field-group">
+                  <label for="courseTitleInput">Course Title</label>
+                  <input type="text" id="courseTitleInput" class="admin-input" placeholder="e.g. Business English Mastery">
+                </div>
+                <div class="admin-field-group">
+                  <label for="courseLevelSelect">Level (CEFR)</label>
+                  <select id="courseLevelSelect" class="admin-select">
+                    <option value="A1">A1</option>
+                    <option value="A2">A2</option>
+                    <option value="B1" selected>B1</option>
+                    <option value="B2">B2</option>
+                    <option value="C1">C1</option>
+                    <option value="C2">C2</option>
+                  </select>
+                </div>
+                <div class="admin-field-group">
+                  <label for="courseProgramInput">Program</label>
+                  <input type="text" id="courseProgramInput" class="admin-input" placeholder="Business English">
+                </div>
+              </div>
+
+              <div class="admin-field-group">
+                <label for="courseDescInput">Course Overview &amp; Objectives</label>
+                <textarea id="courseDescInput" class="admin-input" rows="2" placeholder="Describe what the learner will achieve in this course..."></textarea>
+              </div>
+
+              <!-- 1. Course Modules / Lessons -->
+              <div class="genius-builder-section">
+                <div class="genius-builder-head">
+                  <h3>1. Course Modules &amp; Storyline</h3>
+                  <span style="font-size:12px;color:var(--admin-muted);">Learners earn +50 XP per completed module</span>
+                </div>
+                <div id="courseLessonsBuilderList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+                <div style="display:grid;grid-template-columns:1.6fr 0.8fr 1.8fr auto;gap:8px;align-items:end;">
+                  <div>
+                    <label style="font-size:11.5px;color:var(--admin-muted);display:block;margin-bottom:4px;" for="courseAddLessonTitle">Module Title</label>
+                    <input type="text" id="courseAddLessonTitle" class="admin-input" placeholder="e.g. Module 1: Formal Emails">
+                  </div>
+                  <div>
+                    <label style="font-size:11.5px;color:var(--admin-muted);display:block;margin-bottom:4px;" for="courseAddLessonDuration">Duration</label>
+                    <input type="text" id="courseAddLessonDuration" class="admin-input" placeholder="45 min" value="45 min">
+                  </div>
+                  <div>
+                    <label style="font-size:11.5px;color:var(--admin-muted);display:block;margin-bottom:4px;" for="courseAddLessonNotes">Key Takeaways / Teaching Notes</label>
+                    <input type="text" id="courseAddLessonNotes" class="admin-input" placeholder="Key phrases, grammar tips, or warm-up...">
+                  </div>
+                  <button type="button" class="btn-admin-outline" id="btnAddLessonToCourse">+ Add Module</button>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;">
+                  <div>
+                    <label style="font-size:11.5px;color:var(--admin-muted);display:block;margin-bottom:4px;" for="courseLinkLessonSelect">Or insert an existing / imported lesson from Library (keeps original visual material):</label>
+                    <select id="courseLinkLessonSelect" class="admin-select"></select>
+                  </div>
+                  <button type="button" class="btn-admin-outline" id="btnLinkLessonToCourse">+ Insert Library Lesson</button>
+                </div>
+              </div>
+
+              <!-- 2. Interactive Games & Exercises -->
+              <div class="genius-builder-section">
+                <div class="genius-builder-head">
+                  <h3>2. Interactive Activities &amp; Challenges</h3>
+                  <button type="button" class="btn-xs btn-xs-primary" id="btnFillExExample">✨ Fill Fun Example</button>
+                </div>
+                <div id="courseExercisesBuilderList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+                <div style="display:grid;grid-template-columns:1.2fr 2fr 1.8fr auto;gap:8px;align-items:end;">
+                  <div>
+                    <label style="font-size:11.5px;color:var(--admin-muted);display:block;margin-bottom:4px;" for="courseAddExType">Activity Type</label>
+                    <select id="courseAddExType" class="admin-select">
+                      <option value="Multiple Choice">Multiple Choice Quiz</option>
+                      <option value="Fill in the Blank">Fill in the Blank (Tiles)</option>
+                      <option value="Word Scramble">Word Scramble</option>
+                      <option value="Match Pairs">Match Pairs (Tap Match)</option>
+                      <option value="Flashcard Flip">3D Flashcard Flip</option>
+                      <option value="Speaking Task">Speaking Challenge (Timer)</option>
+                      <option value="Writing Prompt">Writing Sprint</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="font-size:11.5px;color:var(--admin-muted);display:block;margin-bottom:4px;" for="courseAddExPrompt">Question / Prompt / Front</label>
+                    <input type="text" id="courseAddExPrompt" class="admin-input" placeholder="e.g. Which closing fits a formal client email?">
+                  </div>
+                  <div>
+                    <label style="font-size:11.5px;color:var(--admin-muted);display:block;margin-bottom:4px;" for="courseAddExAnswer">Options / Answer / Back</label>
+                    <input type="text" id="courseAddExAnswer" class="admin-input" placeholder="A) Best regards,  B) See ya!  C) Later -> Answer: A">
+                  </div>
+                  <button type="button" class="btn-admin-outline" id="btnAddExToCourse">+ Add Activity</button>
+                </div>
+                <div id="courseExHelperTip" style="font-size:12px;color:var(--admin-muted);margin-top:8px;">
+                  Tip: Use <code>A) ... B) ... C) ... -&gt; Answer: A</code> for quizzes so learners get instant graded feedback!
+                </div>
+              </div>
+
+              <!-- 3. Send Whole Course to Learner -->
+              <div class="genius-builder-section" style="background:#f5f3ff;border-color:#ddd6fe;">
+                <h3 style="margin:0 0 10px 0;font-size:15px;font-weight:750;">3. Send Entire Interactive Course to Learner</h3>
+                <div style="display:grid;grid-template-columns:1.5fr 1fr auto;gap:10px;align-items:end;">
+                  <div>
+                    <label style="font-size:12px;color:var(--admin-muted);display:block;margin-bottom:4px;" for="courseSendStudentSelect">Select Learner (type or choose customer)</label>
+                    <input type="text" id="courseSendStudentSelect" class="admin-input" list="geniusLearnersDatalist" placeholder="Type learner name or pick customer..." autocomplete="off">
+                  </div>
+                  <div>
+                    <label style="font-size:12px;color:var(--admin-muted);display:block;margin-bottom:4px;" for="courseSendDueDate">Due / Start Date</label>
+                    <input type="text" id="courseSendDueDate" class="admin-input" value="Fri 20 Nov">
+                  </div>
+                  <button type="button" class="btn-admin-primary" id="btnSendWholeCourse">🚀 Send Whole Course</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GENIUS TAB 3: INTERACTIVE PLAYER (GAME MODE) -->
+        <div data-genius-panel="player" hidden>
+          <div class="genius-player-shell">
+            <div class="genius-player-hud">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="duo-exit-btn" id="btnPlayerExit" title="Back to Learning Path" aria-label="Exit player">✕</button>
+                <label for="geniusPlayerPicker" style="font-size:13px;font-weight:700;color:var(--admin-text);">Lesson:</label>
+                <select id="geniusPlayerPicker" class="admin-select" style="width:auto;min-width:240px;"></select>
+                <button type="button" class="btn-admin-outline" id="btnPlayerRestart">↻ Restart</button>
+                <button type="button" class="btn-admin-outline" id="btnPlayerSoundToggle" title="Toggle sound effects" aria-pressed="true">🔊 SFX</button>
+              </div>
+              <div class="genius-hud-stats">
+                <span class="genius-hud-pill hearts" id="geniusHudHearts" title="Remaining Hearts">❤️ 5</span>
+                <span class="genius-hud-pill xp" id="geniusHudXp">⚡ 0 XP</span>
+                <span class="genius-hud-pill streak" id="geniusHudStreak">🔥 0</span>
+                <span class="genius-hud-pill step" id="geniusHudStep">1 / 1</span>
+              </div>
+            </div>
+
+            <div class="genius-player-progress-track" aria-label="Course completion progress">
+              <div class="genius-player-progress-fill" id="geniusPlayerProgressFill" style="width:0%;"></div>
+            </div>
+
+            <div id="geniusPlayerStage">
+              <!-- Interactive module/activity/victory view rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- GENIUS TAB 4: SENT TO LEARNERS -->
+        <div data-genius-panel="dispatches" hidden>
+          <div class="admin-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h2 class="admin-card-title" style="margin:0;">Dispatched Lessons &amp; Courses</h2>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Learner</th>
+                    <th>Type</th>
+                    <th>Title</th>
+                    <th>Contents</th>
+                    <th>Due Date</th>
+                    <th>Sent At</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody data-tbody="genius_dispatches">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3B: LIVE CLASSROOM (ZOOM-INTEGRATED) -->
+      <section class="admin-view-panel" data-admin-panel="live_classroom" hidden>
+        <div class="genius-hero-banner" style="background:linear-gradient(135deg,#0f172a,#3124a8 58%,#11a3a5);">
+          <div>
+            <div class="genius-hero-kicker">🎥 S+ Integrated Video Studio</div>
+            <h1>Live Classroom · Zoom-Style Teaching</h1>
+            <p>Host live HD video lessons right inside S+ Academy—complete with screen sharing, synced whiteboard, waiting room security, and live Cambridge lesson &amp; quiz projection.</p>
+          </div>
+          <div class="genius-hero-actions">
+            <button type="button" class="btn-genius-white" id="btnInstantLiveClass">🎥 Start Instant Live Class</button>
+          </div>
+        </div>
+
+        <div class="grid-2col-65-35" style="margin-top:20px;">
+          <!-- Active & Scheduled Live Rooms -->
+          <div class="admin-card">
+            <div class="table-header-flex">
+              <div>
+                <h2 class="admin-card-title" style="margin:0;">Active &amp; Scheduled Classrooms</h2>
+                <p style="font-size:13px;color:var(--admin-muted);margin:4px 0 0;">Live rooms update in real time across teacher and student portals.</p>
+              </div>
+              <button type="button" class="btn-xs btn-xs-neutral" id="btnRefreshLiveRooms">↻ Refresh</button>
+            </div>
+            <div id="liveRoomsList" class="live-rooms-list" style="margin-top:14px;">
+              <!-- Populated dynamically from /api/live-rooms -->
+            </div>
+          </div>
+
+          <!-- Create / Launch Room Form -->
+          <div class="admin-card">
+            <h2 class="admin-card-title">Create &amp; Launch Live Class</h2>
+            <form id="formCreateLiveRoom">
+              <div class="admin-field-group">
+                <label for="liveRoomTitle">Class Title (optional)</label>
+                <input type="text" id="liveRoomTitle" class="admin-input" placeholder="e.g. B1 Present Perfect &amp; Pronunciation Live">
+              </div>
+              <div class="admin-field-group">
+                <label for="liveRoomProgram">Program / Track</label>
+                <select id="liveRoomProgram" class="admin-select">
+                  <option value="Cambridge Grammar in Use">Cambridge Grammar in Use</option>
+                  <option value="Cambridge Pronunciation in Use">Cambridge Pronunciation in Use</option>
+                  <option value="Cambridge Vocabulary in Use">Cambridge Vocabulary in Use</option>
+                  <option value="Business English">Business English</option>
+                  <option value="Exam Preparation">Exam Preparation (IELTS / TOEFL)</option>
+                  <option value="Day-to-Day English">Day-to-Day English</option>
+                  <option value="Private Tutoring">Private Tutoring</option>
+                </select>
+              </div>
+              <div class="admin-field-group">
+                <label for="liveRoomLessonSelect">Pre-load S+ / Cambridge Lesson on Stage (optional)</label>
+                <select id="liveRoomLessonSelect" class="admin-select">
+                  <option value="">None (Video &amp; Whiteboard only)</option>
+                </select>
+              </div>
+              <div class="admin-field-group">
+                <label for="liveRoomCodeInput">Room Code (auto or randomized)</label>
+                <div class="live-code-row">
+                  <input type="text" id="liveRoomCodeInput" class="admin-input" placeholder="Auto-generated (e.g. SPLUS-8K2M)" maxlength="24">
+                  <button type="button" class="btn-admin-outline live-btn-randomize" id="btnAdminRandomizeRoomCode" title="Generate a new random room code">🎲 Randomize</button>
+                </div>
+              </div>
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--admin-text);margin:10px 0 16px;cursor:pointer;">
+                <input type="checkbox" id="liveRoomWaitingRoom" style="width:auto;min-height:auto;">
+                Enable Waiting Room (admit students manually)
+              </label>
+              <button type="submit" class="btn-admin-primary btn-full">🎥 Launch Live Classroom</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ERA (INVOICES) -->
+      <section class="admin-view-panel" data-admin-panel="era" hidden>
+        <header class="admin-view-header">
+          <div class="admin-view-titles">
+            <h1>Invoices</h1>
+            <p>Every invoice is tied to a customer number. Sample data.</p>
+          </div>
+          <div class="admin-view-actions">
+            <button type="button" class="btn-sample-toggle active" data-toggle-sample>Sample data</button>
+            <button type="button" class="btn-admin-primary" data-modal-open="new_invoice">New invoice</button>
+          </div>
+        </header>
+
+        <div class="admin-stats-row">
+          <div class="admin-stat-card">
+            <div class="stat-val" data-stat="era_outstanding">1,900</div>
+            <div class="stat-lbl">Outstanding (MAD)</div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="stat-val" data-stat="era_paid_month">12,350</div>
+            <div class="stat-lbl">Paid this month (MAD)</div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="stat-val" data-stat="era_overdue">1</div>
+            <div class="stat-lbl">Overdue</div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="stat-val" data-stat="era_reminders">5</div>
+            <div class="stat-lbl">Reminders scheduled</div>
+          </div>
+        </div>
+
+        <div class="grid-2col-70-30">
+          <!-- Invoices table -->
+          <div class="admin-card">
+            <div class="table-header-flex">
+              <h2 class="admin-card-title">Invoices List</h2>
+              <input type="text" class="table-search-input" placeholder="Search invoices..." data-search-table="era_invoices">
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Invoice</th>
+                    <th>Customer no.</th>
+                    <th>Name</th>
+                    <th>Program</th>
+                    <th>MAD</th>
+                    <th>Due</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody data-tbody="era_invoices">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+            <div class="table-pagination-bar" data-pagination="era_invoices"></div>
+          </div>
+
+          <!-- Customer Detail Card -->
+          <div class="admin-card" id="eraCustomerCard">
+            <div class="customer-detail-title" id="eraCustNumber">Customer C-000017</div>
+            <div class="customer-detail-name" id="eraCustName">Sara B.</div>
+            <div class="customer-detail-meta" id="eraCustMeta">
+              14 Example Street, Casablanca<br>
+              +212 600 000 000<br>
+              sara@example.com
+            </div>
+
+            <div class="admin-card-title" style="margin-bottom: 12px; font-size: 15.5px;">Reminders</div>
+            <div class="customer-reminders-list" id="eraCustReminders">
+              <div>Due-date reminder, sent 9 Nov</div>
+              <div>Overdue notice, scheduled 13 Nov</div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <button type="button" class="btn-admin-primary btn-full" id="btnRecordPayment">Record payment</button>
+              <button type="button" class="btn-admin-outline btn-full" id="btnSendReminder">Send reminder</button>
+              <button type="button" class="btn-admin-primary btn-full" id="btnViewArabicInvoice" style="background: #117a4d; border-color: #117a4d;">View / Edit Invoice (فاتورة)</button>
+              <button type="button" class="btn-admin-danger btn-full" id="btnDeleteInvoice">Delete invoice</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: CUSTOMERS -->
+      <section class="admin-view-panel" data-admin-panel="customers" hidden>
+        <header class="admin-view-header">
+          <div class="admin-view-titles">
+            <h1>Customers</h1>
+            <p>Profiles registered with institutional and billing identification numbers.</p>
+          </div>
+          <div class="admin-view-actions">
+            <button type="button" class="btn-admin-primary" data-modal-open="new_customer">+ New customer</button>
+          </div>
+        </header>
+
+        <div class="admin-card">
+          <div class="admin-table-toolbar" style="display:flex;align-items:center;gap:10px;padding:10px 0 6px;">
+            <input type="search" id="searchCustomers" class="admin-input" placeholder="Search name, email, city…" style="max-width:280px;padding:7px 12px;font-size:13px;" autocomplete="off">
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Customer No.</th>
+                  <th>Student Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>City</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody data-tbody="customers_list">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+          <div id="paginationCustomers" class="pagination-bar"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: NOTIFICATIONS -->
+      <section class="admin-view-panel" data-admin-panel="notifications" hidden>
+        <header class="admin-view-header">
+          <div class="admin-view-titles">
+            <h1>Notifications &amp; Reminders</h1>
+            <p>Queue and dispatch log for lesson reminders, invoice notices, and in-app updates.</p>
+          </div>
+          <div class="admin-view-actions">
+            <button type="button" class="btn-sample-toggle active" data-toggle-sample>Sample data</button>
+          </div>
+        </header>
+
+        <div class="admin-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Target</th>
+                  <th>Channel</th>
+                  <th>Topic</th>
+                  <th>Scheduled For</th>
+                  <th>Attempts</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody data-tbody="notifications_list">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: APPLICATIONS (Student & Teacher) -->
+      <section class="admin-view-panel" data-admin-panel="applications" hidden>
+        <header class="admin-view-header">
+          <div class="admin-view-titles">
+            <h1>Applications</h1>
+            <p>Review submitted admissions for students and teaching candidate profiles.</p>
+          </div>
+          <div class="admin-view-actions">
+            <button type="button" class="btn-sample-toggle active" data-toggle-sample>Sample data</button>
+          </div>
+        </header>
+
+        <div class="admin-card" style="margin-bottom: 24px;">
+          <div class="table-header-flex">
+            <h2 class="admin-card-title">Online booking requests (حجوزات الموقع المباشرة)</h2>
+            <input type="text" class="table-search-input" placeholder="Search bookings..." data-search-table="booking_requests">
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Reference</th>
+                  <th>Student Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Program</th>
+                  <th>Preferred Date &amp; Time</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody data-tbody="booking_requests">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+          <div class="table-pagination-bar" data-pagination="booking_requests"></div>
+        </div>
+
+        <div class="admin-card" style="margin-bottom: 24px;">
+          <div class="table-header-flex">
+            <h2 class="admin-card-title">Student applications</h2>
+            <input type="text" class="table-search-input" placeholder="Search applications..." data-search-table="student_applications">
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Program</th>
+                  <th>Level</th>
+                  <th>Status</th>
+                  <th>Submitted</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody data-tbody="student_applications">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+          <div class="table-pagination-bar" data-pagination="student_applications"></div>
+        </div>
+
+        <div class="admin-card">
+          <div class="table-header-flex">
+            <h2 class="admin-card-title">Teacher applications</h2>
+            <input type="text" class="table-search-input" placeholder="Search teachers..." data-search-table="teacher_applications">
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Country</th>
+                  <th>Specialization</th>
+                  <th>Status</th>
+                  <th>Submitted</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody data-tbody="teacher_applications">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+          <div class="table-pagination-bar" data-pagination="teacher_applications"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 8: CLASS SLOTS -->
+      <section class="admin-view-panel" data-admin-panel="class_slots" hidden>
+        <header class="admin-view-header">
+          <div class="admin-view-titles">
+            <h1>Class slots</h1>
+            <p>Configure course capacity and available lesson time slots.</p>
+          </div>
+          <div class="admin-view-actions">
+            <button type="button" class="btn-sample-toggle active" data-toggle-sample>Sample data</button>
+          </div>
+        </header>
+
+        <div class="admin-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Program</th>
+                  <th>Starts (Local)</th>
+                  <th>Ends (Local)</th>
+                  <th>Capacity</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody data-tbody="class_slots">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 9: NEWSLETTER -->
+      <section class="admin-view-panel" data-admin-panel="newsletter" hidden>
+        <header class="admin-view-header">
+          <div class="admin-view-titles">
+            <h1>Newsletter Subscribers</h1>
+            <p>Consent-verified opt-in subscribers from the academy portal.</p>
+          </div>
+          <div class="admin-view-actions">
+            <button type="button" class="btn-sample-toggle active" data-toggle-sample>Sample data</button>
+          </div>
+        </header>
+
+        <div class="admin-card">
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Email</th>
+                  <th>Consent Recorded</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody data-tbody="newsletter_subscribers">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <!-- Modal: Edit Session -->
+  <div class="admin-modal-backdrop" id="modalEditSession" hidden>
+    <div class="admin-modal-card">
+      <div class="admin-modal-header">
+        <h2>Edit / Approve Session (Kronos)</h2>
+        <button type="button" class="admin-modal-close" data-modal-close>&times;</button>
+      </div>
+      <form id="formEditSession">
+        <input type="hidden" id="editSessionId">
+        <input type="hidden" id="editSessionDay">
+        <div class="admin-field-group">
+          <label>Student / Group Name</label>
+          <input type="text" id="editSessionStudent" class="admin-input" required>
+        </div>
+        <div class="admin-field-group">
+          <label>Program / Subject</label>
+          <input type="text" id="editSessionProgram" class="admin-input" required>
+        </div>
+        <div class="admin-field-group">
+          <label>Session Date</label>
+          <input type="date" id="editSessionDate" class="admin-input" required>
+        </div>
+        <div class="admin-field-group">
+          <label>Time</label>
+          <input type="text" id="editSessionTime" class="admin-input" required>
+        </div>
+        <div class="admin-field-group">
+          <label>Status</label>
+          <select id="editSessionStatus" class="admin-select">
+            <option value="Confirmed">Confirmed</option>
+            <option value="Pending">Pending Approval</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 14px;">
+          <button type="submit" class="btn-admin-primary" style="flex: 1;">Save Changes</button>
+          <button type="button" class="btn-admin-danger" id="btnModalDeleteSession" style="flex: 1;">Delete Session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Book Session -->
+  <div class="admin-modal-backdrop" id="modalBookSession" hidden>
+    <div class="admin-modal-card">
+      <div class="admin-modal-header">
+        <h2>Book New Session (Kronos)</h2>
+        <button type="button" class="admin-modal-close" data-modal-close>&times;</button>
+      </div>
+      <form id="formBookSession">
+        <div class="admin-field-group">
+          <label>Student / Group Name</label>
+          <input type="text" id="sessionStudentName" class="admin-input" placeholder="e.g. Sara B. or Exam Prep Group" required>
+        </div>
+        <div class="admin-field-group">
+          <label>Program / Subject</label>
+          <input type="text" id="sessionProgram" class="admin-input" placeholder="e.g. Business English, Tutoring" required>
+        </div>
+        <div class="admin-field-group">
+          <label>Session Date</label>
+          <input type="date" id="sessionDate" class="admin-input" required>
+          <span style="font-size: 11.5px; color: var(--admin-muted); margin-top: 4px; display: block;">Booking is restricted to today and future dates. Past dates are disabled.</span>
+        </div>
+        <div class="admin-field-group">
+          <label>Time</label>
+          <input type="text" id="sessionTime" class="admin-input" placeholder="e.g. 15:30" required>
+        </div>
+        <div class="admin-field-group">
+          <label>Teacher</label>
+          <input type="text" id="sessionTeacher" class="admin-input" value="Chihab" required>
+        </div>
+        <button type="submit" class="btn-admin-primary btn-full" style="margin-top: 10px;">Confirm Session</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Create Lesson & Exercise Designer -->
+  <div class="admin-modal-backdrop" id="modalNewLesson" hidden>
+    <div class="admin-modal-card" style="width:min(640px, calc(100% - 32px));max-height:90vh;overflow-y:auto;">
+      <div class="admin-modal-header">
+        <h2>Create Lesson &amp; Exercises (Genius)</h2>
+        <button type="button" class="admin-modal-close" data-modal-close>&times;</button>
+      </div>
+      <form id="formNewLesson">
+        <div class="genius-import-dropzone" id="newLessonDropzone">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <label for="newLessonFileInput" style="font-weight:750;font-size:13.5px;color:var(--admin-primary);margin:0;">Import Lesson Material (PDF, Book Page Images, HTML, Markdown, or JSON)</label>
+            <button type="button" class="btn-xs btn-xs-neutral" id="btnClearLessonImport" hidden>Clear import</button>
+          </div>
+          <p style="font-size:12px;color:var(--admin-muted);margin:0 0 10px 0;">Upload a multi-page PDF, textbook page photo(s), HTML worksheet, or lesson file. Genius builds a website-compatible lesson that keeps the original layout and visuals completely faithful—never converting it into plain text.</p>
+          <input type="file" id="newLessonFileInput" class="admin-input" accept="image/*,video/*,.pdf,.html,.htm,.md,.txt,.json" multiple style="padding:6px;background:#fff;">
+          <div id="newLessonOcrStatus" style="font-size:12px;color:var(--admin-primary);margin-top:8px;display:none;font-weight:600;"></div>
+          <div id="newLessonFilePreview" style="margin-top:10px;display:none;"></div>
+        </div>
+
+        <div class="admin-field-group">
+          <label>How do you want to create this lesson?</label>
+          <select id="newLessonFormat" class="admin-select" required>
+            <option value="Structured Lesson + Exercises">Structured Lesson + Exercises</option>
+            <option value="Imported Book Page / File">Imported Book Page / File</option>
+            <option value="Speaking & Conversation Practice">Speaking &amp; Conversation Practice</option>
+            <option value="Grammar & Vocabulary Drill">Grammar &amp; Vocabulary Drill</option>
+            <option value="Reading & Comprehension">Reading &amp; Comprehension</option>
+            <option value="Writing Workshop">Writing Workshop</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;">
+          <div class="admin-field-group">
+            <label>Lesson Title</label>
+            <input type="text" id="newLessonTitle" class="admin-input" placeholder="e.g. Negotiation Techniques" required>
+          </div>
+          <div class="admin-field-group">
+            <label>Level (CEFR)</label>
+            <select id="newLessonLevel" class="admin-select" required>
+              <option value="A1">A1 - Beginner</option>
+              <option value="A2">A2 - Elementary</option>
+              <option value="B1" selected>B1 - Intermediate</option>
+              <option value="B2">B2 - Upper Intermediate</option>
+              <option value="C1">C1 - Advanced</option>
+              <option value="C2">C2 - Mastery</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="admin-field-group">
+            <label>Program</label>
+            <input type="text" id="newLessonProgram" class="admin-input" value="Business English" required>
+          </div>
+          <div class="admin-field-group">
+            <label>Estimated Duration (e.g. 45 min)</label>
+            <input type="text" id="newLessonDuration" class="admin-input" value="45 min" required>
+          </div>
+        </div>
+        <div class="admin-field-group">
+          <label>Lesson Content / Teaching Notes</label>
+          <textarea id="newLessonNotes" class="admin-input" rows="2" placeholder="Explain the topic, rules, vocabulary, or instructions for the learner..."></textarea>
+        </div>
+
+        <div class="genius-video-upload-box" id="newLessonVideoDropzone">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <label for="newLessonVideoInput" style="font-weight:750;font-size:13.5px;color:#1d4ed8;margin:0;">🎬 Lesson Video (Upload MP4 / WebM / MOV or Paste Link)</label>
+            <button type="button" class="btn-xs btn-xs-neutral" id="btnClearLessonVideo" hidden>Remove video</button>
+          </div>
+          <p style="font-size:12px;color:var(--admin-muted);margin:0 0 8px 0;">Attach an explanatory video, pronunciation clip, or roleplay recording directly to this lesson.</p>
+          <div class="genius-video-upload-inputs">
+            <input type="file" id="newLessonVideoInput" class="admin-input" accept="video/mp4,video/webm,video/quicktime,video/*" style="padding:6px;background:#fff;">
+            <input type="url" id="newLessonVideoUrl" class="admin-input" placeholder="Or paste YouTube / Vimeo / MP4 URL...">
+          </div>
+          <div id="newLessonVideoStatus" style="font-size:12px;color:#1d4ed8;margin-top:6px;display:none;font-weight:600;"></div>
+          <div id="newLessonVideoPreview" style="margin-top:10px;display:none;"></div>
+        </div>
+
+        <div style="margin-top:12px;padding:12px;background:#f8fafc;border:1px solid var(--admin-border);border-radius:10px;">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">Design Exercises for this Lesson</div>
+          <div id="newLessonExercisesList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px;align-items:end;">
+            <div>
+              <label style="font-size:11px;color:var(--admin-muted);display:block;margin-bottom:3px;">Type</label>
+              <select id="lessonExType" class="admin-select">
+                <option value="Multiple Choice">Multiple Choice</option>
+                <option value="Fill in the Blank">Fill in the Blank</option>
+                <option value="Word Scramble">Word Scramble</option>
+                <option value="Match Pairs">Match Pairs</option>
+                <option value="Flashcard Flip">Flashcard Flip</option>
+                <option value="Writing Prompt">Writing Prompt</option>
+                <option value="Speaking Task">Speaking Task</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;color:var(--admin-muted);display:block;margin-bottom:3px;">Question / Prompt</label>
+              <input type="text" id="lessonExPrompt" class="admin-input" placeholder="Exercise question...">
+            </div>
+            <button type="button" class="btn-admin-outline" id="btnAddLessonEx">+ Add</button>
+          </div>
+          <div style="margin-top:6px;">
+            <input type="text" id="lessonExAnswer" class="admin-input" placeholder="Options / Answer key (e.g. A) ... B) ... -> Answer: A)">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-admin-primary btn-full" style="margin-top: 14px;">Save Lesson &amp; Exercises</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: New Invoice -->
+  <div class="admin-modal-backdrop" id="modalNewInvoice" hidden>
+    <div class="admin-modal-card">
+      <div class="admin-modal-header">
+        <h2>Generate Invoice (Era)</h2>
+        <button type="button" class="admin-modal-close" data-modal-close>&times;</button>
+      </div>
+      <form id="formNewInvoice">
+        <div class="admin-field-group">
+          <label>Student Name</label>
+          <input type="text" id="invStudentName" class="admin-input" placeholder="e.g. Sara B." required>
+        </div>
+        <div class="admin-field-group">
+          <label>Program</label>
+          <input type="text" id="invProgram" class="admin-input" value="Business English" required>
+        </div>
+        <div class="admin-field-group">
+          <label>Total Amount (MAD)</label>
+          <input type="number" id="invAmount" class="admin-input" value="800" min="50" step="50" required>
+        </div>
+        <div class="admin-field-group">
+          <label>Due Date</label>
+          <input type="text" id="invDueDate" class="admin-input" value="25 Nov" required>
+        </div>
+        <button type="submit" class="btn-admin-primary btn-full" style="margin-top: 10px;">Generate Invoice</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Official Arabic Invoice Template (فاتورة) -->
+  <div class="admin-modal-backdrop" id="modalArabicInvoice" hidden>
+    <div class="admin-modal-card" style="width: min(840px, calc(100% - 32px)); max-height: 95vh; padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+      <!-- Modal Header / Actions -->
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;">
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <span style="font-weight: 750; color: #1e293b; font-size: 16px;">نموذج فاتورة رسمية (Editable Official Invoice)</span>
+          <span style="font-size: 12px; color: #64748b;">(انقر على أي نص أو رقم لتعديله مباشرة)</span>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button type="button" class="btn-admin-primary" style="padding: 7px 16px; font-size: 13px; background: #107548;" id="btnSaveArabicInvoice">حفظ في Era (Save Changes)</button>
+          <button type="button" class="btn-admin-outline" style="padding: 7px 16px; font-size: 13px;" onclick="window.print()">طباعة / Print PDF</button>
+          <button type="button" class="admin-modal-close" data-modal-close style="font-size: 24px;">&times;</button>
+        </div>
+      </div>
+
+      <!-- Printable Invoice Sheet -->
+      <div id="printableInvoiceArea" class="arabic-invoice-sheet" dir="rtl" style="padding: 36px 44px; background: #ffffff; overflow-y: auto; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; color: #1e293b;">
+        <!-- Top Row -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
+          <!-- Brand Logo -->
+          <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-start;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #fff; width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 850; font-size: 22px;">
+                S+
+              </div>
+              <div>
+                <div style="font-weight: 800; font-size: 19px; color: #3b28cc;">S+ English Course</div>
+                <div style="font-size: 11px; color: #64748b;">Elite Online Academy</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Invoice Details -->
+          <div style="text-align: left; min-width: 270px;">
+            <div style="font-size: 22px; font-weight: 800; color: #1e293b; margin-bottom: 12px;">
+              فاتورة # <span contenteditable="true" id="invModalId" class="editable-field">INV-0042</span>
+            </div>
+            <table style="width: 100%; font-size: 13px; text-align: left; border-collapse: collapse;">
+              <tr>
+                <td style="color: #64748b; padding: 4px 0;">تاريخ الدفع:</td>
+                <td style="font-weight: 600; text-align: left; padding: 4px 0;"><span contenteditable="true" id="invModalDate" class="editable-field">12/11/2026</span></td>
+              </tr>
+              <tr>
+                <td style="color: #64748b; padding: 4px 0;">آخر موعد للدفع:</td>
+                <td style="font-weight: 600; text-align: left; padding: 4px 0;"><span contenteditable="true" id="invModalDueDate" class="editable-field">19/11/2026</span></td>
+              </tr>
+              <tr>
+                <td style="color: #64748b; padding: 4px 0;">الرصيد المستحق:</td>
+                <td style="font-weight: 600; text-align: left; padding: 4px 0;"><span contenteditable="true" id="invModalBalance" class="editable-field">0.00 MAD</span></td>
+              </tr>
+            </table>
+            <div style="background: #f1f3f7; padding: 8px 12px; border-radius: 6px; margin-top: 8px; display: flex; justify-content: space-between; font-weight: 800; font-size: 15px;">
+              <span>المبلغ الواجب دفعه:</span>
+              <span><span contenteditable="true" id="invModalAmountDue" class="editable-field">800,00</span> MAD</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Name -->
+        <div style="margin-bottom: 24px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0;">
+          <span style="font-size: 14px; color: #64748b;">اسم المستخدم: </span>
+          <span contenteditable="true" id="invModalStudent" class="editable-field" style="font-size: 16px; font-weight: 750; color: #0f172a; border-bottom: 1px dashed #cbd5e1; padding: 0 8px;">Sara B.</span>
+        </div>
+
+        <!-- Items Table -->
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; font-size: 14px;">
+          <thead>
+            <tr style="background: #232838; color: #ffffff;">
+              <th style="padding: 10px 14px; text-align: right; border-radius: 6px 0 0 6px;">دورة اللغة الإنجليزية</th>
+              <th style="padding: 10px 14px; text-align: center;">عدد الحصص</th>
+              <th style="padding: 10px 14px; text-align: center;">سعر الحصة</th>
+              <th style="padding: 10px 14px; text-align: left; border-radius: 0 6px 6px 0;">المستحقات</th>
+            </tr>
+          </thead>
+          <tbody id="invModalTableBody">
+            <tr style="border-bottom: 1px solid #e2e8f0;">
+              <td style="padding: 12px 14px; font-weight: 600;"><span contenteditable="true" id="invModalProgName" class="editable-field">دورة اللغة الإنجليزية (Business English)</span></td>
+              <td style="padding: 12px 14px; text-align: center;"><span contenteditable="true" id="invItemQty" class="editable-field">8</span></td>
+              <td style="padding: 12px 14px; text-align: center;"><span contenteditable="true" id="invItemRate" class="editable-field">100,00</span> MAD</td>
+              <td style="padding: 12px 14px; text-align: left; font-weight: 700;"><span contenteditable="true" id="invItemTotal" class="editable-field">800,00</span> MAD</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Summary -->
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 24px;">
+          <div style="width: 250px; font-size: 14px;">
+            <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e2e8f0;">
+              <span style="color: #64748b;">المجموع:</span>
+              <span style="font-weight: 700;"><span contenteditable="true" id="invSummarySubtotal" class="editable-field">800,00</span> MAD</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 2px solid #0f172a;">
+              <span style="color: #64748b;">المبلغ المدفوع:</span>
+              <span style="font-weight: 700; color: #107548;"><span contenteditable="true" id="invSummaryPaid" class="editable-field">800,00</span> MAD</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes and Circular Stamp -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px;">
+          <div style="flex: 1; font-size: 12px; color: #475569; line-height: 1.8;">
+            <div style="font-weight: 700; font-size: 13px; color: #1e293b; margin-bottom: 4px;">ملحوظات:</div>
+            <div contenteditable="true" class="editable-field" style="white-space: pre-line;">
+.شكرا لاختياركم خدمتنا.
+.نحن نهتم بجودة التعلم الذي تحصلون عليه ونستثمر فيه.
+بالنسبة لبعض المنتجات / الخدمات ، سيطلب مزود الخدمة دفعة مقدما / أو دفعة يتم تحصيلها أثناء تجربة التعلم الخاصة بكم.
+إذا كنتم تعتقدون أنكم لن تصلوا في الوقت المحدد ، فيرجى الاتصال بمزود الخدمة الخاص بكم وإبلاغه بوقت وصولكم.
+في حالة وجود أي استفسارات ، يرجى الاتصال بنا على 0608782672
+يتم تغطية غياب الطالب في حالة وجود اتفاق بين الطرفين أو في حالة مرض الطالب
+            </div>
+          </div>
+
+          <!-- Stamp / Seal -->
+          <div style="flex-shrink: 0; text-align: center;">
+            <div style="width: 100px; height: 100px; border: 2.5px dashed #1e293b; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px; transform: rotate(-5deg); color: #1e293b;">
+              <span style="font-size: 8px; font-weight: 750; letter-spacing: 0.05em;">SINCE 2022</span>
+              <span style="font-size: 11px; font-weight: 900; background: #1e293b; color: #ffffff; padding: 1px 7px; border-radius: 3px; margin: 2px 0;">S+ ENGLISH</span>
+              <span style="font-size: 7.5px; font-weight: 750; letter-spacing: 0.05em;">YOUR FIRST CHOICE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal: Add / Edit Customer -->
+  <div class="admin-modal-backdrop" id="modalCustomer" hidden>
+    <div class="admin-modal-card">
+      <div class="admin-modal-header">
+        <h2 id="modalCustomerTitle">Add Customer</h2>
+        <button type="button" class="admin-modal-close" data-modal-close>&times;</button>
+      </div>
+      <form id="formCustomer">
+        <input type="hidden" id="editCustomerCustNo">
+        <div class="admin-field-group">
+          <label>Full Name</label>
+          <input type="text" id="custName" class="admin-input" placeholder="e.g. Sara B." required>
+        </div>
+        <div class="admin-field-group">
+          <label>Email</label>
+          <input type="email" id="custEmail" class="admin-input" placeholder="sara@example.com" required>
+        </div>
+        <div class="admin-field-group">
+          <label>Phone</label>
+          <input type="text" id="custPhone" class="admin-input" placeholder="+212 600 000 000">
+        </div>
+        <div class="admin-field-group">
+          <label>City</label>
+          <input type="text" id="custCity" class="admin-input" placeholder="Casablanca">
+        </div>
+        <div class="admin-field-group">
+          <label>Status</label>
+          <select id="custStatus" class="admin-select">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            <option value="Suspended">Suspended</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;">
+          <button type="submit" class="btn-admin-primary" style="flex:1;" id="btnCustomerSubmit">Save Customer</button>
+          <button type="button" class="btn-admin-danger" id="btnDeleteCustomerModal" style="flex:1;display:none;">Delete Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Preview Dispatched Course / Lesson -->
+  <div class="admin-modal-backdrop" id="modalDispatchPreview" hidden>
+    <div class="admin-modal-card" style="width:min(760px, calc(100% - 32px));max-height:90vh;overflow-y:auto;">
+      <div class="admin-modal-header">
+        <h2 id="dispatchPreviewTitle">Dispatched Material</h2>
+        <button type="button" class="admin-modal-close" data-modal-close>&times;</button>
+      </div>
+      <div id="dispatchPreviewBody" style="font-size:14px;line-height:1.6;"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Full-View Material Lightbox -->
+  <div class="admin-modal-backdrop" id="modalMaterialLightbox" hidden>
+    <div class="admin-modal-card genius-lightbox-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:#f8fafc;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;">
+        <div style="font-weight:750;color:#0f172a;font-size:15px;" id="lightboxTitle">Lesson Page</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn-admin-outline" id="btnLightboxPrev">← Prev</button>
+          <span style="font-size:12.5px;font-weight:700;color:#475569;" id="lightboxPageIndicator">Page 1 / 1</span>
+          <button type="button" class="btn-admin-outline" id="btnLightboxNext">Next →</button>
+          <button type="button" class="admin-modal-close" data-modal-close style="margin-left:8px;">&times;</button>
+        </div>
+      </div>
+      <div class="genius-lightbox-body" id="lightboxBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Full-Viewport Integrated Live Classroom -->
+  <div class="admin-modal-backdrop live-classroom-overlay" id="modalLiveClassroomOverlay" hidden>
+    <div class="live-overlay-shell">
+      <div class="live-overlay-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="live-dot-badge">● S+ LIVE</span>
+          <strong id="overlayRoomTitle" style="font-size:13.5px;color:#fff;">Live Classroom</strong>
+          <span id="overlayRoomCode" style="font-size:11.5px;color:#93c5fd;font-weight:700;"></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <a href="/live-classroom.html" target="_blank" rel="noopener noreferrer" class="btn-xs btn-xs-neutral" id="btnOverlayOpenDirect" style="text-decoration:none;" title="Open in a standalone tab if your browser blocks mic/camera inside embedded frames">↗ Open Dedicated Tab</a>
+          <button type="button" class="btn-xs btn-xs-neutral" id="btnOverlayCopyInvite">🔗 Copy Student Invite Link</button>
+          <button type="button" class="btn-xs btn-xs-danger" id="btnOverlayCloseClassroom">Close Overlay</button>
+        </div>
+      </div>
+      <iframe id="liveClassroomIframe" class="live-overlay-iframe" title="S+ Integrated Live Classroom" allow="camera *; microphone *; display-capture *; autoplay *; clipboard-write *; fullscreen *" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <script src="js/supabase-config.js"></script>
+  <script type="module" src="js/admin.js?v=20261128b"></script>
+</body>
+</html>

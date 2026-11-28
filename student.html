@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Your S+ Academy student account.">
+  <title>My Student Account | S+ Academy</title>
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body>
+  <header class="portal-header">
+    <a class="portal-brand" href="index.html">
+      <img src="assets/logo.png" alt="">
+      <span>S+ Academy</span>
+    </a>
+    <nav class="portal-header-links" aria-label="Account navigation">
+      <a href="#live-classroom">Live Class</a>
+      <a href="#schedule">Schedule</a>
+      <a href="#assignments">My work</a>
+      <a href="#notifications">Notifications <span class="portal-count" data-unread-count hidden>0</span></a>
+      <span class="portal-user-email" data-user-email></span>
+      <button type="button" class="portal-button-secondary" data-sign-out>Sign out</button>
+    </nav>
+  </header>
+
+  <main class="portal-shell">
+    <h1 class="portal-heading">My student account</h1>
+    <p class="portal-subtitle">See your next lesson, course progress, and enrollment details.</p>
+    <div class="portal-message" data-portal-message role="status" aria-live="polite"></div>
+    <p class="portal-loading" data-loading>Loading your account…</p>
+
+    <div class="portal-dashboard" data-student-dashboard hidden>
+      <section class="portal-card portal-section" id="live-classroom" aria-labelledby="live-classroom-title" style="margin-top:0;margin-bottom:20px;border-color:#c7d2fe;background:linear-gradient(135deg,#ffffff,#f4f6ff);">
+        <div class="portal-section-heading">
+          <div>
+            <h2 id="live-classroom-title">Live Video Classroom</h2>
+            <p class="portal-note">Join your teacher’s live Zoom-style English lesson directly inside S+ Academy.</p>
+          </div>
+          <button type="button" class="portal-button-secondary" data-refresh-live-rooms>Refresh</button>
+        </div>
+        <div class="portal-actions" style="margin-top:14px;">
+          <input type="text" id="studentRoomCodeInput" placeholder="Enter room code (e.g. SPLUS-LIVE)" maxlength="24" style="max-width:280px;">
+          <button type="button" id="btnStudentJoinCode">Join Live Class</button>
+        </div>
+        <div class="portal-work-list" data-student-live-rooms style="margin-top:14px;"></div>
+      </section>
+
+      <section class="portal-dashboard-grid" id="schedule" aria-label="Your schedule">
+        <section class="portal-card" aria-labelledby="next-lesson-title">
+          <h2 id="next-lesson-title">Next lesson</h2>
+          <div data-next-lesson><p class="portal-note">Checking your schedule…</p></div>
+        </section>
+        <section class="portal-card" aria-labelledby="schedule-title">
+          <h2 id="schedule-title">Upcoming schedule</h2>
+          <div class="portal-table-wrap">
+            <table class="portal-table">
+              <thead><tr><th>Lesson</th><th>Program</th><th>Date and time</th><th>Meeting</th></tr></thead>
+              <tbody data-schedule-body><tr><td colspan="4">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="portal-card portal-section" id="assignments" aria-labelledby="assignments-title">
+        <div class="portal-section-heading">
+          <div>
+            <h2 id="assignments-title">My assigned learning</h2>
+            <p class="portal-note">Lessons and exercises assigned by your teacher.</p>
+          </div>
+          <span class="portal-feature-status" data-learning-status></span>
+        </div>
+        <div class="portal-dashboard-grid portal-dashboard-grid-tight">
+          <section aria-labelledby="assigned-lessons-title">
+            <h3 id="assigned-lessons-title">Lessons</h3>
+            <div class="portal-work-list" data-assigned-lessons>
+              <p class="portal-note">Loading lessons…</p>
+            </div>
+          </section>
+          <section aria-labelledby="assigned-exercises-title">
+            <h3 id="assigned-exercises-title">Exercises</h3>
+            <div class="portal-work-list" data-assigned-exercises>
+              <p class="portal-note">Loading exercises…</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="portal-card portal-section" id="notifications" aria-labelledby="notifications-title">
+        <div class="portal-section-heading">
+          <div>
+            <h2 id="notifications-title">Notifications</h2>
+            <p class="portal-note">Updates about lessons and your account.</p>
+          </div>
+          <button type="button" class="portal-button-secondary" data-refresh-notifications>Refresh</button>
+        </div>
+        <div class="portal-notification-list" data-notifications>
+          <p class="portal-note">Loading notifications…</p>
+        </div>
+      </section>
+
+      <section class="portal-card portal-section" aria-labelledby="teacher-contact-title">
+        <h2 id="teacher-contact-title">Contact your teacher</h2>
+        <p data-teacher-contact-text>Contact the academy and we’ll connect you with your teacher.</p>
+        <a class="portal-button" data-teacher-contact href="https://wa.me/212718613036" target="_blank" rel="noopener">Message your teacher</a>
+      </section>
+
+      <section class="portal-card portal-section" aria-labelledby="progress-title">
+        <h2 id="progress-title">My learning progress</h2>
+        <div class="portal-stats" aria-label="Learning progress summary">
+          <div class="portal-stat"><strong data-progress-stat="attended">0</strong><span>Sessions attended</span></div>
+          <div class="portal-stat"><strong data-progress-stat="average">—</strong><span>Average assessment score</span></div>
+          <div class="portal-stat"><strong data-progress-stat="marked">0</strong><span>Sessions marked by teacher</span></div>
+        </div>
+        <div class="portal-table-wrap">
+          <table class="portal-table">
+            <thead><tr><th>Lesson</th><th>Date</th><th>Attendance</th><th>Score</th><th>Teacher feedback</th></tr></thead>
+            <tbody data-progress-body><tr><td colspan="5">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="portal-dashboard-grid portal-section" aria-label="Profile and course access">
+        <section class="portal-card" aria-labelledby="profile-title">
+          <h2 id="profile-title">My profile</h2>
+          <form class="auth-form" data-profile-form>
+            <label>Full name
+              <input name="fullName" type="text" autocomplete="name" maxlength="120" required>
+            </label>
+            <label>Email address
+              <input name="email" type="email" autocomplete="email" readonly>
+            </label>
+            <label>Phone
+              <input name="phone" type="tel" autocomplete="tel" maxlength="32">
+            </label>
+            <label>Notification language
+              <select name="locale" data-notification-locale disabled>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+                <option value="pt">Português</option>
+                <option value="zh">中文</option>
+                <option value="ar">العربية</option>
+              </select>
+            </label>
+            <button type="submit">Save profile</button>
+          </form>
+        </section>
+
+        <section class="portal-card" aria-labelledby="membership-title">
+          <h2 id="membership-title">My course access</h2>
+          <div class="portal-table-wrap">
+            <table class="portal-table">
+              <thead><tr><th>Program</th><th>Status</th><th>Access period</th></tr></thead>
+              <tbody data-memberships-body><tr><td colspan="3">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="portal-card portal-section" aria-labelledby="invoices-title">
+        <h2 id="invoices-title">My invoices</h2>
+        <p class="portal-note">Your recorded invoices and payments. No payment is collected on this page.</p>
+        <div class="portal-table-wrap">
+          <table class="portal-table">
+            <thead><tr><th>Invoice</th><th>Issued</th><th>Due</th><th>Total</th><th>Paid</th><th>Status</th></tr></thead>
+            <tbody data-invoices-body><tr><td colspan="6">Loading invoices…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="portal-card portal-section" aria-labelledby="orders-title">
+        <h2 id="orders-title">My enrollment and payment records</h2>
+        <p class="portal-note">This page shows recorded status only. It does not accept or process payments.</p>
+        <div class="portal-table-wrap">
+          <table class="portal-table">
+            <thead><tr><th>Program</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody data-orders-body><tr><td colspan="4">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="studentLiveOverlay" class="student-live-overlay" hidden>
+    <div class="student-live-overlay-bar">
+      <strong style="font-size:14px;">S+ Live Classroom</strong>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <a href="live-classroom.html" target="_blank" rel="noopener noreferrer" class="portal-button-secondary" id="btnStudentOverlayOpenDirect" style="min-height:32px;padding:4px 12px;display:inline-flex;align-items:center;text-decoration:none;font-size:13px;" title="Open in a standalone tab if your browser blocks mic/camera inside embedded frames">↗ Open Dedicated Tab</a>
+        <button type="button" class="portal-button-secondary" id="btnCloseStudentLiveOverlay" style="min-height:32px;padding:4px 12px;">Close</button>
+      </div>
+    </div>
+    <iframe id="studentLiveIframe" class="student-live-iframe" title="S+ Student Live Classroom" allow="camera *; microphone *; display-capture *; autoplay *; clipboard-write *; fullscreen *" allowfullscreen></iframe>
+  </div>
+
+  <script src="js/supabase-config.js"></script>
+  <script type="module" src="js/student.js?v=20261128b"></script>
+</body>
+</html>
