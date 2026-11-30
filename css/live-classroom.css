@@ -31,6 +31,41 @@ html, body.lc-body {
   display: none !important;
 }
 
+.lc-mount-host {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--lc-bg);
+  color: var(--lc-text);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+.lc-mount-host .lc-greenroom,
+.lc-mount-host .lc-status-screen {
+  min-height: 100%;
+}
+
+.lc-mount-host .lc-studio {
+  height: 100%;
+}
+
+.lc-mount-host label {
+  margin-bottom: 0;
+}
+
+.lc-mount-host button {
+  min-height: auto;
+  font-family: inherit;
+  line-height: inherit;
+}
+
+.lc-mount-host .lc-sidebar {
+  z-index: 150;
+}
+
 /* =========================================================
    PRE-JOIN GREEN ROOM
    ========================================================= */
@@ -333,6 +368,7 @@ html, body.lc-body {
 
 .lc-input, .lc-select {
   width: 100%;
+  min-height: auto;
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid rgba(148, 163, 184, 0.28);
@@ -637,85 +673,14 @@ html, body.lc-body {
   font-weight: 700;
 }
 
-#screenShareVideo {
+#screenShareVideo,
+#screenShareRelayCanvas {
   flex: 1;
   width: 100%;
   height: 100%;
   min-height: 0;
   background: #000;
   object-fit: contain;
-}
-
-/* Whiteboard */
-.lc-wb-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 8px 12px;
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
-  color: #0f172a;
-}
-
-.lc-wb-tools {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-
-.lc-wb-label {
-  font-size: 12.5px;
-  font-weight: 800;
-  color: var(--lc-indigo);
-  margin-right: 4px;
-}
-
-.lc-color-dot {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25);
-  cursor: pointer;
-}
-
-.lc-color-dot.active {
-  transform: scale(1.18);
-  box-shadow: 0 0 0 2.5px var(--lc-blue);
-}
-
-.lc-wb-btn {
-  background: #e2e8f0;
-  border: none;
-  color: #0f172a;
-  font-size: 11.5px;
-  font-weight: 700;
-  padding: 5px 10px;
-  border-radius: 7px;
-  cursor: pointer;
-}
-
-.lc-wb-btn.active {
-  background: var(--lc-indigo);
-  color: #fff;
-}
-
-.lc-wb-canvas-wrap {
-  flex: 1;
-  min-height: 0;
-  background: #ffffff;
-  position: relative;
-}
-
-#whiteboardCanvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  touch-action: none;
-  cursor: crosshair;
 }
 
 /* Live Lesson Stage */
@@ -857,13 +822,15 @@ html, body.lc-body {
   border-color: var(--lc-blue);
 }
 
-.lc-tile video {
+.lc-tile video,
+.lc-tile canvas.lc-tile-canvas {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.lc-tile.is-self video {
+.lc-tile.is-self video,
+.lc-tile.is-self canvas.lc-tile-canvas {
   transform: scaleX(-1);
 }
 
@@ -1064,7 +1031,69 @@ html, body.lc-body {
 }
 
 .lc-host-bar {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+}
+
+.lc-participants-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.lc-capacity-badge {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(45, 103, 232, 0.22);
+  color: #bfdbfe;
+  border: 1px solid rgba(45, 103, 232, 0.4);
+}
+
+.lc-pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(15, 22, 43, 0.9);
+  border: 1px solid var(--lc-border);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.lc-pagination-left,
+.lc-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lc-relay-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(46, 209, 199, 0.16);
+  color: var(--lc-teal);
+  border: 1px solid rgba(46, 209, 199, 0.4);
+}
+
+.lc-page-meta,
+.lc-page-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lc-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lc-pagination-controls .lc-btn-xs:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 /* Chat */
@@ -1428,6 +1457,12 @@ html, body.lc-body {
   cursor: pointer;
 }
 
+.lc-btn-xs.is-on {
+  background: rgba(34, 197, 94, 0.22);
+  border-color: rgba(34, 197, 94, 0.55);
+  color: #bbf7d0;
+}
+
 .lc-btn-full {
   width: 100%;
 }
@@ -1468,7 +1503,7 @@ html, body.lc-body {
   border-radius: 999px;
   font-size: 13px;
   font-weight: 700;
-  z-index: 90;
+  z-index: 200;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 

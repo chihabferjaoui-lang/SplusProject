@@ -113,6 +113,7 @@ function syncSubmissionToWorkspace(functionName, payload, reference) {
       phone: payload.phone,
       country: payload.country || "Morocco",
       spec: payload.specialization || "English Instructor",
+      techCheck: payload.techCheck || null,
       status: "Under Review",
       submitted: new Date().toLocaleDateString("fr-FR")
     });

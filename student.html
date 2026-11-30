@@ -7,6 +7,7 @@
   <meta name="description" content="Your S+ Academy student account.">
   <title>My Student Account | S+ Academy</title>
   <link rel="stylesheet" href="css/portal.css">
+  <link rel="stylesheet" href="css/live-classroom.css?v=20261130a">
 </head>
 <body>
   <header class="portal-header">
@@ -186,14 +187,15 @@
     <div class="student-live-overlay-bar">
       <strong style="font-size:14px;">S+ Live Classroom</strong>
       <div style="display:flex;align-items:center;gap:8px;">
-        <a href="live-classroom.html" target="_blank" rel="noopener noreferrer" class="portal-button-secondary" id="btnStudentOverlayOpenDirect" style="min-height:32px;padding:4px 12px;display:inline-flex;align-items:center;text-decoration:none;font-size:13px;" title="Open in a standalone tab if your browser blocks mic/camera inside embedded frames">↗ Open Dedicated Tab</a>
+        <a href="live-classroom.html" target="_blank" rel="noopener noreferrer" class="portal-button-secondary" id="btnStudentOverlayOpenDirect" style="min-height:32px;padding:4px 12px;display:inline-flex;align-items:center;text-decoration:none;font-size:13px;" title="Backup: open classroom in a dedicated tab">↗ Open Dedicated Tab</a>
         <button type="button" class="portal-button-secondary" id="btnCloseStudentLiveOverlay" style="min-height:32px;padding:4px 12px;">Close</button>
       </div>
     </div>
-    <iframe id="studentLiveIframe" class="student-live-iframe" title="S+ Student Live Classroom" allow="camera *; microphone *; display-capture *; autoplay *; clipboard-write *; fullscreen *" allowfullscreen></iframe>
+    <div id="studentLiveMount" class="student-live-mount lc-mount-host" aria-label="S+ Student Live Classroom"></div>
   </div>
 
   <script src="js/supabase-config.js"></script>
-  <script type="module" src="js/student.js?v=20261128b"></script>
+  <script src="js/live-classroom.js?v=20261130a"></script>
+  <script type="module" src="js/student.js?v=20261129b"></script>
 </body>
 </html>

@@ -147,7 +147,7 @@ const DEFAULT_WORKSPACE_DATA = {
   ],
   learner_dispatches: [],
   genius_completed: {},
-  cambridge_curriculum_seeded: false,
+  core_curriculum_seeded: false,
   era_invoices: [
     {
       id: "INV-0042",
@@ -267,16 +267,16 @@ const DEFAULT_WORKSPACE_DATA = {
   ]
 };
 
-const CAMBRIDGE_IN_USE_LESSONS = [
-  // UNIT 1: A2 ESSENTIAL "IN USE"
+const CORE_CURRICULUM_LESSONS = [
+  // UNIT 1: A2 ESSENTIAL FOUNDATION
   {
     id: "cam-g-a2-1",
     title: "Present Simple vs. Continuous",
     level: "A2",
-    track: "Grammar in Use",
-    program: "Cambridge Grammar in Use · Units 1–8",
+    track: "Grammar",
+    program: "Grammar · Units 1–8",
     duration: "30 min",
-    notes: "Essential Grammar in Use (Raymond Murphy): Use Present Simple for habits & permanent truths ('She works at a bank'). Use Present Continuous for actions happening right now or temporary situations ('She is working from home this week'). State verbs like know, want, need, and believe rarely take -ing.",
+    notes: "Raymond Murphy: Use Present Simple for habits & permanent truths ('She works at a bank'). Use Present Continuous for actions happening right now or temporary situations ('She is working from home this week'). State verbs like know, want, need, and believe rarely take -ing.",
     exercises: [
       { id: "cg-a2-1", type: "Multiple Choice", prompt: "Listen! Someone ___ at the front door right now.", answer: "A) knocks  B) is knocking  C) knock  D) knocked -> Answer: B" },
       { id: "cg-a2-2", type: "Fill in the Blank", prompt: "I ___ three languages, and right now I am learning Business English.", answer: "speak | am speaking | speaks | speaking -> Answer: speak" },
@@ -288,10 +288,10 @@ const CAMBRIDGE_IN_USE_LESSONS = [
     id: "cam-p-a2-1",
     title: "Vowel Contrast: /ɪ/ (ship) vs. /iː/ (sheep)",
     level: "A2",
-    track: "Pronunciation in Use",
-    program: "Cambridge Pronunciation in Use · Elementary",
+    track: "Pronunciation",
+    program: "Pronunciation · Elementary",
     duration: "25 min",
-    notes: "English Pronunciation in Use (Jonathan Marks): Short /ɪ/ (ship, live, sit, bit) is relaxed with lips slightly parted. Long /iː/ (sheep, leave, seat, beat) stretches the lips gently like a smile and holds the vowel longer. Clear length prevents embarrassing mix-ups!",
+    notes: "Jonathan Marks: Short /ɪ/ (ship, live, sit, bit) is relaxed with lips slightly parted. Long /iː/ (sheep, leave, seat, beat) stretches the lips gently like a smile and holds the vowel longer. Clear length prevents embarrassing mix-ups!",
     exercises: [
       { id: "cp-a2-1", type: "Match Pairs", prompt: "Match each minimal pair by its vowel sound:", answer: "ship = Short /ɪ/ | sheep = Long /iː/ | live (verb) = Short /ɪ/ | leave = Long /iː/" },
       { id: "cp-a2-2", type: "Multiple Choice", prompt: "Which sentence uses the long /iː/ sound for 'seat'?", answer: "A) Please sit here.  B) Please take a seat.  C) It bit me.  D) Fill the cup. -> Answer: B" },
@@ -302,24 +302,24 @@ const CAMBRIDGE_IN_USE_LESSONS = [
     id: "cam-v-a2-1",
     title: "Everyday Collocations: Make, Do, Have & Take",
     level: "A2",
-    track: "Vocabulary in Use",
-    program: "Cambridge Vocabulary in Use · Elementary",
+    track: "Vocabulary",
+    program: "Vocabulary · Elementary",
     duration: "25 min",
-    notes: "English Vocabulary in Use (McCarthy & O'Dell): Native speakers pair nouns with specific light verbs: MAKE (a mistake, a decision, coffee, progress), DO (homework, research, your best), HAVE (a break, lunch, a conversation), TAKE (notes, a photo, your time).",
+    notes: "McCarthy & O'Dell: Native speakers pair nouns with specific light verbs: MAKE (a mistake, a decision, coffee, progress), DO (homework, research, your best), HAVE (a break, lunch, a conversation), TAKE (notes, a photo, your time).",
     exercises: [
-      { id: "cv-a2-1", type: "Match Pairs", prompt: "Pair each Cambridge collocation with the natural verb:", answer: "a mistake = make | homework = do | a short break = have | detailed notes = take" },
+      { id: "cv-a2-1", type: "Match Pairs", prompt: "Pair each collocation with the natural verb:", answer: "a mistake = make | homework = do | a short break = have | detailed notes = take" },
       { id: "cv-a2-2", type: "Fill in the Blank", prompt: "Don't worry if you ___ a small mistake—that's how you improve!", answer: "make | do | take | have -> Answer: make" },
-      { id: "cv-a2-3", type: "Flashcard Flip", prompt: "Take your time", answer: "Cambridge Everyday Phrase: Means 'do not rush; take as long as you need to speak or decide'." }
+      { id: "cv-a2-3", type: "Flashcard Flip", prompt: "Take your time", answer: "Everyday Phrase: Means 'do not rush; take as long as you need to speak or decide'." }
     ]
   },
   {
     id: "cam-p-a2-2",
     title: "Regular Past -ed Endings: /t/, /d/, /ɪd/",
     level: "A2",
-    track: "Pronunciation in Use",
-    program: "Cambridge Pronunciation in Use · Units 24–26",
+    track: "Pronunciation",
+    program: "Pronunciation · Units 24–26",
     duration: "25 min",
-    notes: "English Pronunciation in Use: Do NOT pronounce -ed as an extra syllable after every verb! Voiceless endings (k, p, s, ch, sh) sound like /t/: worked, stopped, watched. Voiced endings sound like /d/: played, called, lived. ONLY verbs ending in t or d add /ɪd/: wanted, decided, needed.",
+    notes: "Regular Past -ed Rules: Do NOT pronounce -ed as an extra syllable after every verb! Voiceless endings (k, p, s, ch, sh) sound like /t/: worked, stopped, watched. Voiced endings sound like /d/: played, called, lived. ONLY verbs ending in t or d add /ɪd/: wanted, decided, needed.",
     exercises: [
       { id: "cp-a2-4", type: "Match Pairs", prompt: "Match each regular past verb to its -ed pronunciation:", answer: "worked = /t/ ending | played = /d/ ending | wanted = /ɪd/ extra syllable | decided = /ɪd/ extra syllable" },
       { id: "cp-a2-5", type: "Multiple Choice", prompt: "Which past tense verb has an EXTRA /ɪd/ syllable?", answer: "A) walked  B) cleaned  C) waited  D) helped -> Answer: C" },
@@ -327,19 +327,19 @@ const CAMBRIDGE_IN_USE_LESSONS = [
     ]
   },
 
-  // UNIT 2: B1 INTERMEDIATE "IN USE"
+  // UNIT 2: B1 INTERMEDIATE
   {
     id: "cam-g-b1-1",
     title: "Present Perfect vs. Past Simple",
     level: "B1",
-    track: "Grammar in Use",
-    program: "Cambridge Grammar in Use · Units 7–14",
+    track: "Grammar",
+    program: "Grammar · Units 7–14",
     duration: "40 min",
-    notes: "English Grammar in Use (Raymond Murphy): Use Present Perfect (have/has + past participle) when past action connects to NOW or uses unfinished time ('I have lived in Casablanca for 5 years', 'Have you sent the email yet?'). Use Past Simple with finished time markers ('yesterday', 'in 2023', 'two weeks ago').",
+    notes: "Raymond Murphy: Use Present Perfect (have/has + past participle) when past action connects to NOW or uses unfinished time ('I have lived in Casablanca for 5 years', 'Have you sent the email yet?'). Use Past Simple with finished time markers ('yesterday', 'in 2023', 'two weeks ago').",
     exercises: [
-      { id: "cg-b1-1", type: "Multiple Choice", prompt: "Choose the natural Cambridge Grammar in Use sentence:", answer: "A) I have visited London last year.  B) I visited London last year.  C) Did you ever been to London?  D) I am living here since 2021. -> Answer: B" },
+      { id: "cg-b1-1", type: "Multiple Choice", prompt: "Choose the natural Present Perfect / Past Simple sentence:", answer: "A) I have visited London last year.  B) I visited London last year.  C) Did you ever been to London?  D) I am living here since 2021. -> Answer: B" },
       { id: "cg-b1-2", type: "Fill in the Blank", prompt: "Salma has worked at the tech hub ___ 2022.", answer: "since | for | from | ago -> Answer: since" },
-      { id: "cg-b1-3", type: "Word Scramble", prompt: "Have you already finished reviewing the Cambridge unit?", answer: "Have you already finished reviewing the Cambridge unit?" },
+      { id: "cg-b1-3", type: "Word Scramble", prompt: "Have you already finished reviewing the grammar unit?", answer: "Have you already finished reviewing the grammar unit?" },
       { id: "cg-b1-4", type: "Flashcard Flip", prompt: "for + duration vs. since + starting point", answer: "Rule: Use 'for' with lengths of time (for 3 years, for two hours). Use 'since' with exact start points (since Monday, since 2020)." }
     ]
   },
@@ -347,12 +347,12 @@ const CAMBRIDGE_IN_USE_LESSONS = [
     id: "cam-p-b1-1",
     title: "Word Stress & the Schwa Sound /ə/",
     level: "B1",
-    track: "Pronunciation in Use",
-    program: "Cambridge Pronunciation in Use · Intermediate",
+    track: "Pronunciation",
+    program: "Pronunciation · Intermediate",
     duration: "30 min",
-    notes: "English Pronunciation in Use (Mark Hancock): Schwa /ə/ is the most common sound in English—a quick, relaxed 'uh' in UNSTRESSED syllables (a-BOUT /əˈbaʊt/, ba-NA-na /bəˈnɑːnə/, DOC-tor /ˈdɒktə/). Stress shifts in word families: PHO-to-graph (1st), pho-TO-gra-phy (2nd), pho-to-GRAPH-ic (3rd).",
+    notes: "Mark Hancock: Schwa /ə/ is the most common sound in English—a quick, relaxed 'uh' in UNSTRESSED syllables (a-BOUT /əˈbaʊt/, ba-NA-na /bəˈnɑːnə/, DOC-tor /ˈdɒktə/). Stress shifts in word families: PHO-to-graph (1st), pho-TO-gra-phy (2nd), pho-to-GRAPH-ic (3rd).",
     exercises: [
-      { id: "cp-b1-1", type: "Match Pairs", prompt: "Match each Cambridge word to its stressed syllable:", answer: "photograph = PHO-to-graph | photography = pho-TO-gra-phy | comfortable = COMF-ta-ble | communicate = com-MU-ni-cate" },
+      { id: "cp-b1-1", type: "Match Pairs", prompt: "Match each word to its stressed syllable:", answer: "photograph = PHO-to-graph | photography = pho-TO-gra-phy | comfortable = COMF-ta-ble | communicate = com-MU-ni-cate" },
       { id: "cp-b1-2", type: "Multiple Choice", prompt: "Which syllable carries the primary word stress in 'development'?", answer: "A) DE-vel-op-ment  B) de-VEL-op-ment  C) de-vel-OP-ment  D) de-vel-op-MENT -> Answer: B" },
       { id: "cp-b1-3", type: "Speaking Task", prompt: "Speak clearly stressing only the capitalized syllables: 'I COM-fort-a-bly com-MU-ni-cate a-BOUT pho-TO-gra-phy.'", answer: "Key phrases: COM-fort-a-bly · com-MU-ni-cate · a-BOUT (/ə/) · pho-TO-gra-phy" }
     ]
@@ -361,10 +361,10 @@ const CAMBRIDGE_IN_USE_LESSONS = [
     id: "cam-v-b1-1",
     title: "Phrasal Verbs in Daily & Work Life",
     level: "B1",
-    track: "Vocabulary in Use",
-    program: "Cambridge Phrasal Verbs in Use · Intermediate",
+    track: "Vocabulary",
+    program: "Phrasal Verbs · Intermediate",
     duration: "35 min",
-    notes: "English Phrasal Verbs in Use (McCarthy & O'Dell): Core B1 phrasal verbs replace stiff Latin verbs in natural speech: PUT OFF (= postpone), BRING UP (= mention a topic), CARRY OUT (= conduct/execute), LOOK FORWARD TO (+ -ing / noun = feel excited about), RUN OUT OF (= have none left).",
+    notes: "McCarthy & O'Dell: Core B1 phrasal verbs replace stiff Latin verbs in natural speech: PUT OFF (= postpone), BRING UP (= mention a topic), CARRY OUT (= conduct/execute), LOOK FORWARD TO (+ -ing / noun = feel excited about), RUN OUT OF (= have none left).",
     exercises: [
       { id: "cv-b1-1", type: "Match Pairs", prompt: "Match each phrasal verb to its exact meaning:", answer: "put off = postpone | bring up = mention a topic | carry out = conduct research | run out of = have none left" },
       { id: "cv-b1-2", type: "Fill in the Blank", prompt: "We can't ___ the client meeting any longer—let's confirm today.", answer: "put off | bring up | take over | look after -> Answer: put off" },
@@ -376,10 +376,10 @@ const CAMBRIDGE_IN_USE_LESSONS = [
     id: "cam-g-b1-2",
     title: "Future Forms: will, going to & Present Continuous",
     level: "B1",
-    track: "Grammar in Use",
-    program: "Cambridge Grammar in Use · Units 19–25",
+    track: "Grammar",
+    program: "Grammar · Units 19–25",
     duration: "35 min",
-    notes: "English Grammar in Use: Use PRESENT CONTINUOUS for fixed calendar appointments ('I'm meeting Sara at 3 PM'). Use BE GOING TO for prior intentions or visible evidence ('Look at those dark clouds—it's going to rain'). Use WILL for instant decisions made right now ('The phone's ringing—I'll get it!').",
+    notes: "Future Forms Guide: Use PRESENT CONTINUOUS for fixed calendar appointments ('I'm meeting Sara at 3 PM'). Use BE GOING TO for prior intentions or visible evidence ('Look at those dark clouds—it's going to rain'). Use WILL for instant decisions made right now ('The phone's ringing—I'll get it!').",
     exercises: [
       { id: "cg-b1-5", type: "Multiple Choice", prompt: "Phone rings! You say to your teammate: 'Don't get up—I ___ it.'", answer: "A) am answering  B) will answer  C) going to answer  D) answer -> Answer: B" },
       { id: "cg-b1-6", type: "Fill in the Blank", prompt: "Everything is booked! We ___ to Marrakech on Friday morning.", answer: "are flying | will fly | fly | flew -> Answer: are flying" },
@@ -387,15 +387,15 @@ const CAMBRIDGE_IN_USE_LESSONS = [
     ]
   },
 
-  // UNIT 3: B2 UPPER-INTERMEDIATE "IN USE"
+  // UNIT 3: B2 UPPER-INTERMEDIATE
   {
     id: "cam-g-b2-1",
     title: "Conditionals 1, 2 & 3 (+ Unless / Provided)",
     level: "B2",
-    track: "Grammar in Use",
-    program: "Cambridge Grammar in Use · Units 38–41",
+    track: "Grammar",
+    program: "Grammar · Units 38–41",
     duration: "45 min",
-    notes: "English Grammar in Use: 1st Conditional (If + Present, will) for real future possibilities. 2nd Conditional (If + Past Simple, would + V1) for imaginary present/future ('If I had more time, I would practice daily'). 3rd Conditional (If + had + V3, would have + V3) for past regrets ('If she had practiced, she would have passed').",
+    notes: "Conditionals Mastery: 1st Conditional (If + Present, will) for real future possibilities. 2nd Conditional (If + Past Simple, would + V1) for imaginary present/future ('If I had more time, I would practice daily'). 3rd Conditional (If + had + V3, would have + V3) for past regrets ('If she had practiced, she would have passed').",
     exercises: [
       { id: "cg-b2-1", type: "Multiple Choice", prompt: "If I ___ fluent in three languages today, I would apply for the international fellowship.", answer: "A) am  B) were  C) had been  D) would be -> Answer: B" },
       { id: "cg-b2-2", type: "Fill in the Blank", prompt: "If we had left ten minutes earlier, we ___ the train.", answer: "would have caught | would catch | caught | will catch -> Answer: would have caught" },
@@ -407,10 +407,10 @@ const CAMBRIDGE_IN_USE_LESSONS = [
     id: "cam-p-b2-1",
     title: "Connected Speech: Linking & Weak Forms",
     level: "B2",
-    track: "Pronunciation in Use",
-    program: "Cambridge Pronunciation in Use · Connected Speech",
+    track: "Pronunciation",
+    program: "Pronunciation · Connected Speech",
     duration: "35 min",
-    notes: "English Pronunciation in Use: Fluent English flows smoothly across word boundaries! Consonant-to-Vowel linking joins final consonants to starting vowels ('pick_it_up', 'an_apple', 'first_of_all'). Function words weaken to schwa: 'cup of tea' -> /kʌp əv tiː/, 'want to' -> /wɒnə/, 'could have' -> /kʊdəv/.",
+    notes: "Connected Speech Guide: Fluent English flows smoothly across word boundaries! Consonant-to-Vowel linking joins final consonants to starting vowels ('pick_it_up', 'an_apple', 'first_of_all'). Function words weaken to schwa: 'cup of tea' -> /kʌp əv tiː/, 'want to' -> /wɒnə/, 'could have' -> /kʊdəv/.",
     exercises: [
       { id: "cp-b2-1", type: "Match Pairs", prompt: "Match each written phrase to its natural connected sound:", answer: "pick it up = pi-ki-tup | first of all = firs-to-vall | could have been = cou-dəv-been | an hour ago = a-nou-rə-go" },
       { id: "cp-b2-2", type: "Multiple Choice", prompt: "Why does 'first of all' sound like one smooth rhythm in natural English?", answer: "A) Every syllable is stressed equally  B) Consonant-to-vowel linking + weak /əv/  C) The 't' is doubled  D) Speakers pause after every word -> Answer: B" },
@@ -422,13 +422,13 @@ const CAMBRIDGE_IN_USE_LESSONS = [
     title: "Strong Collocations & Idioms in Conversation",
     level: "B2",
     track: "Idioms & Collocations",
-    program: "Cambridge Collocations & Idioms in Use · Upper-Int",
+    program: "Collocations & Idioms · Upper-Int",
     duration: "35 min",
-    notes: "English Collocations & Idioms in Use: Sound natural with precision pairings (heavy rain—NOT strong rain; bitter disappointment; high expectations; make a compelling argument) and high-value idioms (hit the nail on the head, sit on the fence, get out of hand, on the same page).",
+    notes: "Collocations & Idioms Guide: Sound natural with precision pairings (heavy rain—NOT strong rain; bitter disappointment; high expectations; make a compelling argument) and high-value idioms (hit the nail on the head, sit on the fence, get out of hand, on the same page).",
     exercises: [
-      { id: "cv-b2-1", type: "Match Pairs", prompt: "Match each Cambridge idiom to its true meaning:", answer: "hit the nail on the head = be exactly right | sit on the fence = avoid choosing a side | get out of hand = become uncontrollable | break the ice = ease awkwardness" },
+      { id: "cv-b2-1", type: "Match Pairs", prompt: "Match each idiom to its true meaning:", answer: "hit the nail on the head = be exactly right | sit on the fence = avoid choosing a side | get out of hand = become uncontrollable | break the ice = ease awkwardness" },
       { id: "cv-b2-2", type: "Fill in the Blank", prompt: "The flight was delayed for three hours because of ___ rain.", answer: "heavy | strong | big | tall -> Answer: heavy" },
-      { id: "cv-b2-3", type: "Flashcard Flip", prompt: "Sit on the fence", answer: "Cambridge Idiom: Stay neutral and avoid making a firm decision when two sides disagree." },
+      { id: "cv-b2-3", type: "Flashcard Flip", prompt: "Sit on the fence", answer: "Idiom: Stay neutral and avoid making a firm decision when two sides disagree." },
       { id: "cv-b2-4", type: "Multiple Choice", prompt: "When a presenter summarizes the exact core problem, you say:", answer: "A) You broke the ice!  B) You hit the nail on the head!  C) You sat on the fence!  D) You missed the boat! -> Answer: B" }
     ]
   },
@@ -436,10 +436,10 @@ const CAMBRIDGE_IN_USE_LESSONS = [
     id: "cam-g-b2-2",
     title: "Modals of Deduction (must, might, can't have)",
     level: "B2",
-    track: "Grammar in Use",
-    program: "Cambridge Grammar in Use · Units 28–30",
+    track: "Grammar",
+    program: "Grammar · Units 28–30",
     duration: "35 min",
-    notes: "English Grammar in Use: Express logical certainty about the present or past: 95% sure TRUE = MUST ('Her lights are off; she must have gone home'). 50% possible = MIGHT / COULD ('He might have missed the bus'). 95% sure IMPOSSIBLE = CAN'T ('You just ate—you can't be hungry already!').",
+    notes: "Modals of Deduction Guide: Express logical certainty about the present or past: 95% sure TRUE = MUST ('Her lights are off; she must have gone home'). 50% possible = MIGHT / COULD ('He might have missed the bus'). 95% sure IMPOSSIBLE = CAN'T ('You just ate—you can't be hungry already!').",
     exercises: [
       { id: "cg-b2-5", type: "Multiple Choice", prompt: "Karim's umbrella is dripping wet on the floor. He ___ walked through a storm!", answer: "A) must have  B) can't have  C) mustn't have  D) should have -> Answer: A" },
       { id: "cg-b2-6", type: "Fill in the Blank", prompt: "That ___ be Youssef at the door—he flew to London this morning!", answer: "can't | must | mustn't | should -> Answer: can't" },
@@ -447,15 +447,15 @@ const CAMBRIDGE_IN_USE_LESSONS = [
     ]
   },
 
-  // UNIT 4: C1–C2 ADVANCED & BUSINESS "IN USE"
+  // UNIT 4: C1–C2 ADVANCED & BUSINESS MASTERY
   {
     id: "cam-g-c1-1",
     title: "Inversion, Cleft Sentences & Participles",
     level: "C1",
-    track: "Grammar in Use",
-    program: "Cambridge Advanced Grammar in Use · Martin Hewings",
+    track: "Grammar",
+    program: "Advanced Grammar · Martin Hewings",
     duration: "45 min",
-    notes: "Advanced Grammar in Use (Martin Hewings): Use negative adverbial inversion at the start of a sentence for dramatic emphasis: 'Never have I witnessed...', 'Not only did the campaign boost leads, it also cut costs', 'Seldom do we encounter...'. Use Wh-clefts ('What matters most is clarity') to spotlight key ideas.",
+    notes: "Martin Hewings: Use negative adverbial inversion at the start of a sentence for dramatic emphasis: 'Never have I witnessed...', 'Not only did the campaign boost leads, it also cut costs', 'Seldom do we encounter...'. Use Wh-clefts ('What matters most is clarity') to spotlight key ideas.",
     exercises: [
       { id: "cg-c1-1", type: "Multiple Choice", prompt: "Choose the grammatically accurate inverted C1 sentence:", answer: "A) Not only she speaks English, she writes novels.  B) Not only does she speak English, but she also writes novels.  C) Never I have seen such progress.  D) Seldom we hear feedback like that. -> Answer: B" },
       { id: "cg-c1-2", type: "Fill in the Blank", prompt: "Never ___ I seen a cohort gain fluency so rapidly.", answer: "have | did | am | was -> Answer: have" },
@@ -467,10 +467,10 @@ const CAMBRIDGE_IN_USE_LESSONS = [
     id: "cam-p-c1-1",
     title: "Contrastive Stress & Executive Intonation",
     level: "C1",
-    track: "Pronunciation in Use",
-    program: "Cambridge Pronunciation in Use · Advanced",
+    track: "Pronunciation",
+    program: "Pronunciation · Advanced",
     duration: "35 min",
-    notes: "English Pronunciation in Use Advanced (Martin Hewings): Contrastive stress shifts meaning without changing a single word ('I asked for TUESDAY's report, not Wednesday's'). Rising intonation on question tags signals genuine curiosity ('You've met Walid, haven't you? ↗'), whereas falling tone signals expected agreement ('Great session, wasn't it? ↘').",
+    notes: "Martin Hewings: Contrastive stress shifts meaning without changing a single word ('I asked for TUESDAY's report, not Wednesday's'). Rising intonation on question tags signals genuine curiosity ('You've met Walid, haven't you? ↗'), whereas falling tone signals expected agreement ('Great session, wasn't it? ↘').",
     exercises: [
       { id: "cp-c1-1", type: "Match Pairs", prompt: "Match each intonation pattern to its speaker intention:", answer: "Rising tag (↗) = Genuine question / unsure | Falling tag (↘) = Seeking agreement | Contrastive stress = Correcting or emphasizing one detail | Thought-group pause = Giving listeners processing time" },
       { id: "cp-c1-2", type: "Multiple Choice", prompt: "If your manager says 'We need to cut COSTS, not quality', what is highlighted?", answer: "A) Equal stress everywhere  B) Contrastive focus distinguishing two nouns  C) Rising question pitch  D) Silent consonants -> Answer: B" },
@@ -479,14 +479,14 @@ const CAMBRIDGE_IN_USE_LESSONS = [
   },
   {
     id: "cam-v-c1-1",
-    title: "Academic & Executive Register in Use",
+    title: "Academic & Executive Register",
     level: "C1",
-    track: "Vocabulary in Use",
-    program: "Cambridge Academic & Business Vocabulary in Use",
+    track: "Vocabulary",
+    program: "Academic & Business Vocabulary",
     duration: "40 min",
-    notes: "Cambridge Vocabulary & Business Vocabulary in Use: Elevate informal phrasing into crisp C1 precision: replace 'make risk smaller' -> MITIGATE RISK; 'help teamwork grow' -> FOSTER COLLABORATION; 'prove your idea' -> SUBSTANTIATE A CLAIM; 'share budget' -> ALLOCATE RESOURCES.",
+    notes: "Academic & Business Vocabulary: Elevate informal phrasing into crisp C1 precision: replace 'make risk smaller' -> MITIGATE RISK; 'help teamwork grow' -> FOSTER COLLABORATION; 'prove your idea' -> SUBSTANTIATE A CLAIM; 'share budget' -> ALLOCATE RESOURCES.",
     exercises: [
-      { id: "cv-c1-1", type: "Match Pairs", prompt: "Upgrade each everyday phrase to C1 Cambridge register:", answer: "reduce danger = mitigate risk | back up with proof = substantiate a claim | divide funds smartly = allocate resources | encourage teamwork = foster collaboration" },
+      { id: "cv-c1-1", type: "Match Pairs", prompt: "Upgrade each everyday phrase to C1 executive register:", answer: "reduce danger = mitigate risk | back up with proof = substantiate a claim | divide funds smartly = allocate resources | encourage teamwork = foster collaboration" },
       { id: "cv-c1-2", type: "Fill in the Blank", prompt: "Before expanding to new markets, we must ___ potential currency risks.", answer: "mitigate | shrink | drop | lose -> Answer: mitigate" },
       { id: "cv-c1-3", type: "Flashcard Flip", prompt: "Substantiate a claim", answer: "C1 Academic/Executive Verb Collocation: Provide concrete data, examples, or evidence to prove an argument." },
       { id: "cv-c1-4", type: "Writing Prompt", prompt: "Write a 3-sentence executive summary using at least two C1 verbs: mitigate, foster, allocate, or substantiate.", answer: "Check clear register, formal connectors (Furthermore / Consequently), and concise tone." }
@@ -497,9 +497,9 @@ const CAMBRIDGE_IN_USE_LESSONS = [
     title: "Advanced Idioms & Nuanced Collocations",
     level: "C1",
     track: "Idioms & Collocations",
-    program: "Cambridge English Idioms in Use · Advanced",
+    program: "Idioms · Advanced",
     duration: "35 min",
-    notes: "English Idioms in Use Advanced (O'Dell & McCarthy): Master subtle C1 expressions used by fluent professionals & IELTS Band 8+ speakers: READ BETWEEN THE LINES (understand hidden meaning), MOVE THE GOALPOSTS (unfairly change rules mid-way), A BLESSING IN DISGUISE (bad event that brings good results), FOOD FOR THOUGHT (an idea worth reflecting on).",
+    notes: "O'Dell & McCarthy: Master subtle C1 expressions used by fluent professionals & IELTS Band 8+ speakers: READ BETWEEN THE LINES (understand hidden meaning), MOVE THE GOALPOSTS (unfairly change rules mid-way), A BLESSING IN DISGUISE (bad event that brings good results), FOOD FOR THOUGHT (an idea worth reflecting on).",
     exercises: [
       { id: "cv-c1-5", type: "Match Pairs", prompt: "Match each C1 idiom to its subtle meaning:", answer: "read between the lines = infer unspoken meaning | move the goalposts = change rules unfairly mid-process | a blessing in disguise = hidden benefit in a setback | food for thought = idea worth serious reflection" },
       { id: "cv-c1-6", type: "Flashcard Flip", prompt: "Move the goalposts", answer: "C1 Idiom: Unfairly change the target, criteria, or rules after someone has already started working toward them." },
@@ -508,18 +508,18 @@ const CAMBRIDGE_IN_USE_LESSONS = [
   }
 ];
 
-const CAMBRIDGE_IN_USE_COURSES = [
+const CORE_CURRICULUM_COURSES = [
   {
     id: "crs-cam-elem",
-    title: "Cambridge Essential English in Use (A1–A2)",
+    title: "Essential English Foundation (A1–A2)",
     level: "A2",
-    program: "Cambridge Essential In Use",
+    program: "Essential English",
     theme: "indigo",
-    description: "Complete Elementary foundation combining Murphy's Essential Grammar, minimal-pair & -ed pronunciation, and core Make/Do/Have/Take collocations.",
+    description: "Complete Elementary foundation combining Raymond Murphy's grammar essentials, minimal-pair & -ed pronunciation, and core Make/Do/Have/Take collocations.",
     lessons: [
-      { id: "cm-e-1", title: "1. Grammar in Use: Present Simple vs. Continuous", duration: "30 min", notes: "Habits & permanent truths vs. right-now actions + state verbs (know, want, believe)." },
-      { id: "cm-e-2", title: "2. Pronunciation in Use: /ɪ/ vs. /iː/ & Regular -ed", duration: "25 min", notes: "Distinguish ship/sheep cleanly and pronounce past -ed endings as /t/, /d/, or /ɪd/ without extra syllables." },
-      { id: "cm-e-3", title: "3. Vocabulary in Use: Make, Do, Have & Take", duration: "25 min", notes: "Build automatic everyday collocations: make a mistake, do research, have a break, take notes." }
+      { id: "cm-e-1", title: "1. Grammar: Present Simple vs. Continuous", duration: "30 min", notes: "Habits & permanent truths vs. right-now actions + state verbs (know, want, believe)." },
+      { id: "cm-e-2", title: "2. Pronunciation: /ɪ/ vs. /iː/ & Regular -ed", duration: "25 min", notes: "Distinguish ship/sheep cleanly and pronounce past -ed endings as /t/, /d/, or /ɪd/ without extra syllables." },
+      { id: "cm-e-3", title: "3. Vocabulary: Make, Do, Have & Take", duration: "25 min", notes: "Build automatic everyday collocations: make a mistake, do research, have a break, take notes." }
     ],
     exercises: [
       { id: "cme-1", type: "Multiple Choice", prompt: "Which sentence correctly uses Present Continuous?", answer: "A) She is knowing the answer.  B) Look! It is raining outside right now.  C) Every day I am drinking coffee.  D) He is wanting water. -> Answer: B" },
@@ -530,15 +530,15 @@ const CAMBRIDGE_IN_USE_COURSES = [
   },
   {
     id: "crs-cam-inter",
-    title: "Cambridge Intermediate English in Use (B1)",
+    title: "Intermediate English Mastery (B1)",
     level: "B1",
-    program: "Cambridge Intermediate In Use",
+    program: "Intermediate English",
     theme: "teal",
-    description: "Raymond Murphy's Intermediate Grammar, Mark Hancock's Word Stress & Schwa /ə/, and high-frequency Phrasal Verbs in Use.",
+    description: "Raymond Murphy's Intermediate Grammar, Mark Hancock's Word Stress & Schwa /ə/, and high-frequency Phrasal Verbs by McCarthy & O'Dell.",
     lessons: [
-      { id: "cm-i-1", title: "1. Grammar in Use: Present Perfect vs. Past Simple", duration: "40 min", notes: "Contrast unfinished time (since, for, yet, already) with finished past markers (yesterday, in 2023)." },
-      { id: "cm-i-2", title: "2. Pronunciation in Use: Word Stress & Schwa /ə/", duration: "30 min", notes: "Unstress weak syllables smoothly with schwa /ə/ and nail multi-syllable stress patterns." },
-      { id: "cm-i-3", title: "3. Phrasal Verbs in Use: Workplace & Daily Fluency", duration: "35 min", notes: "Master put off, bring up, carry out, run out of, and look forward to + -ing." }
+      { id: "cm-i-1", title: "1. Grammar: Present Perfect vs. Past Simple", duration: "40 min", notes: "Contrast unfinished time (since, for, yet, already) with finished past markers (yesterday, in 2023)." },
+      { id: "cm-i-2", title: "2. Pronunciation: Word Stress & Schwa /ə/", duration: "30 min", notes: "Unstress weak syllables smoothly with schwa /ə/ and nail multi-syllable stress patterns." },
+      { id: "cm-i-3", title: "3. Phrasal Verbs: Workplace & Daily Fluency", duration: "35 min", notes: "Master put off, bring up, carry out, run out of, and look forward to + -ing." }
     ],
     exercises: [
       { id: "cmi-1", type: "Fill in the Blank", prompt: "Nadia has lived in Casablanca ___ five years.", answer: "for | since | during | ago -> Answer: for" },
@@ -549,15 +549,15 @@ const CAMBRIDGE_IN_USE_COURSES = [
   },
   {
     id: "crs-cam-upper",
-    title: "Cambridge Upper-Intermediate Fluency in Use (B2)",
+    title: "Upper-Intermediate Fluency (B2)",
     level: "B2",
-    program: "Cambridge Upper-Intermediate In Use",
+    program: "Upper-Intermediate Fluency",
     theme: "indigo",
-    description: "Conditionals & Modals of Deduction in Use, Connected Speech linking, and Upper-Intermediate Idioms & Collocations.",
+    description: "Conditionals & Modals of Deduction, Connected Speech linking, and Upper-Intermediate Idioms & Collocations.",
     lessons: [
-      { id: "cm-u-1", title: "1. Grammar in Use: Conditionals & Modals of Deduction", duration: "45 min", notes: "Hypothetical 2nd & 3rd conditionals plus logical certainty (must have, might have, can't have)." },
-      { id: "cm-u-2", title: "2. Pronunciation in Use: Connected Speech & Linking", duration: "35 min", notes: "Join consonant-to-vowel boundaries ('pick_it_up', 'first_of_all') and reduce weak forms naturally." },
-      { id: "cm-u-3", title: "3. Collocations & Idioms in Use: Natural Conversation", duration: "35 min", notes: "Speak vividly with heavy rain, bitter disappointment, hit the nail on the head, and sit on the fence." }
+      { id: "cm-u-1", title: "1. Grammar: Conditionals & Modals of Deduction", duration: "45 min", notes: "Hypothetical 2nd & 3rd conditionals plus logical certainty (must have, might have, can't have)." },
+      { id: "cm-u-2", title: "2. Pronunciation: Connected Speech & Linking", duration: "35 min", notes: "Join consonant-to-vowel boundaries ('pick_it_up', 'first_of_all') and reduce weak forms naturally." },
+      { id: "cm-u-3", title: "3. Collocations & Idioms: Natural Conversation", duration: "35 min", notes: "Speak vividly with heavy rain, bitter disappointment, hit the nail on the head, and sit on the fence." }
     ],
     exercises: [
       { id: "cmu-1", type: "Multiple Choice", prompt: "His desk is completely empty and his coat is gone—he ___ left early.", answer: "A) must have  B) can't have  C) wouldn't have  D) should be -> Answer: A" },
@@ -568,15 +568,15 @@ const CAMBRIDGE_IN_USE_COURSES = [
   },
   {
     id: "crs-cam-adv",
-    title: "Cambridge Advanced & Business Mastery in Use (C1)",
+    title: "Advanced & Business Mastery (C1)",
     level: "C1",
-    program: "Cambridge Advanced In Use",
+    program: "Advanced English Mastery",
     theme: "rose",
-    description: "Martin Hewings' Advanced Grammar (Inversion & Clefts), Contrastive Stress & Intonation, and C1 Executive Vocabulary & Idioms in Use.",
+    description: "Martin Hewings' Advanced Grammar (Inversion & Clefts), Contrastive Stress & Intonation, and C1 Executive Vocabulary & Idioms by O'Dell & McCarthy.",
     lessons: [
-      { id: "cm-a-1", title: "1. Advanced Grammar in Use: Inversion & Clefts", duration: "45 min", notes: "Command formal emphasis with 'Never have I...', 'Not only did...', and Wh-cleft framing." },
-      { id: "cm-a-2", title: "2. Advanced Pronunciation in Use: Contrastive Intonation", duration: "35 min", notes: "Shape listener focus with contrastive word stress, thought-group pauses, and rising/falling tags." },
-      { id: "cm-a-3", title: "3. Business & Idioms in Use: Executive Register", duration: "40 min", notes: "Deploy C1 verbs (mitigate, substantiate, allocate, foster) and idioms (read between the lines, move the goalposts)." }
+      { id: "cm-a-1", title: "1. Advanced Grammar: Inversion & Clefts", duration: "45 min", notes: "Command formal emphasis with 'Never have I...', 'Not only did...', and Wh-cleft framing." },
+      { id: "cm-a-2", title: "2. Advanced Pronunciation: Contrastive Intonation", duration: "35 min", notes: "Shape listener focus with contrastive word stress, thought-group pauses, and rising/falling tags." },
+      { id: "cm-a-3", title: "3. Business & Idioms: Executive Register", duration: "40 min", notes: "Deploy C1 verbs (mitigate, substantiate, allocate, foster) and idioms (read between the lines, move the goalposts)." }
     ],
     exercises: [
       { id: "cma-1", type: "Fill in the Blank", prompt: "Not only ___ our learners gain fluency, they also build executive confidence.", answer: "do | are | have | were -> Answer: do" },
@@ -586,6 +586,39 @@ const CAMBRIDGE_IN_USE_COURSES = [
     ]
   }
 ];
+
+function sanitizeLegacyCurriculumText(val) {
+  if (typeof val !== "string" || !val) return val;
+  return val
+    .replace(/\bCambridge\s+/gi, "")
+    .replace(/\bEssential\s+Grammar\s+in\s+Use\b/gi, "Essential Grammar")
+    .replace(/\bEnglish\s+Grammar\s+in\s+Use\b/gi, "Intermediate Grammar")
+    .replace(/\bAdvanced\s+Grammar\s+in\s+Use\b/gi, "Advanced Grammar")
+    .replace(/\bGrammar\s+in\s+Use\b/gi, "Grammar")
+    .replace(/\bEnglish\s+Pronunciation\s+in\s+Use\s+Advanced\b/gi, "Advanced Pronunciation")
+    .replace(/\bAdvanced\s+Pronunciation\s+in\s+Use\b/gi, "Advanced Pronunciation")
+    .replace(/\bEnglish\s+Pronunciation\s+in\s+Use\b/gi, "Pronunciation")
+    .replace(/\bPronunciation\s+in\s+Use\b/gi, "Pronunciation")
+    .replace(/\bEnglish\s+Vocabulary\s+in\s+Use\b/gi, "Vocabulary")
+    .replace(/\bVocabulary\s*&\s*Business\s+Vocabulary\s+in\s+Use\b/gi, "Academic & Business Vocabulary")
+    .replace(/\bAcademic\s*&\s*Business\s+Vocabulary\s+in\s+Use\b/gi, "Academic & Business Vocabulary")
+    .replace(/\bVocabulary\s*&\s*Idioms\s+in\s+Use\b/gi, "Vocabulary & Idioms")
+    .replace(/\bVocabulary\s+in\s+Use\b/gi, "Vocabulary")
+    .replace(/\bEnglish\s+Phrasal\s+Verbs\s+in\s+Use\b/gi, "Phrasal Verbs")
+    .replace(/\bPhrasal\s+Verbs\s+in\s+Use\b/gi, "Phrasal Verbs")
+    .replace(/\bEnglish\s+Collocations\s*&\s*Idioms\s+in\s+Use\b/gi, "Collocations & Idioms")
+    .replace(/\bCollocations\s*&\s*Idioms\s+in\s+Use\b/gi, "Collocations & Idioms")
+    .replace(/\bEnglish\s+Idioms\s+in\s+Use\s+Advanced\b/gi, "Advanced Idioms")
+    .replace(/\bBusiness\s*&\s*Idioms\s+in\s+Use\b/gi, "Business & Idioms")
+    .replace(/\bIdioms\s+in\s+Use\b/gi, "Idioms")
+    .replace(/\bEssential\s+English\s+in\s+Use\b/gi, "Essential English")
+    .replace(/\bIntermediate\s+English\s+in\s+Use\b/gi, "Intermediate English")
+    .replace(/\bUpper-Intermediate\s+Fluency\s+in\s+Use\b/gi, "Upper-Intermediate Fluency")
+    .replace(/\bAdvanced\s*&\s*Business\s+Mastery\s+in\s+Use\b/gi, "Advanced & Business Mastery")
+    .replace(/\s+\bin\s+Use\b/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
 
 // State Store loaded from localStorage
 const STORAGE_KEY = "splus_workspace_store_v1";
@@ -633,23 +666,73 @@ function loadWorkspaceState() {
   if (!state.genius_completed || typeof state.genius_completed !== "object") {
     state.genius_completed = {};
   }
-  // Auto-seed full Cambridge "In Use" curriculum once for both new and existing workspaces
-  if (!state.cambridge_curriculum_seeded) {
+  const legacySeeded = Boolean(state.core_curriculum_seeded || state.cambridge_curriculum_seeded);
+  if ("cambridge_curriculum_seeded" in state) {
+    delete state.cambridge_curriculum_seeded;
+  }
+  // Auto-seed full Core curriculum once for both new and existing workspaces
+  if (!legacySeeded) {
     state.genius_lessons = Array.isArray(state.genius_lessons) ? state.genius_lessons : [];
     const existingLessonIds = new Set(state.genius_lessons.map(l => l.id));
-    CAMBRIDGE_IN_USE_LESSONS.forEach((cl) => {
+    CORE_CURRICULUM_LESSONS.forEach((cl) => {
       if (!existingLessonIds.has(cl.id)) {
         state.genius_lessons.push(JSON.parse(JSON.stringify(cl)));
       }
     });
     const existingCourseIds = new Set((state.genius_courses || []).map(c => c.id));
-    CAMBRIDGE_IN_USE_COURSES.forEach((cc) => {
+    CORE_CURRICULUM_COURSES.forEach((cc) => {
       if (!existingCourseIds.has(cc.id)) {
         state.genius_courses.push(JSON.parse(JSON.stringify(cc)));
       }
     });
-    state.cambridge_curriculum_seeded = true;
+    state.core_curriculum_seeded = true;
+  } else {
+    state.core_curriculum_seeded = true;
   }
+  // Migrate any previously stored items so no legacy brand/book titles remain while keeping content & authors
+  const coreLessonMap = new Map(CORE_CURRICULUM_LESSONS.map(l => [l.id, l]));
+  (state.genius_lessons || []).forEach((lesson) => {
+    const fresh = coreLessonMap.get(lesson.id);
+    if (fresh) {
+      lesson.title = fresh.title;
+      lesson.track = fresh.track;
+      lesson.program = fresh.program;
+      lesson.notes = fresh.notes;
+      lesson.exercises = JSON.parse(JSON.stringify(fresh.exercises));
+    } else {
+      if (lesson.title) lesson.title = sanitizeLegacyCurriculumText(lesson.title);
+      if (lesson.track) lesson.track = sanitizeLegacyCurriculumText(lesson.track);
+      if (lesson.program) lesson.program = sanitizeLegacyCurriculumText(lesson.program);
+      if (lesson.notes) lesson.notes = sanitizeLegacyCurriculumText(lesson.notes);
+      (lesson.exercises || []).forEach((ex) => {
+        if (ex.prompt) ex.prompt = sanitizeLegacyCurriculumText(ex.prompt);
+        if (ex.answer) ex.answer = sanitizeLegacyCurriculumText(ex.answer);
+      });
+    }
+  });
+  const coreCourseMap = new Map(CORE_CURRICULUM_COURSES.map(c => [c.id, c]));
+  (state.genius_courses || []).forEach((course) => {
+    const fresh = coreCourseMap.get(course.id);
+    if (fresh) {
+      course.title = fresh.title;
+      course.program = fresh.program;
+      course.description = fresh.description;
+      course.lessons = JSON.parse(JSON.stringify(fresh.lessons));
+      course.exercises = JSON.parse(JSON.stringify(fresh.exercises));
+    } else {
+      if (course.title) course.title = sanitizeLegacyCurriculumText(course.title);
+      if (course.program) course.program = sanitizeLegacyCurriculumText(course.program);
+      if (course.description) course.description = sanitizeLegacyCurriculumText(course.description);
+      (course.lessons || []).forEach((m) => {
+        if (m.title) m.title = sanitizeLegacyCurriculumText(m.title);
+        if (m.notes) m.notes = sanitizeLegacyCurriculumText(m.notes);
+      });
+      (course.exercises || []).forEach((ex) => {
+        if (ex.prompt) ex.prompt = sanitizeLegacyCurriculumText(ex.prompt);
+        if (ex.answer) ex.answer = sanitizeLegacyCurriculumText(ex.answer);
+      });
+    }
+  });
   return state;
 }
 
@@ -1430,11 +1513,11 @@ function renderLessonVideoHtml(video) {
 
 const COURSE_TEMPLATES = {
   cam_grammar: {
-    title: "Cambridge Grammar in Use · Full Track",
+    title: "Grammar · Full Track",
     level: "B1",
-    program: "Cambridge Grammar in Use",
+    program: "Grammar Mastery",
     theme: "indigo",
-    description: "Complete Murphy-style Grammar track from Present/Past contrasts through Conditionals, Modals of Deduction, and C1 Inversion.",
+    description: "Complete Raymond Murphy & Martin Hewings Grammar track from Present/Past contrasts through Conditionals, Modals of Deduction, and C1 Inversion.",
     lessons: [
       { id: "tpl-cg-1", title: "Unit 1: Present Simple, Continuous & Perfect", duration: "35 min", notes: "Habits vs. live actions, state verbs, and connecting past to now with since/for/already." },
       { id: "tpl-cg-2", title: "Unit 2: Conditionals & Modals of Deduction", duration: "40 min", notes: "2nd/3rd conditionals plus must have / might have / can't have deduction." },
@@ -1447,11 +1530,11 @@ const COURSE_TEMPLATES = {
     ]
   },
   cam_pronunciation: {
-    title: "Cambridge Pronunciation in Use · Full Track",
+    title: "Pronunciation · Full Track",
     level: "B1",
-    program: "Cambridge Pronunciation in Use",
+    program: "Pronunciation Mastery",
     theme: "teal",
-    description: "Master clear international English pronunciation: vowel length (/ɪ/ vs /iː/), regular -ed endings, schwa /ə/, connected speech linking, and intonation.",
+    description: "Master clear international English pronunciation (Jonathan Marks, Mark Hancock & Martin Hewings): vowel length (/ɪ/ vs /iː/), regular -ed endings, schwa /ə/, connected speech linking, and intonation.",
     lessons: [
       { id: "tpl-cp-1", title: "Sound Lab 1: Minimal Pairs & -ed Endings", duration: "25 min", notes: "Contrast ship/sheep, live/leave and master /t/, /d/, /ɪd/ past verb endings." },
       { id: "tpl-cp-2", title: "Sound Lab 2: Word Stress & Schwa /ə/", duration: "30 min", notes: "Relax unstressed vowels into /ə/ and hit primary stress in word families." },
@@ -1464,19 +1547,19 @@ const COURSE_TEMPLATES = {
     ]
   },
   cam_vocabulary: {
-    title: "Cambridge Vocabulary & Idioms in Use",
+    title: "Vocabulary & Idioms",
     level: "B2",
-    program: "Cambridge Vocabulary in Use",
+    program: "Vocabulary Mastery",
     theme: "amber",
-    description: "Build natural fluency across everyday Make/Do/Have/Take collocations, workplace Phrasal Verbs, and upper-level Idioms in Use.",
+    description: "McCarthy & O'Dell: Build natural fluency across everyday Make/Do/Have/Take collocations, workplace Phrasal Verbs, and upper-level Idioms.",
     lessons: [
       { id: "tpl-cv-1", title: "Lexis 1: Make, Do, Have & Take Collocations", duration: "25 min", notes: "Natural verb-noun pairings for everyday and classroom fluency." },
-      { id: "tpl-cv-2", title: "Lexis 2: Phrasal Verbs & Idioms in Use", duration: "35 min", notes: "Put off, bring up, carry out, break the ice, hit the nail on the head." }
+      { id: "tpl-cv-2", title: "Lexis 2: Phrasal Verbs & Idioms", duration: "35 min", notes: "Put off, bring up, carry out, break the ice, hit the nail on the head." }
     ],
     exercises: [
       { id: "tcv-1", type: "Match Pairs", prompt: "Pair each collocation & idiom:", answer: "a decision = make | research = do | put off = postpone | sit on the fence = remain neutral" },
       { id: "tcv-2", type: "Fill in the Blank", prompt: "We need concrete evidence to ___ that claim in the quarterly review.", answer: "substantiate | do | put | tell -> Answer: substantiate" },
-      { id: "tcv-3", type: "Flashcard Flip", prompt: "Read between the lines", answer: "Cambridge Idiom: Understand someone's true hidden feeling or message even when not stated directly." }
+      { id: "tcv-3", type: "Flashcard Flip", prompt: "Read between the lines", answer: "Idiom: Understand someone's true hidden feeling or message even when not stated directly." }
     ]
   },
   speaking: {
@@ -1761,7 +1844,7 @@ function getTrackBadgeHtml(track) {
   return `<span class="genius-track-badge ${cls}">${escapeHtml(track)}</span>`;
 }
 
-function restoreCambridgeCurriculum() {
+function restoreCoreCurriculum() {
   APP_STATE.genius_lessons = APP_STATE.genius_lessons || [];
   APP_STATE.genius_courses = APP_STATE.genius_courses || [];
   const lessonIds = new Set(APP_STATE.genius_lessons.map(l => l.id));
@@ -1769,27 +1852,27 @@ function restoreCambridgeCurriculum() {
   let addedLessons = 0;
   let addedCourses = 0;
 
-  CAMBRIDGE_IN_USE_LESSONS.forEach(cl => {
+  CORE_CURRICULUM_LESSONS.forEach(cl => {
     if (!lessonIds.has(cl.id)) {
       APP_STATE.genius_lessons.push(JSON.parse(JSON.stringify(cl)));
       addedLessons += 1;
     }
   });
-  CAMBRIDGE_IN_USE_COURSES.forEach(cc => {
+  CORE_CURRICULUM_COURSES.forEach(cc => {
     if (!courseIds.has(cc.id)) {
       APP_STATE.genius_courses.push(JSON.parse(JSON.stringify(cc)));
       addedCourses += 1;
     }
   });
-  APP_STATE.cambridge_curriculum_seeded = true;
+  APP_STATE.core_curriculum_seeded = true;
   if (!selectedGeniusLesson && APP_STATE.genius_lessons.length) selectedGeniusLesson = APP_STATE.genius_lessons[0];
   if (!selectedGeniusCourse && APP_STATE.genius_courses.length) selectedGeniusCourse = APP_STATE.genius_courses[0];
   saveWorkspaceState();
   renderGenius();
   if (addedLessons || addedCourses) {
-    showToast(`Added ${addedLessons} Cambridge lesson(s) & ${addedCourses} course(s)!`, "success");
+    showToast(`Added ${addedLessons} curriculum lesson(s) & ${addedCourses} course(s)!`, "success");
   } else {
-    showToast("Full Cambridge 'In Use' curriculum is already loaded in your library!", "success");
+    showToast("Full core curriculum is already loaded in your library!", "success");
   }
 }
 
@@ -1823,14 +1906,14 @@ function renderGenius() {
     const completedMap = APP_STATE.genius_completed || {};
 
     if (lessons.length === 0) {
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--admin-muted);padding:28px;border:1px dashed var(--admin-border);border-radius:12px;">No matching lessons found. Try clearing filters or click "📚 Cambridge Curriculum".</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--admin-muted);padding:28px;border:1px dashed var(--admin-border);border-radius:12px;">No matching lessons found. Try clearing filters or click "📚 Core Curriculum".</div>`;
     } else if (geniusLessonsViewMode === "path") {
       // Group into S+ Academy CEFR Units
       const unitOrder = [
-        { key: "foundation", label: "Unit 1 · Everyday Foundation (Essential In Use)", levels: ["A1", "A2"], theme: "indigo", desc: "Present habits, /ɪ/ vs /iː/, past -ed endings & Make/Do/Have/Take collocations" },
-        { key: "intermediate", label: "Unit 2 · Fluency & Workplace (Intermediate In Use)", levels: ["B1"], theme: "blue", desc: "Present Perfect vs. Past, Word Stress & Schwa /ə/, Phrasal Verbs & Future forms" },
-        { key: "upper", label: "Unit 3 · Speaking & Debate (Upper-Int In Use)", levels: ["B2"], theme: "purple", desc: "Conditionals, Modals of Deduction, Connected Speech & Idioms/Collocations" },
-        { key: "mastery", label: "Unit 4 · Executive Mastery (Advanced In Use)", levels: ["C1", "C2"], theme: "teal", desc: "Inversion & Clefts, Contrastive Intonation, C1 Register & Nuanced Idioms" }
+        { key: "foundation", label: "Unit 1 · Everyday Foundation (Essential)", levels: ["A1", "A2"], theme: "indigo", desc: "Present habits, /ɪ/ vs /iː/, past -ed endings & Make/Do/Have/Take collocations" },
+        { key: "intermediate", label: "Unit 2 · Fluency & Workplace (Intermediate)", levels: ["B1"], theme: "blue", desc: "Present Perfect vs. Past, Word Stress & Schwa /ə/, Phrasal Verbs & Future forms" },
+        { key: "upper", label: "Unit 3 · Speaking & Debate (Upper-Intermediate)", levels: ["B2"], theme: "purple", desc: "Conditionals, Modals of Deduction, Connected Speech & Idioms/Collocations" },
+        { key: "mastery", label: "Unit 4 · Executive Mastery (Advanced)", levels: ["C1", "C2"], theme: "teal", desc: "Inversion & Clefts, Contrastive Intonation, C1 Register & Nuanced Idioms" }
       ];
       const units = unitOrder.map(u => ({
         ...u,
@@ -4142,10 +4225,10 @@ function setupEvents() {
     }
   });
 
-  const btnRestoreCambridge = document.getElementById("btnRestoreCambridgeCurriculum");
-  if (btnRestoreCambridge) {
-    btnRestoreCambridge.addEventListener("click", () => {
-      restoreCambridgeCurriculum();
+  const btnRestoreCore = document.getElementById("btnRestoreCoreCurriculum");
+  if (btnRestoreCore) {
+    btnRestoreCore.addEventListener("click", () => {
+      restoreCoreCurriculum();
     });
   }
 
@@ -5791,7 +5874,31 @@ function generateAdminRoomCode() {
   return `SPLUS-${suffix}`;
 }
 
+function acquireAdminLiveMediaSync() {
+  if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext || window.location.protocol === "file:") {
+    return Promise.resolve(null);
+  }
+  const pAudio = navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => null);
+  const pVideo = navigator.mediaDevices
+    .getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } })
+    .catch((err) => {
+      if (err?.name === "OverconstrainedError") {
+        return navigator.mediaDevices.getUserMedia({ video: true }).catch(() => null);
+      }
+      return null;
+    });
+  return Promise.all([pAudio, pVideo]).then(([aStream, vStream]) => {
+    const tracks = [];
+    if (aStream) tracks.push(...aStream.getAudioTracks());
+    if (vStream) tracks.push(...vStream.getVideoTracks());
+    return tracks.length ? new MediaStream(tracks) : null;
+  });
+}
+
 async function openIntegratedLiveClassroom(opts = {}) {
+  // Capture permissions synchronously inside click handler before any await
+  const initialMediaPromise = acquireAdminLiveMediaSync();
+
   const code = (opts.code || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 24)
     || generateAdminRoomCode();
   const title = (opts.title || `S+ Live Class · ${code}`).trim();
@@ -5816,38 +5923,62 @@ async function openIntegratedLiveClassroom(opts = {}) {
     console.warn("Live room registration warning:", err);
   }
 
+  const initialStream = await initialMediaPromise;
+
   activeOverlayRoomCode = code;
   const titleEl = document.getElementById("overlayRoomTitle");
   const codeEl = document.getElementById("overlayRoomCode");
-  const iframe = document.getElementById("liveClassroomIframe");
+  const mountEl = document.getElementById("liveClassroomMount");
   const overlay = document.getElementById("modalLiveClassroomOverlay");
+  const directBtn = document.getElementById("btnOverlayOpenDirect");
+
+  const syncDirectUrl = (rCode, rTitle) => {
+    if (!directBtn) return;
+    const directUrl = new URL("/live-classroom.html", window.location.origin);
+    directUrl.searchParams.set("room", rCode);
+    directUrl.searchParams.set("role", "host");
+    directUrl.searchParams.set("name", "Chihab (Teacher)");
+    if (rTitle) directUrl.searchParams.set("title", rTitle);
+    if (lesson?.id) directUrl.searchParams.set("lessonId", lesson.id);
+    directBtn.href = directUrl.toString();
+  };
 
   if (titleEl) titleEl.textContent = title;
   if (codeEl) codeEl.textContent = `Room: ${code}`;
+  syncDirectUrl(code, title);
 
-  const u = new URL("/live-classroom.html", window.location.origin);
-  u.searchParams.set("room", code);
-  u.searchParams.set("role", "host");
-  u.searchParams.set("name", "Chihab (Teacher)");
-  u.searchParams.set("title", title);
-  u.searchParams.set("embed", "1");
-  if (lesson?.id) u.searchParams.set("lessonId", lesson.id);
-
-  if (iframe) iframe.src = u.toString();
-  const directBtn = document.getElementById("btnOverlayOpenDirect");
-  if (directBtn) {
-    const directUrl = new URL(u.toString());
-    directUrl.searchParams.delete("embed");
-    directBtn.href = directUrl.toString();
-  }
   if (overlay) overlay.hidden = false;
+  if (mountEl && window.SPlusLiveClassroom?.mount) {
+    try {
+      await window.SPlusLiveClassroom.mount(mountEl, {
+        room: code,
+        role: "host",
+        name: "Chihab (Teacher)",
+        title,
+        lessonId: lesson?.id || "",
+        lesson,
+        waitingRoomEnabled,
+        initialStream,
+        onClose: closeIntegratedLiveClassroom,
+        onRoomChange: ({ roomCode: nextCode, roomTitle: nextTitle }) => {
+          if (!nextCode) return;
+          activeOverlayRoomCode = nextCode;
+          if (codeEl) codeEl.textContent = `Room: ${nextCode}`;
+          if (titleEl && nextTitle) titleEl.textContent = nextTitle;
+          syncDirectUrl(nextCode, nextTitle || title);
+        }
+      });
+    } catch (err) {
+      console.error("Failed to mount integrated live classroom:", err);
+      showToast("Could not open live classroom overlay.", "error");
+    }
+  }
   renderLiveClassroomView();
 }
 
 function closeIntegratedLiveClassroom() {
-  const iframe = document.getElementById("liveClassroomIframe");
+  window.SPlusLiveClassroom?.unmount?.();
   const overlay = document.getElementById("modalLiveClassroomOverlay");
-  if (iframe) iframe.src = "about:blank";
   if (overlay) overlay.hidden = true;
   activeOverlayRoomCode = "";
   renderLiveClassroomView();
@@ -5858,7 +5989,7 @@ async function renderLiveClassroomView() {
   if (selectEl) {
     const prev = selectEl.value;
     const lessons = APP_STATE.genius_lessons || [];
-    selectEl.innerHTML = `<option value="">None (Video & Whiteboard only)</option>` +
+    selectEl.innerHTML = `<option value="">None (Video Stage only)</option>` +
       lessons.map(l => `<option value="${escapeHtml(l.id)}">[${escapeHtml(l.level || "B1")}] ${escapeHtml(l.title)}</option>`).join("");
     if (lessons.some(l => l.id === prev)) selectEl.value = prev;
   }
@@ -5955,6 +6086,21 @@ function setupLiveClassroomEvents() {
   window.addEventListener("message", (event) => {
     if (event.data && event.data.type === "splus:live-classroom-closed") {
       closeIntegratedLiveClassroom();
+    } else if (event.data && event.data.type === "splus:live-room-code-changed" && event.data.roomCode) {
+      activeOverlayRoomCode = event.data.roomCode;
+      const codeEl = document.getElementById("overlayRoomCode");
+      const titleEl = document.getElementById("overlayRoomTitle");
+      const directBtn = document.getElementById("btnOverlayOpenDirect");
+      if (codeEl) codeEl.textContent = `Room: ${event.data.roomCode}`;
+      if (titleEl && event.data.roomTitle) titleEl.textContent = event.data.roomTitle;
+      if (directBtn) {
+        const directUrl = new URL("/live-classroom.html", window.location.origin);
+        directUrl.searchParams.set("room", event.data.roomCode);
+        directUrl.searchParams.set("role", "host");
+        directUrl.searchParams.set("name", "Chihab (Teacher)");
+        if (event.data.roomTitle) directUrl.searchParams.set("title", event.data.roomTitle);
+        directBtn.href = directUrl.toString();
+      }
     }
   });
 
@@ -5977,7 +6123,7 @@ function setupLiveClassroomEvents() {
       if (lesson) {
         openIntegratedLiveClassroom({
           title: `Live Lesson: ${lesson.title}`,
-          program: lesson.program || lesson.track || "Cambridge In Use",
+          program: lesson.program || lesson.track || "S+ Core Curriculum",
           lesson
         });
       }

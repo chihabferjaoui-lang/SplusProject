@@ -98,46 +98,81 @@ function emptyTable(body, columnCount, text) {
   body.replaceChildren(row);
 }
 
-function openStudentLiveClassroom(urlOrCode) {
+function acquireStudentLiveMediaSync() {
+  if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext || window.location.protocol === "file:") {
+    return Promise.resolve(null);
+  }
+  const pAudio = navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => null);
+  const pVideo = navigator.mediaDevices
+    .getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } })
+    .catch((err) => {
+      if (err?.name === "OverconstrainedError") {
+        return navigator.mediaDevices.getUserMedia({ video: true }).catch(() => null);
+      }
+      return null;
+    });
+  return Promise.all([pAudio, pVideo]).then(([aStream, vStream]) => {
+    const tracks = [];
+    if (aStream) tracks.push(...aStream.getAudioTracks());
+    if (vStream) tracks.push(...vStream.getVideoTracks());
+    return tracks.length ? new MediaStream(tracks) : null;
+  });
+}
+
+async function openStudentLiveClassroom(urlOrCode) {
+  const initialMediaPromise = acquireStudentLiveMediaSync();
   const overlay = document.getElementById("studentLiveOverlay");
-  const iframe = document.getElementById("studentLiveIframe");
+  const mountEl = document.getElementById("studentLiveMount");
   const studentName = profileForm?.elements?.fullName?.value?.trim() || currentUser?.email || "Student";
 
-  let targetUrl = "";
+  let code = "SPLUS-LIVE";
+  let roomTitle = "";
+  let passedName = studentName;
   if (String(urlOrCode || "").includes("live-classroom.html")) {
     const u = new URL(urlOrCode, window.location.origin);
-    u.searchParams.set("role", "student");
-    u.searchParams.set("embed", "1");
-    if (!u.searchParams.get("name")) u.searchParams.set("name", studentName);
-    targetUrl = u.toString();
+    code = (u.searchParams.get("room") || "SPLUS-LIVE").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 24) || "SPLUS-LIVE";
+    roomTitle = (u.searchParams.get("title") || "").trim();
+    passedName = (u.searchParams.get("name") || studentName).trim();
   } else {
-    const code = String(urlOrCode || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 24) || "SPLUS-LIVE";
-    const u = new URL("/live-classroom.html", window.location.origin);
-    u.searchParams.set("room", code);
-    u.searchParams.set("role", "student");
-    u.searchParams.set("name", studentName);
-    u.searchParams.set("embed", "1");
-    targetUrl = u.toString();
+    code = String(urlOrCode || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 24) || "SPLUS-LIVE";
   }
 
-  if (overlay && iframe) {
-    iframe.src = targetUrl;
+  const directUrl = new URL("/live-classroom.html", window.location.origin);
+  directUrl.searchParams.set("room", code);
+  directUrl.searchParams.set("role", "student");
+  directUrl.searchParams.set("name", passedName);
+  if (roomTitle) directUrl.searchParams.set("title", roomTitle);
+
+  const initialStream = await initialMediaPromise;
+
+  if (overlay && mountEl && window.SPlusLiveClassroom?.mount) {
     const directLink = document.getElementById("btnStudentOverlayOpenDirect");
-    if (directLink) {
-      const directUrl = new URL(targetUrl);
-      directUrl.searchParams.delete("embed");
-      directLink.href = directUrl.toString();
-    }
+    if (directLink) directLink.href = directUrl.toString();
     overlay.hidden = false;
+    try {
+      await window.SPlusLiveClassroom.mount(mountEl, {
+        room: code,
+        role: "student",
+        name: passedName,
+        title: roomTitle,
+        initialStream,
+        onClose: () => {
+          closeStudentLiveClassroom();
+          loadStudentLiveRooms();
+        }
+      });
+    } catch (err) {
+      showMessage(`Could not load live classroom overlay: ${err.message}`, "error");
+    }
   } else {
-    window.location.href = targetUrl;
+    if (initialStream) initialStream.getTracks().forEach((t) => t.stop());
+    window.location.href = directUrl.toString();
   }
 }
 
 function closeStudentLiveClassroom() {
+  window.SPlusLiveClassroom?.unmount?.();
   const overlay = document.getElementById("studentLiveOverlay");
-  const iframe = document.getElementById("studentLiveIframe");
-  if (iframe) iframe.src = "about:blank";
   if (overlay) overlay.hidden = true;
 }
 

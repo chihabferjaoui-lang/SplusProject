@@ -1,4 +1,5 @@
 import express from 'express';
+import crypto from 'crypto';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -13,7 +14,7 @@ const HOST = '0.0.0.0';
 
 app.use(express.json({ limit: '512kb' }));
 app.use((_req, res, next) => {
-  res.setHeader('Permissions-Policy', 'camera=*, microphone=*, display-capture=*');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), display-capture=(self)');
   next();
 });
 
@@ -44,6 +45,10 @@ app.use((req, res, next) => {
 // ============================================================
 // Live Classroom Authoritative State Store (Zoom-Integrated)
 // ============================================================
+const MAX_ROOM_PARTICIPANTS = 100;
+const LARGE_ROOM_THRESHOLD = 10;
+const LARGE_ROOM_EXIT_THRESHOLD = 6;
+const MAX_WS_BUFFERED_BYTES = 1536 * 1024;
 const liveRooms = new Map();
 
 function normalizeRoomCode(raw) {
@@ -77,14 +82,15 @@ function getOrCreateRoom(rawCode, seed = {}) {
       locked: false,
       waitingRoomEnabled: Boolean(seed.waitingRoomEnabled),
       recording: false,
-      stageMode: seed.lesson ? 'lesson' : 'video', // 'video' | 'whiteboard' | 'lesson'
+      relayMode: false,
+      stageMode: seed.lesson ? 'lesson' : 'video', // 'video' | 'lesson'
       spotlightPeerId: null,
       sharedLesson: seed.lesson || null,
       activePoll: null,
       chat: [],
-      strokes: [],
-      peers: new Map(),   // peerId -> { info, ws }
-      waiting: new Map(), // peerId -> { info, ws }
+      peers: new Map(),            // peerId -> { info, ws, subscriptions: Set, videoNeeded: boolean }
+      waiting: new Map(),          // peerId -> { info, ws }
+      videoSubscribers: new Map(), // targetPeerId -> Set<subscriberPeerId>
     };
     liveRooms.set(code, room);
   } else {
@@ -115,6 +121,9 @@ function serializeRoomSummary(room) {
     recording: room.recording,
     stageMode: room.stageMode,
     participantCount: room.peers.size,
+    maxParticipants: MAX_ROOM_PARTICIPANTS,
+    isFull: room.peers.size >= MAX_ROOM_PARTICIPANTS,
+    relayMode: Boolean(room.relayMode),
     waitingCount: room.waiting.size,
     hasLesson: Boolean(room.sharedLesson),
     lessonTitle: room.sharedLesson?.title || '',
@@ -129,7 +138,6 @@ function serializeRoomFull(room) {
     sharedLesson: room.sharedLesson,
     activePoll: room.activePoll,
     chat: room.chat.slice(-100),
-    strokes: room.strokes.slice(-1200),
     peers: Array.from(room.peers.values()).map((entry) => entry.info),
     waiting: Array.from(room.waiting.values()).map((entry) => entry.info),
   };
@@ -138,6 +146,12 @@ function serializeRoomFull(room) {
 function sendJson(ws, payload) {
   if (ws && ws.readyState === 1) {
     ws.send(JSON.stringify(payload));
+  }
+}
+
+function sendBinarySafe(ws, data) {
+  if (ws && ws.readyState === 1 && ws.bufferedAmount < MAX_WS_BUFFERED_BYTES) {
+    ws.send(data, { binary: true });
   }
 }
 
@@ -159,11 +173,128 @@ function broadcastHosts(room, payload) {
   }
 }
 
+function notifyDemandChange(room, targetPeerId) {
+  const targetEntry = room.peers.get(targetPeerId);
+  if (!targetEntry) return;
+  const subs = room.videoSubscribers.get(targetPeerId);
+  const needed = Boolean(subs && subs.size > 0);
+  if (targetEntry.videoNeeded !== needed) {
+    targetEntry.videoNeeded = needed;
+    sendJson(targetEntry.ws, { type: 'relay:demand', videoNeeded: needed });
+  }
+}
+
+function updatePeerSubscriptions(room, subscriberPeerId, nextTargetIds) {
+  const subscriberEntry = room.peers.get(subscriberPeerId);
+  if (!subscriberEntry) return;
+  const prevSubs = subscriberEntry.subscriptions || new Set();
+  const nextSet = new Set();
+
+  if (Array.isArray(nextTargetIds)) {
+    for (const rawId of nextTargetIds) {
+      const targetId = String(rawId || '');
+      if (targetId && targetId !== subscriberPeerId && room.peers.has(targetId) && nextSet.size < 20) {
+        nextSet.add(targetId);
+      }
+    }
+  }
+
+  for (const oldTargetId of prevSubs) {
+    if (!nextSet.has(oldTargetId)) {
+      const set = room.videoSubscribers.get(oldTargetId);
+      if (set) {
+        set.delete(subscriberPeerId);
+        if (set.size === 0) room.videoSubscribers.delete(oldTargetId);
+        notifyDemandChange(room, oldTargetId);
+      }
+    }
+  }
+
+  for (const newTargetId of nextSet) {
+    if (!prevSubs.has(newTargetId)) {
+      let set = room.videoSubscribers.get(newTargetId);
+      if (!set) {
+        set = new Set();
+        room.videoSubscribers.set(newTargetId, set);
+      }
+      set.add(subscriberPeerId);
+      notifyDemandChange(room, newTargetId);
+    }
+  }
+
+  subscriberEntry.subscriptions = nextSet;
+}
+
+function removePeerSubscriptions(room, gonePeerId) {
+  const goneEntry = room.peers.get(gonePeerId);
+  const prevSubs = goneEntry?.subscriptions;
+  if (prevSubs) {
+    for (const targetId of prevSubs) {
+      const set = room.videoSubscribers.get(targetId);
+      if (set) {
+        set.delete(gonePeerId);
+        if (set.size === 0) room.videoSubscribers.delete(targetId);
+        notifyDemandChange(room, targetId);
+      }
+    }
+    prevSubs.clear();
+  }
+  room.videoSubscribers.delete(gonePeerId);
+}
+
+function recomputeRoomRelayMode(room) {
+  const count = room.peers.size;
+  if (!room.relayMode && count > LARGE_ROOM_THRESHOLD) {
+    room.relayMode = true;
+    return true;
+  }
+  if (room.relayMode && count <= LARGE_ROOM_EXIT_THRESHOLD) {
+    room.relayMode = false;
+    // Clear subscriptions when leaving relay mode
+    room.videoSubscribers.clear();
+    for (const entry of room.peers.values()) {
+      if (entry.subscriptions) entry.subscriptions.clear();
+      entry.videoNeeded = false;
+    }
+    return true;
+  }
+  return false;
+}
+
 function admitPeerToRoom(room, peerEntry) {
   room.waiting.delete(peerEntry.info.peerId);
+  if (room.peers.size >= MAX_ROOM_PARTICIPANTS && !room.peers.has(peerEntry.info.peerId)) {
+    sendJson(peerEntry.ws, {
+      type: 'room:rejected',
+      code: 'ROOM_FULL',
+      reason: `Room is full (maximum ${MAX_ROOM_PARTICIPANTS} participants allowed).`,
+    });
+    broadcastHosts(room, {
+      type: 'waiting:update',
+      waiting: Array.from(room.waiting.values()).map((w) => w.info),
+    });
+    return false;
+  }
+
+  peerEntry.subscriptions = peerEntry.subscriptions || new Set();
+  peerEntry.videoNeeded = false;
   room.peers.set(peerEntry.info.peerId, peerEntry);
   if (!room.startedAt) {
     room.startedAt = Date.now();
+  }
+
+  const modeChanged = recomputeRoomRelayMode(room);
+  if (modeChanged) {
+    broadcastRoom(
+      room,
+      {
+        type: 'room:mode',
+        relayMode: room.relayMode,
+        participantCount: room.peers.size,
+        maxParticipants: MAX_ROOM_PARTICIPANTS,
+      },
+      peerEntry.info.peerId,
+    );
   }
 
   sendJson(peerEntry.ws, {
@@ -185,6 +316,7 @@ function admitPeerToRoom(room, peerEntry) {
     type: 'waiting:update',
     waiting: Array.from(room.waiting.values()).map((w) => w.info),
   });
+  return true;
 }
 
 // REST Endpoints for scheduling/listing/closing rooms
@@ -199,9 +331,9 @@ app.get('/api/live-rooms/:code', (req, res) => {
   const code = normalizeRoomCode(req.params.code);
   const room = liveRooms.get(code);
   if (!room) {
-    return res.status(404).json({ error: 'Room not found' });
+    return res.json({ exists: false, room: null });
   }
-  res.json({ room: serializeRoomSummary(room) });
+  res.json({ exists: true, room: serializeRoomSummary(room) });
 });
 
 app.post('/api/live-rooms', (req, res) => {
@@ -234,13 +366,87 @@ app.delete('/api/live-rooms/:code', (req, res) => {
   res.json({ ok: true });
 });
 
+// ============================================================
+// Teacher Application Hardware & Network Readiness Endpoints
+// ============================================================
+const TECH_CHECK_DOWNLOAD_SIZE = 4 * 1024 * 1024; // 4 MB
+const TECH_CHECK_DOWNLOAD_BUF = crypto.randomBytes(TECH_CHECK_DOWNLOAD_SIZE);
+
+app.get('/api/tech-check/ping', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, no-transform');
+  res.setHeader('Pragma', 'no-cache');
+  res.status(204).end();
+});
+
+app.get('/api/tech-check/download', (req, res) => {
+  const requested = Number(req.query.bytes) || TECH_CHECK_DOWNLOAD_SIZE;
+  const size = Math.max(65536, Math.min(TECH_CHECK_DOWNLOAD_SIZE, Math.floor(requested)));
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, no-transform');
+  res.setHeader('Content-Type', 'application/octet-stream');
+  res.setHeader('Content-Length', String(size));
+  res.send(size === TECH_CHECK_DOWNLOAD_SIZE ? TECH_CHECK_DOWNLOAD_BUF : TECH_CHECK_DOWNLOAD_BUF.subarray(0, size));
+});
+
+app.post(
+  '/api/tech-check/upload',
+  express.raw({ type: 'application/octet-stream', limit: '8mb' }),
+  (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, no-transform');
+    const receivedBytes = Buffer.isBuffer(req.body) ? req.body.length : 0;
+    res.json({ ok: true, receivedBytes });
+  },
+);
+
+const PAGE_ALIASES = {
+  '/live-classroom': 'live-classroom.html',
+  '/classroom': 'live-classroom.html',
+  '/zoom': 'live-classroom.html',
+  '/live': 'live-classroom.html',
+  '/admin': 'admin.html',
+  '/student': 'student.html',
+  '/booking': 'booking.html',
+  '/apply': 'apply.html',
+  '/test': 'test.html',
+  '/programs': 'programs.html',
+  '/blog': 'blog.html',
+  '/teacher-apply': 'teacher-apply.html',
+  '/student-login': 'student-login.html',
+  '/admin-login': 'admin-login.html',
+  '/reset-password': 'reset-password.html',
+  '/index': 'index.html',
+};
+
+app.get('/favicon.ico', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'assets', 'logo.png'));
+});
+
+app.get('/S+ Eng Academy.png', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'logo.png'));
+});
+
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const normalized = req.path.length > 1 && req.path.endsWith('/') ? req.path.slice(0, -1) : req.path;
+  const target = PAGE_ALIASES[normalized.toLowerCase()];
+  if (target) {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), display-capture=(self)');
+    return res.sendFile(path.join(__dirname, target));
+  }
+  if (normalized !== req.path) {
+    const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+    return res.redirect(302, `${normalized}${qs}`);
+  }
+  next();
+});
+
 app.use(
   express.static(__dirname, {
     extensions: ['html'],
     dotfiles: 'ignore',
     setHeaders: (res) => {
       res.setHeader('Cache-Control', 'no-cache');
-      res.setHeader('Permissions-Policy', 'camera=*, microphone=*, display-capture=*');
+      res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), display-capture=(self)');
     },
   }),
 );
@@ -249,8 +455,17 @@ app.get('/', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 
+app.use((req, res, next) => {
+  if ((req.method === 'GET' || req.method === 'HEAD') && !req.path.startsWith('/api/') && !req.path.startsWith('/ws/')) {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), display-capture=(self)');
+    return res.sendFile(path.join(__dirname, 'index.html'));
+  }
+  next();
+});
+
 const server = http.createServer(app);
-const wss = new WebSocketServer({ server, path: '/ws/classroom' });
+const wss = new WebSocketServer({ server, path: '/ws/classroom', maxPayload: 512 * 1024 });
 
 wss.on('connection', (ws) => {
   let activeRoom = null;
@@ -261,7 +476,46 @@ wss.on('connection', (ws) => {
     ws.isAlive = true;
   });
 
-  ws.on('message', (raw) => {
+  ws.on('message', (raw, isBinary) => {
+    if (isBinary) {
+      if (!activeRoom || !activePeerId) return;
+      const buf = Buffer.isBuffer(raw) ? raw : Buffer.from(raw);
+      if (buf.length < 3) return;
+      const frameType = buf[0];
+      const idLen = buf[1];
+      if (idLen <= 0 || buf.length < 2 + idLen) return;
+      const claimedSenderId = buf.subarray(2, 2 + idLen).toString('utf8');
+      if (claimedSenderId !== activePeerId) return;
+
+      const senderEntry = activeRoom.peers.get(activePeerId);
+      if (!senderEntry) return;
+
+      if (frameType === 1) {
+        // Video frame: forward ONLY to subscribers currently viewing this peer
+        if (!senderEntry.info.videoOn) return;
+        const subs = activeRoom.videoSubscribers.get(activePeerId);
+        if (!subs || subs.size === 0) return;
+        for (const subId of subs) {
+          if (subId === activePeerId) continue;
+          const target = activeRoom.peers.get(subId);
+          if (target) sendBinarySafe(target.ws, buf);
+        }
+      } else if (frameType === 2) {
+        // Audio PCM frame: forward to active peers except sender
+        if (!senderEntry.info.audioOn) return;
+        for (const [peerId, entry] of activeRoom.peers.entries()) {
+          if (peerId !== activePeerId) sendBinarySafe(entry.ws, buf);
+        }
+      } else if (frameType === 3) {
+        // Screen share frame: forward to active peers except sender
+        if (!senderEntry.info.screenSharing) return;
+        for (const [peerId, entry] of activeRoom.peers.entries()) {
+          if (peerId !== activePeerId) sendBinarySafe(entry.ws, buf);
+        }
+      }
+      return;
+    }
+
     let msg = null;
     try {
       msg = JSON.parse(String(raw));
@@ -284,7 +538,16 @@ wss.on('connection', (ws) => {
       const peerId = String(msg.peerId || `p-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`).slice(0, 64);
 
       if (room.locked && role !== 'host') {
-        sendJson(ws, { type: 'room:rejected', reason: 'This classroom is locked by the teacher.' });
+        sendJson(ws, { type: 'room:rejected', code: 'ROOM_LOCKED', reason: 'This classroom is locked by the teacher.' });
+        return;
+      }
+
+      if (room.peers.size >= MAX_ROOM_PARTICIPANTS && !room.peers.has(peerId)) {
+        sendJson(ws, {
+          type: 'room:rejected',
+          code: 'ROOM_FULL',
+          reason: `Room is full (maximum ${MAX_ROOM_PARTICIPANTS} participants allowed).`,
+        });
         return;
       }
 
@@ -303,7 +566,7 @@ wss.on('connection', (ws) => {
         joinedAt: Date.now(),
       };
 
-      const peerEntry = { info: peerInfo, ws };
+      const peerEntry = { info: peerInfo, ws, subscriptions: new Set(), videoNeeded: false };
       const hasHostPresent = Array.from(room.peers.values()).some((p) => p.info.role === 'host');
 
       if (room.waitingRoomEnabled && role !== 'host' && hasHostPresent) {
@@ -330,6 +593,11 @@ wss.on('connection', (ws) => {
     const isHost = senderEntry.info.role === 'host';
 
     switch (msg.type) {
+      case 'relay:subscribe': {
+        updatePeerSubscriptions(activeRoom, activePeerId, msg.peerIds);
+        break;
+      }
+
       case 'webrtc:offer':
       case 'webrtc:answer':
       case 'webrtc:ice': {
@@ -346,14 +614,27 @@ wss.on('connection', (ws) => {
       }
 
       case 'media:state': {
+        const mediaChanged =
+          typeof msg.audioOn === 'boolean' ||
+          typeof msg.videoOn === 'boolean' ||
+          typeof msg.screenSharing === 'boolean';
         if (typeof msg.audioOn === 'boolean') senderEntry.info.audioOn = msg.audioOn;
         if (typeof msg.videoOn === 'boolean') senderEntry.info.videoOn = msg.videoOn;
         if (typeof msg.screenSharing === 'boolean') senderEntry.info.screenSharing = msg.screenSharing;
         if (typeof msg.speaking === 'boolean') senderEntry.info.speaking = msg.speaking;
-        broadcastRoom(activeRoom, {
-          type: 'peer:updated',
-          peer: senderEntry.info,
-        });
+
+        if (!mediaChanged && typeof msg.speaking === 'boolean') {
+          broadcastRoom(activeRoom, {
+            type: 'peer:speaking',
+            peerId: activePeerId,
+            speaking: senderEntry.info.speaking,
+          });
+        } else {
+          broadcastRoom(activeRoom, {
+            type: 'peer:updated',
+            peer: senderEntry.info,
+          });
+        }
         break;
       }
 
@@ -412,39 +693,9 @@ wss.on('connection', (ws) => {
         break;
       }
 
-      case 'wb:stroke': {
-        const stroke = msg.stroke;
-        if (!stroke || !stroke.id || !Array.isArray(stroke.points)) break;
-        if (activeRoom.strokes.some((s) => s.id === stroke.id)) break; // idempotent
-        activeRoom.strokes.push(stroke);
-        if (activeRoom.strokes.length > 1500) {
-          activeRoom.strokes = activeRoom.strokes.slice(-1500);
-        }
-        broadcastRoom(activeRoom, { type: 'wb:stroke', stroke }, activePeerId);
-        break;
-      }
-
-      case 'wb:undo': {
-        for (let i = activeRoom.strokes.length - 1; i >= 0; i -= 1) {
-          if (isHost || activeRoom.strokes[i].authorId === activePeerId) {
-            activeRoom.strokes.splice(i, 1);
-            break;
-          }
-        }
-        broadcastRoom(activeRoom, { type: 'wb:sync', strokes: activeRoom.strokes });
-        break;
-      }
-
-      case 'wb:clear': {
-        if (!isHost) break;
-        activeRoom.strokes = [];
-        broadcastRoom(activeRoom, { type: 'wb:sync', strokes: [] });
-        break;
-      }
-
       case 'stage:mode': {
         if (!isHost) break;
-        const allowed = ['video', 'whiteboard', 'lesson'];
+        const allowed = ['video', 'lesson'];
         if (allowed.includes(msg.mode)) {
           activeRoom.stageMode = msg.mode;
           broadcastRoom(activeRoom, { type: 'stage:updated', stageMode: activeRoom.stageMode });
@@ -535,12 +786,17 @@ wss.on('connection', (ws) => {
 
       case 'host:mute-all': {
         if (!isHost) break;
+        const updatedPeers = [];
         for (const [pId, entry] of activeRoom.peers.entries()) {
           if (pId !== activePeerId) {
             entry.info.audioOn = false;
+            entry.info.speaking = false;
             sendJson(entry.ws, { type: 'host:force-mute' });
-            broadcastRoom(activeRoom, { type: 'peer:updated', peer: entry.info });
+            updatedPeers.push(entry.info);
           }
+        }
+        if (updatedPeers.length > 0) {
+          broadcastRoom(activeRoom, { type: 'peers:updated', peers: updatedPeers });
         }
         break;
       }
@@ -550,7 +806,28 @@ wss.on('connection', (ws) => {
         const target = activeRoom.peers.get(msg.targetPeerId);
         if (target) {
           target.info.audioOn = false;
+          target.info.speaking = false;
           sendJson(target.ws, { type: 'host:force-mute' });
+          broadcastRoom(activeRoom, { type: 'peer:updated', peer: target.info });
+        }
+        break;
+      }
+
+      case 'host:set-peer-media': {
+        if (!isHost) break;
+        const target = activeRoom.peers.get(msg.targetPeerId);
+        if (target) {
+          const payload = { type: 'host:set-media', byHost: senderEntry.info.name };
+          if (typeof msg.audioOn === 'boolean') {
+            payload.audioOn = msg.audioOn;
+            target.info.audioOn = msg.audioOn;
+            if (!msg.audioOn) target.info.speaking = false;
+          }
+          if (typeof msg.videoOn === 'boolean') {
+            payload.videoOn = msg.videoOn;
+            target.info.videoOn = msg.videoOn;
+          }
+          sendJson(target.ws, payload);
           broadcastRoom(activeRoom, { type: 'peer:updated', peer: target.info });
         }
         break;
@@ -560,9 +837,19 @@ wss.on('connection', (ws) => {
         if (!isHost) break;
         const target = activeRoom.peers.get(msg.targetPeerId);
         if (target && msg.targetPeerId !== activePeerId) {
+          removePeerSubscriptions(activeRoom, msg.targetPeerId);
           activeRoom.peers.delete(msg.targetPeerId);
           sendJson(target.ws, { type: 'room:rejected', reason: 'Removed from session by host.' });
           broadcastRoom(activeRoom, { type: 'peer:left', peerId: msg.targetPeerId });
+          const modeChanged = recomputeRoomRelayMode(activeRoom);
+          if (modeChanged) {
+            broadcastRoom(activeRoom, {
+              type: 'room:mode',
+              relayMode: activeRoom.relayMode,
+              participantCount: activeRoom.peers.size,
+              maxParticipants: MAX_ROOM_PARTICIPANTS,
+            });
+          }
         }
         break;
       }
@@ -637,6 +924,9 @@ wss.on('connection', (ws) => {
 
   ws.on('close', () => {
     if (!activeRoom || !activePeerId) return;
+    if (activeRoom.peers.has(activePeerId)) {
+      removePeerSubscriptions(activeRoom, activePeerId);
+    }
     const wasAdmitted = activeRoom.peers.delete(activePeerId);
     const wasWaiting = activeRoom.waiting.delete(activePeerId);
 
@@ -645,6 +935,15 @@ wss.on('connection', (ws) => {
         activeRoom.spotlightPeerId = null;
       }
       broadcastRoom(activeRoom, { type: 'peer:left', peerId: activePeerId });
+      const modeChanged = recomputeRoomRelayMode(activeRoom);
+      if (modeChanged) {
+        broadcastRoom(activeRoom, {
+          type: 'room:mode',
+          relayMode: activeRoom.relayMode,
+          participantCount: activeRoom.peers.size,
+          maxParticipants: MAX_ROOM_PARTICIPANTS,
+        });
+      }
     }
     if (wasWaiting) {
       broadcastHosts(activeRoom, {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Live Classroom | S+ English Academy</title>
-  <link rel="stylesheet" href="css/live-classroom.css?v=20261128b">
+  <link rel="stylesheet" href="css/live-classroom.css?v=20261130a">
 </head>
 <body class="lc-body">
 
@@ -105,8 +105,7 @@
           <div class="lc-gr-features">
             <span>✓ HD Video &amp; Audio</span>
             <span>✓ Screen Sharing</span>
-            <span>✓ Synced Whiteboard</span>
-            <span>✓ Live Cambridge Slides &amp; Polls</span>
+            <span>✓ Up to 100 Participants</span>
           </div>
         </div>
       </div>
@@ -185,7 +184,7 @@
     <!-- Main Workspace: Stage + Video Grid + Collapsible Side Panel -->
     <div class="lc-main-area">
       <div class="lc-stage-column" id="stageColumn">
-        <!-- Presentation / Interactive Teaching Stage (Screen Share / Whiteboard / S+ Lesson) -->
+        <!-- Presentation / Interactive Teaching Stage (Screen Share / S+ Lesson) -->
         <section id="stagePresentationArea" class="lc-presentation-stage" hidden>
           <!-- Screen Share View -->
           <div id="screenShareStage" class="lc-stage-pane" hidden>
@@ -194,42 +193,14 @@
               <button type="button" class="lc-btn-xs" id="btnStopScreenStage" hidden>Stop Sharing</button>
             </div>
             <video id="screenShareVideo" autoplay playsinline></video>
+            <canvas id="screenShareRelayCanvas" hidden></canvas>
           </div>
 
-          <!-- Interactive Synced Whiteboard -->
-          <div id="whiteboardStage" class="lc-stage-pane lc-wb-pane" hidden>
-            <div class="lc-wb-toolbar">
-              <div class="lc-wb-tools">
-                <span class="lc-wb-label">✏️ Whiteboard</span>
-                <button type="button" class="lc-color-dot active" data-wb-color="#3124a8" style="background:#3124a8;" title="S+ Indigo"></button>
-                <button type="button" class="lc-color-dot" data-wb-color="#2d67e8" style="background:#2d67e8;" title="Royal Blue"></button>
-                <button type="button" class="lc-color-dot" data-wb-color="#11a3a5" style="background:#11a3a5;" title="Turquoise"></button>
-                <button type="button" class="lc-color-dot" data-wb-color="#dc2626" style="background:#dc2626;" title="Red"></button>
-                <button type="button" class="lc-color-dot" data-wb-color="#0f172a" style="background:#0f172a;" title="Black"></button>
-                <button type="button" class="lc-wb-btn" data-wb-tool="pen">Pen</button>
-                <button type="button" class="lc-wb-btn" data-wb-tool="eraser">Eraser</button>
-                <select id="wbWidthSelect" class="lc-select lc-select-xs" aria-label="Pen thickness">
-                  <option value="2.5">Thin</option>
-                  <option value="4.5" selected>Medium</option>
-                  <option value="9">Marker</option>
-                </select>
-              </div>
-              <div class="lc-wb-tools">
-                <button type="button" class="lc-wb-btn" id="btnWbUndo">↶ Undo</button>
-                <button type="button" class="lc-wb-btn" id="btnWbClear" hidden>🗑️ Clear</button>
-                <button type="button" class="lc-btn-xs" id="btnCloseWhiteboard" hidden>Close Board</button>
-              </div>
-            </div>
-            <div class="lc-wb-canvas-wrap">
-              <canvas id="whiteboardCanvas"></canvas>
-            </div>
-          </div>
-
-          <!-- S+ Live Lesson Stage (Cambridge / Genius Material) -->
+          <!-- S+ Live Lesson Stage (Genius Material) -->
           <div id="lessonStage" class="lc-stage-pane lc-lesson-pane" hidden>
             <div class="lc-lesson-stage-head">
               <div>
-                <span class="lc-lesson-pill" id="stageLessonBadge">Cambridge In Use</span>
+                <span class="lc-lesson-pill" id="stageLessonBadge">S+ Live Lesson</span>
                 <h2 id="stageLessonTitle">Lesson Title</h2>
               </div>
               <div class="lc-lesson-head-actions">
@@ -241,6 +212,19 @@
             <div class="lc-lesson-ex-list" id="stageLessonExercises"></div>
           </div>
         </section>
+
+        <!-- Gallery Pagination & Large-Room Mode Bar -->
+        <div id="videoPaginationBar" class="lc-pagination-bar" hidden>
+          <div class="lc-pagination-left">
+            <span id="relayModeBadge" class="lc-relay-pill" hidden>⚡ Large Class Mode</span>
+            <span id="galleryCountInfo" class="lc-page-meta">Showing 1–12 of 12</span>
+          </div>
+          <div class="lc-pagination-controls">
+            <button type="button" class="lc-btn-xs" id="btnPagePrev">◀ Prev</button>
+            <span id="galleryPageLabel" class="lc-page-label">Page 1 / 1</span>
+            <button type="button" class="lc-btn-xs" id="btnPageNext">Next ▶</button>
+          </div>
+        </div>
 
         <!-- Video Tiles Grid (Full Stage or Filmstrip when presenting) -->
         <section id="videoGrid" class="lc-video-grid" aria-label="Participant videos"></section>
@@ -279,6 +263,11 @@
             <button type="button" class="lc-btn-sm lc-btn-full" id="btnMuteAll">🔇 Mute All Students</button>
           </div>
 
+          <div class="lc-participants-tools">
+            <input type="search" id="participantsSearchInput" class="lc-input lc-input-sm" placeholder="Filter participants..." autocomplete="off">
+            <span id="participantsCapacityLabel" class="lc-capacity-badge">1 / 100</span>
+          </div>
+
           <div id="participantsList" class="lc-participants-list"></div>
         </div>
 
@@ -314,7 +303,7 @@
           <div id="hostTeachTools" hidden>
             <div class="lc-side-card">
               <div class="lc-side-card-head">
-                <strong>📚 Project S+ / Cambridge Lesson</strong>
+                <strong>📚 Project S+ Lesson</strong>
               </div>
               <select id="hostLessonSelect" class="lc-select" style="margin-bottom:8px;"></select>
               <button type="button" class="lc-btn-sm lc-btn-full" id="btnProjectSelectedLesson">Project on Class Stage</button>
@@ -332,7 +321,7 @@
 
           <div id="studentTeachNotice" class="lc-side-card">
             <strong>📖 Live Classroom Stage</strong>
-            <p class="lc-muted-text">When your teacher shares a Cambridge lesson slide or launches a live poll, it will appear right here and on the main stage.</p>
+            <p class="lc-muted-text">When your teacher shares a lesson slide or launches a live poll, it will appear right here and on the main stage.</p>
           </div>
         </div>
 
@@ -386,10 +375,6 @@
           <span class="lc-dock-icon">🖥️</span>
           <span class="lc-dock-lbl" id="dockScreenLbl">Share Screen</span>
         </button>
-        <button type="button" class="lc-dock-btn" id="btnToggleWhiteboard">
-          <span class="lc-dock-icon">✏️</span>
-          <span class="lc-dock-lbl">Whiteboard</span>
-        </button>
         <button type="button" class="lc-dock-btn" id="btnDockLesson">
           <span class="lc-dock-icon">📚</span>
           <span class="lc-dock-lbl">Lesson &amp; Poll</span>
@@ -428,6 +413,6 @@
 
   <div id="lcToast" class="lc-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="js/live-classroom.js?v=20261128b"></script>
+  <script src="js/live-classroom.js?v=20261130a"></script>
 </body>
 </html>

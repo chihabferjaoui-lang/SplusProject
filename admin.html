@@ -8,6 +8,7 @@
   <title>Admin Workspace | S+ Academy</title>
   <link rel="stylesheet" href="css/portal.css">
   <link rel="stylesheet" href="css/admin-workspace.css">
+  <link rel="stylesheet" href="css/live-classroom.css?v=20261130a">
 </head>
 <body class="admin-body">
   <div class="admin-shell">
@@ -254,15 +255,15 @@
                     </div>
                   </div>
                   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <input type="search" id="geniusLessonSearch" class="admin-input" placeholder="Search lessons or Cambridge units..." style="max-width:220px;">
-                    <button type="button" class="btn-xs btn-xs-neutral" id="btnRestoreCambridgeCurriculum" title="Add or restore all Cambridge In Use lessons &amp; courses">📚 Cambridge Curriculum</button>
+                    <input type="search" id="geniusLessonSearch" class="admin-input" placeholder="Search lessons or units..." style="max-width:220px;">
+                    <button type="button" class="btn-xs btn-xs-neutral" id="btnRestoreCoreCurriculum" title="Add or restore all Core Curriculum lessons &amp; courses">📚 Core Curriculum</button>
                   </div>
                 </div>
-                <div class="genius-chip-group" id="geniusTrackFilterChips" aria-label="Filter lessons by Cambridge In Use book">
-                  <button type="button" class="genius-chip active" data-genius-track="ALL">All Cambridge Books</button>
-                  <button type="button" class="genius-chip" data-genius-track="Grammar in Use">📘 Grammar in Use</button>
-                  <button type="button" class="genius-chip" data-genius-track="Pronunciation in Use">🎙️ Pronunciation in Use</button>
-                  <button type="button" class="genius-chip" data-genius-track="Vocabulary in Use">📗 Vocabulary in Use</button>
+                <div class="genius-chip-group" id="geniusTrackFilterChips" aria-label="Filter lessons by skill track">
+                  <button type="button" class="genius-chip active" data-genius-track="ALL">All Tracks</button>
+                  <button type="button" class="genius-chip" data-genius-track="Grammar">📘 Grammar</button>
+                  <button type="button" class="genius-chip" data-genius-track="Pronunciation">🎙️ Pronunciation</button>
+                  <button type="button" class="genius-chip" data-genius-track="Vocabulary">📗 Vocabulary</button>
                   <button type="button" class="genius-chip" data-genius-track="Idioms & Collocations">📙 Idioms &amp; Collocations</button>
                 </div>
               </div>
@@ -324,17 +325,17 @@
               </div>
 
               <div class="genius-template-strip">
-                <div style="font-size:11.5px;font-weight:750;text-transform:uppercase;letter-spacing:0.06em;color:var(--admin-muted);">Cambridge &amp; Fun Templates</div>
+                <div style="font-size:11.5px;font-weight:750;text-transform:uppercase;letter-spacing:0.06em;color:var(--admin-muted);">Curriculum &amp; Fun Templates</div>
                 <button type="button" class="genius-template-btn" data-course-template="cam_grammar">
-                  <strong>📘 Grammar in Use · Full Track</strong>
+                  <strong>📘 Grammar · Full Track</strong>
                   <span>A2–C1 · Tenses, conditionals, modals &amp; inversion</span>
                 </button>
                 <button type="button" class="genius-template-btn" data-course-template="cam_pronunciation">
-                  <strong>🎙️ Pronunciation in Use · Full Track</strong>
+                  <strong>🎙️ Pronunciation · Full Track</strong>
                   <span>A2–C1 · Minimal pairs, -ed, schwa /ə/ &amp; linking</span>
                 </button>
                 <button type="button" class="genius-template-btn" data-course-template="cam_vocabulary">
-                  <strong>📗 Vocabulary &amp; Idioms in Use</strong>
+                  <strong>📗 Vocabulary &amp; Idioms</strong>
                   <span>A2–C1 · Collocations, phrasal verbs &amp; idioms</span>
                 </button>
                 <button type="button" class="genius-template-btn" data-course-template="speaking">
@@ -553,7 +554,7 @@
           <div>
             <div class="genius-hero-kicker">🎥 S+ Integrated Video Studio</div>
             <h1>Live Classroom · Zoom-Style Teaching</h1>
-            <p>Host live HD video lessons right inside S+ Academy—complete with screen sharing, synced whiteboard, waiting room security, and live Cambridge lesson &amp; quiz projection.</p>
+            <p>Host live HD video lessons right inside S+ Academy—complete with screen sharing, waiting room security, and live lesson &amp; quiz projection.</p>
           </div>
           <div class="genius-hero-actions">
             <button type="button" class="btn-genius-white" id="btnInstantLiveClass">🎥 Start Instant Live Class</button>
@@ -586,9 +587,9 @@
               <div class="admin-field-group">
                 <label for="liveRoomProgram">Program / Track</label>
                 <select id="liveRoomProgram" class="admin-select">
-                  <option value="Cambridge Grammar in Use">Cambridge Grammar in Use</option>
-                  <option value="Cambridge Pronunciation in Use">Cambridge Pronunciation in Use</option>
-                  <option value="Cambridge Vocabulary in Use">Cambridge Vocabulary in Use</option>
+                  <option value="Grammar Mastery">Grammar Mastery</option>
+                  <option value="Pronunciation Mastery">Pronunciation Mastery</option>
+                  <option value="Vocabulary Mastery">Vocabulary Mastery</option>
                   <option value="Business English">Business English</option>
                   <option value="Exam Preparation">Exam Preparation (IELTS / TOEFL)</option>
                   <option value="Day-to-Day English">Day-to-Day English</option>
@@ -596,9 +597,9 @@
                 </select>
               </div>
               <div class="admin-field-group">
-                <label for="liveRoomLessonSelect">Pre-load S+ / Cambridge Lesson on Stage (optional)</label>
+                <label for="liveRoomLessonSelect">Pre-load S+ Lesson on Stage (optional)</label>
                 <select id="liveRoomLessonSelect" class="admin-select">
-                  <option value="">None (Video &amp; Whiteboard only)</option>
+                  <option value="">None (Video Stage only)</option>
                 </select>
               </div>
               <div class="admin-field-group">
@@ -1352,16 +1353,17 @@
           <span id="overlayRoomCode" style="font-size:11.5px;color:#93c5fd;font-weight:700;"></span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
-          <a href="/live-classroom.html" target="_blank" rel="noopener noreferrer" class="btn-xs btn-xs-neutral" id="btnOverlayOpenDirect" style="text-decoration:none;" title="Open in a standalone tab if your browser blocks mic/camera inside embedded frames">↗ Open Dedicated Tab</a>
+          <a href="/live-classroom.html" target="_blank" rel="noopener noreferrer" class="btn-xs btn-xs-neutral" id="btnOverlayOpenDirect" style="text-decoration:none;" title="Backup: open classroom in a dedicated tab">↗ Open Dedicated Tab</a>
           <button type="button" class="btn-xs btn-xs-neutral" id="btnOverlayCopyInvite">🔗 Copy Student Invite Link</button>
           <button type="button" class="btn-xs btn-xs-danger" id="btnOverlayCloseClassroom">Close Overlay</button>
         </div>
       </div>
-      <iframe id="liveClassroomIframe" class="live-overlay-iframe" title="S+ Integrated Live Classroom" allow="camera *; microphone *; display-capture *; autoplay *; clipboard-write *; fullscreen *" allowfullscreen></iframe>
+      <div id="liveClassroomMount" class="live-overlay-mount lc-mount-host" aria-label="S+ Integrated Live Classroom"></div>
     </div>
   </div>
 
   <script src="js/supabase-config.js"></script>
-  <script type="module" src="js/admin.js?v=20261128b"></script>
+  <script src="js/live-classroom.js?v=20261130a"></script>
+  <script type="module" src="js/admin.js?v=20261129e"></script>
 </body>
 </html>
