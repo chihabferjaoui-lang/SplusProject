@@ -137,7 +137,7 @@ async function openStudentLiveClassroom(urlOrCode) {
     code = String(urlOrCode || "").trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 24) || "SPLUS-LIVE";
   }
 
-  const directUrl = new URL("/live-classroom.html", window.location.origin);
+  const directUrl = new URL("live-classroom.html", window.location.href);
   directUrl.searchParams.set("room", code);
   directUrl.searchParams.set("role", "student");
   directUrl.searchParams.set("name", passedName);
@@ -180,10 +180,18 @@ async function loadStudentLiveRooms() {
   const container = document.querySelector("[data-student-live-rooms]");
   if (!container) return;
   try {
-    const resp = await fetch("/api/live-rooms");
-    if (!resp.ok) throw new Error("Could not fetch classrooms");
-    const data = await resp.json();
-    const rooms = Array.isArray(data.rooms) ? data.rooms : [];
+    let rooms = [];
+    if (!window.location.hostname.endsWith(".github.io")) {
+      const resp = await fetch("api/live-rooms");
+      if (resp.ok) {
+        const data = await resp.json();
+        rooms = Array.isArray(data.rooms) ? data.rooms : [];
+      } else {
+        rooms = (await window.SPlusLiveClassroom?.fetchLobbyRooms?.()) || [];
+      }
+    } else {
+      rooms = (await window.SPlusLiveClassroom?.fetchLobbyRooms?.()) || [];
+    }
     container.replaceChildren();
     if (!rooms.length) {
       emptyPanel(container, "No live classrooms are open right now. Enter a room code from your teacher above.");
@@ -219,7 +227,7 @@ async function loadStudentLiveRooms() {
 
 function safeMeetingUrl(value) {
   try {
-    const url = new URL(value, window.location.origin);
+    const url = new URL(value, window.location.href);
     if (url.origin === window.location.origin && url.pathname.endsWith("/live-classroom.html")) {
       return url.href;
     }

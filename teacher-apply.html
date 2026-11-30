@@ -1764,12 +1764,33 @@
           document.getElementById('tcUpTarget').textContent = 'TARGET: > 10 MBPS';
 
           try {
+            // Detect whether Node /api/tech-check backend is live; otherwise use Cloudflare CORS speed endpoints (static hosting like GitHub Pages)
+            let useLocalApi = false;
+            if (!window.location.hostname.endsWith('.github.io')) {
+              try {
+                const probe = await fetch(`api/tech-check/ping?w=${Date.now()}`, { cache: 'no-store' });
+                useLocalApi = probe.status === 204 || probe.ok;
+              } catch {
+                useLocalApi = false;
+              }
+            }
+
+            const pingUrl = (idx) => useLocalApi
+              ? `api/tech-check/ping?i=${idx}&t=${Date.now()}`
+              : `https://speed.cloudflare.com/__down?bytes=0&i=${idx}&t=${Date.now()}`;
+            const downloadUrl = (bytes, idx) => useLocalApi
+              ? `api/tech-check/download?bytes=${bytes}&c=${idx}&t=${Date.now()}`
+              : `https://speed.cloudflare.com/__down?bytes=${bytes}&c=${idx}&t=${Date.now()}`;
+            const uploadUrl = () => useLocalApi
+              ? `api/tech-check/upload?t=${Date.now()}`
+              : `https://speed.cloudflare.com/__up?t=${Date.now()}`;
+
             // 1. Warmup + 10 latency samples for Ping & Jitter
-            await fetch(`/api/tech-check/ping?w=${Date.now()}`, { cache: 'no-store' });
+            await fetch(pingUrl('warm'), { cache: 'no-store' });
             const rtts = [];
             for (let i = 0; i < 10; i += 1) {
               const t0 = performance.now();
-              await fetch(`/api/tech-check/ping?i=${i}&t=${Date.now()}`, { cache: 'no-store' });
+              await fetch(pingUrl(i), { cache: 'no-store' });
               rtts.push(performance.now() - t0);
             }
             const sortedRtts = [...rtts].sort((a, b) => a - b);
@@ -1788,7 +1809,7 @@
             // 2. Download Test (2 parallel 4 MB streams = 8 MB)
             const dlStart = performance.now();
             const dlResults = await Promise.all([0, 1].map(async (idx) => {
-              const resp = await fetch(`/api/tech-check/download?bytes=4194304&c=${idx}&t=${Date.now()}`, { cache: 'no-store' });
+              const resp = await fetch(downloadUrl(4194304, idx), { cache: 'no-store' });
               const buf = await resp.arrayBuffer();
               return buf.byteLength;
             }));
@@ -1809,8 +1830,10 @@
             const ulMbps = await new Promise((resolve, reject) => {
               const xhr = new XMLHttpRequest();
               let ulStart = performance.now();
-              xhr.open('POST', `/api/tech-check/upload?t=${Date.now()}`);
-              xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+              xhr.open('POST', uploadUrl());
+              if (useLocalApi) {
+                xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+              }
               xhr.upload.onloadstart = () => { ulStart = performance.now(); };
               xhr.onload = () => {
                 if (xhr.status >= 200 && xhr.status < 300) {

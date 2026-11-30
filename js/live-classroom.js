@@ -125,8 +125,9 @@
 
   async function loadClassroomTemplateNodes() {
     if (!cachedClassroomMarkup) {
-      const resp = await fetch("/live-classroom.html", { cache: "no-store" });
-      if (!resp.ok) throw new Error("Failed to load live classroom template.");
+      const templateUrl = new URL("live-classroom.html", window.location.href).toString();
+      const resp = await fetch(templateUrl, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`Failed to load live classroom template (${resp.status}).`);
       cachedClassroomMarkup = await resp.text();
     }
     const doc = new DOMParser().parseFromString(cachedClassroomMarkup, "text/html");
@@ -266,6 +267,13 @@
       speakingLoopId: null,
 
       ws: null,
+      transportMode: "ws",
+      sbRef: 0,
+      sbHeartbeatTimer: null,
+      sbRoomTopic: "",
+      sbLobbyTopic: "",
+      sbLobbyJoined: false,
+      sbPollVotes: new Set(),
       wsReconnectTimer: null,
       peers: new Map(),
       waiting: [],
@@ -332,7 +340,7 @@
     }
 
     function getStudentInviteUrl() {
-      const u = new URL("/live-classroom.html", window.location.origin);
+      const u = new URL("live-classroom.html", window.location.href);
       u.searchParams.set("room", state.roomCode);
       u.searchParams.set("role", "student");
       return u.toString();
@@ -355,6 +363,11 @@
     }
 
     function sendWs(payload) {
+      if (!payload || !payload.type) return;
+      if (state.transportMode === "supabase") {
+        sendSupabasePayload(payload);
+        return;
+      }
       if (state.ws && state.ws.readyState === WebSocket.OPEN) {
         state.ws.send(JSON.stringify(payload));
       }
@@ -368,7 +381,7 @@
       const directBtn = $id("btnOpenDirectRoom");
       if (directBtn) {
         if (window.location.origin && window.location.origin !== "null") {
-          const u = new URL("/live-classroom.html", window.location.origin);
+          const u = new URL("live-classroom.html", window.location.href);
           u.searchParams.set("room", state.roomCode);
           u.searchParams.set("role", state.role);
           if (state.name) u.searchParams.set("name", state.name);
@@ -1642,22 +1655,511 @@
       btn.textContent = joining ? "Joining Class…" : "Join Live Class";
     }
 
+    function getSupabaseRealtimeUrl() {
+      const cfg = window.SPLUS_SUPABASE_CONFIG;
+      if (!cfg?.url || !cfg?.publishableKey) return null;
+      const host = String(cfg.url).replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+      return `wss://${host}/realtime/v1/websocket?apikey=${encodeURIComponent(cfg.publishableKey)}&vsn=1.0.0`;
+    }
+
+    function sbSendFrame(topic, event, payload) {
+      if (!state.ws || state.ws.readyState !== WebSocket.OPEN) return;
+      state.sbRef += 1;
+      state.ws.send(JSON.stringify({ topic, event, payload, ref: String(state.sbRef) }));
+    }
+
+    function getSelfPeerSnapshot() {
+      return {
+        peerId: state.selfPeerId,
+        name: state.name,
+        role: state.role,
+        audioOn: state.audioOn,
+        videoOn: state.videoOn,
+        screenSharing: state.screenSharing,
+        handRaised: state.handRaised,
+        speaking: state.speaking
+      };
+    }
+
+    function sbTrackSelf() {
+      if (state.transportMode !== "supabase" || !state.sbRoomTopic) return;
+      sbSendFrame(state.sbRoomTopic, "presence", {
+        type: "presence",
+        event: "track",
+        payload: getSelfPeerSnapshot()
+      });
+    }
+
+    function sbTrackLobby() {
+      if (state.transportMode !== "supabase" || state.role !== "host" || !state.sbLobbyJoined) return;
+      sbSendFrame(state.sbLobbyTopic, "presence", {
+        type: "presence",
+        event: "track",
+        payload: {
+          code: state.roomCode,
+          title: state.roomTitle,
+          program: state.roomTitle,
+          hostName: state.name,
+          lessonTitle: state.sharedLesson?.title || "",
+          status: "live",
+          locked: state.locked,
+          startedAt: state.startedAt || Date.now(),
+          participantCount: Math.max(1, state.peers.size)
+        }
+      });
+    }
+
+    function sbBroadcast(msgPayload) {
+      if (state.transportMode !== "supabase" || !state.sbRoomTopic) return;
+      sbSendFrame(state.sbRoomTopic, "broadcast", {
+        type: "broadcast",
+        event: "lc",
+        payload: { ...msgPayload, fromPeerId: state.selfPeerId }
+      });
+    }
+
+    function sendSupabasePayload(payload) {
+      switch (payload.type) {
+        case "media:state": {
+          if (typeof payload.audioOn === "boolean") state.audioOn = payload.audioOn;
+          if (typeof payload.videoOn === "boolean") state.videoOn = payload.videoOn;
+          if (typeof payload.screenSharing === "boolean") state.screenSharing = payload.screenSharing;
+          if (typeof payload.speaking === "boolean") state.speaking = payload.speaking;
+          const self = state.peers.get(state.selfPeerId);
+          if (self) Object.assign(self, getSelfPeerSnapshot());
+          sbTrackSelf();
+          sbBroadcast({ type: "peer:updated", peer: getSelfPeerSnapshot() });
+          break;
+        }
+        case "hand:toggle": {
+          state.handRaised = Boolean(payload.handRaised);
+          const self = state.peers.get(state.selfPeerId);
+          if (self) self.handRaised = state.handRaised;
+          sbTrackSelf();
+          sbBroadcast({ type: "peer:updated", peer: getSelfPeerSnapshot() });
+          break;
+        }
+        case "webrtc:offer":
+        case "webrtc:answer":
+        case "webrtc:ice":
+          sbBroadcast({
+            type: payload.type,
+            fromPeerId: state.selfPeerId,
+            toPeerId: payload.toPeerId,
+            sdp: payload.sdp,
+            candidate: payload.candidate
+          });
+          break;
+        case "chat:send": {
+          const text = String(payload.text || "").trim().slice(0, 1000);
+          if (!text) break;
+          const m = {
+            id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            peerId: state.selfPeerId,
+            name: state.name,
+            role: state.role,
+            text,
+            targetPeerId: payload.targetPeerId || "all",
+            ts: Date.now()
+          };
+          handleWsMessage({ type: "chat:message", message: m });
+          sbBroadcast({ type: "chat:message", toPeerId: m.targetPeerId === "all" ? "" : m.targetPeerId, message: m });
+          break;
+        }
+        case "reaction:send":
+          handleWsMessage({ type: "reaction:burst", peerId: state.selfPeerId, emoji: payload.emoji });
+          sbBroadcast({ type: "reaction:burst", peerId: state.selfPeerId, emoji: payload.emoji });
+          break;
+        case "lesson:share": {
+          if (state.role !== "host") break;
+          const lesson = payload.lesson || null;
+          const nextStage = lesson ? "lesson" : (state.screenSharing ? "screen" : "video");
+          handleWsMessage({ type: "lesson:updated", sharedLesson: lesson, stageMode: nextStage });
+          sbBroadcast({ type: "lesson:updated", sharedLesson: lesson, stageMode: nextStage });
+          sbTrackLobby();
+          break;
+        }
+        case "poll:create": {
+          if (state.role !== "host") break;
+          const poll = {
+            id: `poll-${Date.now()}`,
+            question: String(payload.question || "").trim(),
+            options: Array.isArray(payload.options) ? payload.options : [],
+            counts: new Array((payload.options || []).length).fill(0),
+            totalVotes: 0,
+            closed: false
+          };
+          state.sbPollVotes.clear();
+          handleWsMessage({ type: "poll:updated", poll });
+          sbBroadcast({ type: "poll:updated", poll });
+          break;
+        }
+        case "poll:vote": {
+          if (!state.activePoll || state.activePoll.id !== payload.pollId || state.activePoll.closed) break;
+          const idx = Number(payload.optionIndex);
+          if (!Number.isInteger(idx) || idx < 0 || idx >= state.activePoll.options.length) break;
+          const vKey = `${payload.pollId}:${state.selfPeerId}`;
+          if (!state.sbPollVotes.has(vKey)) {
+            state.sbPollVotes.add(vKey);
+            state.activePoll.counts[idx] = (state.activePoll.counts[idx] || 0) + 1;
+            state.activePoll.totalVotes = (state.activePoll.totalVotes || 0) + 1;
+            renderPollUi();
+            sbBroadcast({ type: "poll:vote-cast", pollId: payload.pollId, optionIndex: idx, voterKey: vKey });
+          }
+          break;
+        }
+        case "poll:close": {
+          if (state.role !== "host" || !state.activePoll) break;
+          state.activePoll.closed = true;
+          renderPollUi();
+          sbBroadcast({ type: "poll:updated", poll: state.activePoll });
+          break;
+        }
+        case "host:mute-peer":
+          if (state.role === "host") sbBroadcast({ type: "host:force-mute", toPeerId: payload.targetPeerId });
+          break;
+        case "host:mute-all":
+          if (state.role === "host") sbBroadcast({ type: "host:force-mute" });
+          break;
+        case "host:set-media":
+          if (state.role === "host") {
+            sbBroadcast({
+              type: "host:set-media",
+              toPeerId: payload.targetPeerId,
+              audioOn: payload.audioOn,
+              videoOn: payload.videoOn
+            });
+          }
+          break;
+        case "host:spotlight":
+          if (state.role === "host") {
+            const settings = {
+              type: "room:settings",
+              spotlightPeerId: payload.targetPeerId || null,
+              locked: state.locked,
+              waitingRoomEnabled: state.waitingRoomEnabled,
+              recording: state.recording
+            };
+            handleWsMessage(settings);
+            sbBroadcast(settings);
+          }
+          break;
+        case "host:lock":
+          if (state.role === "host") {
+            const settings = {
+              type: "room:settings",
+              spotlightPeerId: state.spotlightPeerId,
+              locked: Boolean(payload.locked),
+              waitingRoomEnabled: state.waitingRoomEnabled,
+              recording: state.recording
+            };
+            handleWsMessage(settings);
+            sbBroadcast(settings);
+            sbTrackLobby();
+          }
+          break;
+        case "host:recording":
+          if (state.role === "host") {
+            const settings = {
+              type: "room:settings",
+              spotlightPeerId: state.spotlightPeerId,
+              locked: state.locked,
+              waitingRoomEnabled: state.waitingRoomEnabled,
+              recording: Boolean(payload.recording)
+            };
+            handleWsMessage(settings);
+            sbBroadcast(settings);
+          }
+          break;
+        case "host:remove":
+          if (state.role === "host") {
+            sbBroadcast({ type: "room:ended", toPeerId: payload.targetPeerId, reason: "Removed by teacher." });
+          }
+          break;
+        case "host:end":
+          if (state.role === "host") {
+            sbBroadcast({ type: "room:ended", reason: "The teacher ended the live classroom." });
+          }
+          break;
+        default:
+          break;
+      }
+    }
+
+    function connectAndJoinSupabase() {
+      const sbUrl = getSupabaseRealtimeUrl();
+      if (!sbUrl) {
+        setJoinButtonState(false);
+        showToast("Could not connect to live classroom signaling service.");
+        return;
+      }
+
+      clearTimeout(state.wsReconnectTimer);
+      clearInterval(state.sbHeartbeatTimer);
+      if (state.ws && (state.ws.readyState === WebSocket.OPEN || state.ws.readyState === WebSocket.CONNECTING)) {
+        try { state.ws.close(); } catch {}
+      }
+
+      state.transportMode = "supabase";
+      state.sbLobbyJoined = false;
+      state.sbRoomTopic = `realtime:splus-room-${state.roomCode}`;
+      state.sbLobbyTopic = "realtime:splus-lobby";
+
+      setJoinButtonState(true);
+      let ws;
+      try {
+        ws = new WebSocket(sbUrl);
+      } catch {
+        setJoinButtonState(false);
+        showToast("Unable to open cloud classroom connection.");
+        return;
+      }
+      state.ws = ws;
+
+      const connBadge = $id("wsConnBadge");
+      if (connBadge) {
+        connBadge.textContent = "● Connecting";
+        connBadge.classList.add("is-reconnecting");
+      }
+
+      let roomJoinRef = "";
+      let lobbyJoinRef = "";
+      const pendingLeaveTimers = new Map();
+
+      ws.onopen = () => {
+        state.sbHeartbeatTimer = setInterval(() => {
+          sbSendFrame("phoenix", "heartbeat", {});
+        }, 25000);
+
+        state.sbRef += 1;
+        roomJoinRef = String(state.sbRef);
+        ws.send(JSON.stringify({
+          topic: state.sbRoomTopic,
+          event: "phx_join",
+          payload: { config: { broadcast: { self: false, ack: false }, presence: { key: state.selfPeerId } } },
+          ref: roomJoinRef
+        }));
+
+        if (state.role === "host") {
+          state.sbRef += 1;
+          lobbyJoinRef = String(state.sbRef);
+          ws.send(JSON.stringify({
+            topic: state.sbLobbyTopic,
+            event: "phx_join",
+            payload: { config: { broadcast: { self: false, ack: false }, presence: { key: state.roomCode } } },
+            ref: lobbyJoinRef
+          }));
+        }
+      };
+
+      const applyPresenceJoin = (pid, meta) => {
+        if (!meta || pid === state.selfPeerId) return;
+        if (pendingLeaveTimers.has(pid)) {
+          clearTimeout(pendingLeaveTimers.get(pid));
+          pendingLeaveTimers.delete(pid);
+        }
+        const peer = {
+          peerId: pid,
+          name: meta.name || "Participant",
+          role: meta.role === "host" ? "host" : "student",
+          audioOn: Boolean(meta.audioOn),
+          videoOn: Boolean(meta.videoOn),
+          screenSharing: Boolean(meta.screenSharing),
+          handRaised: Boolean(meta.handRaised),
+          speaking: Boolean(meta.speaking)
+        };
+        if (state.peers.has(pid)) {
+          handleWsMessage({ type: "peer:updated", peer });
+        } else {
+          handleWsMessage({ type: "peer:joined", peer });
+          if (state.role === "host") {
+            sbBroadcast({
+              type: "room:sync",
+              toPeerId: pid,
+              hostName: state.name,
+              startedAt: state.startedAt,
+              locked: state.locked,
+              spotlightPeerId: state.spotlightPeerId,
+              stageMode: state.stageMode,
+              sharedLesson: state.sharedLesson,
+              activePoll: state.activePoll,
+              recording: state.recording
+            });
+            sbTrackLobby();
+          }
+        }
+      };
+
+      ws.onmessage = (event) => {
+        let frame = null;
+        try { frame = JSON.parse(event.data); } catch { return; }
+        if (!frame) return;
+
+        if (frame.event === "phx_reply" && frame.ref === lobbyJoinRef && frame.payload?.status === "ok") {
+          state.sbLobbyJoined = true;
+          sbTrackLobby();
+          return;
+        }
+
+        if (frame.event === "phx_reply" && frame.ref === roomJoinRef) {
+          if (frame.payload?.status !== "ok") {
+            setJoinButtonState(false);
+            showToast("Could not join cloud classroom channel.");
+            return;
+          }
+          if (connBadge) {
+            connBadge.textContent = "● Live";
+            connBadge.classList.remove("is-reconnecting");
+          }
+          let initialLesson = initialLessonObj;
+          if (!initialLesson && initialLessonId && state.role === "host") {
+            initialLesson = state.availableLessons.find((l) => l.id === initialLessonId) || null;
+          }
+          const selfPeer = getSelfPeerSnapshot();
+          handleWsMessage({
+            type: "room:init",
+            room: {
+              code: state.roomCode,
+              title: state.roomTitle,
+              hostName: state.role === "host" ? state.name : "S+ Teacher",
+              startedAt: Date.now(),
+              locked: false,
+              waitingRoomEnabled: false,
+              recording: false,
+              relayMode: false,
+              maxParticipants: 100,
+              spotlightPeerId: null,
+              stageMode: initialLesson ? "lesson" : "video",
+              sharedLesson: initialLesson || null,
+              activePoll: null,
+              chat: [],
+              waiting: [],
+              peers: [selfPeer]
+            }
+          });
+          sbTrackSelf();
+          return;
+        }
+
+        if (frame.topic !== state.sbRoomTopic) return;
+
+        if (frame.event === "presence_state" && frame.payload) {
+          Object.entries(frame.payload).forEach(([pid, entry]) => {
+            const meta = entry?.metas?.[entry.metas.length - 1];
+            applyPresenceJoin(pid, meta);
+          });
+          return;
+        }
+
+        if (frame.event === "presence_diff" && frame.payload) {
+          const joins = frame.payload.joins || {};
+          const leaves = frame.payload.leaves || {};
+          Object.entries(joins).forEach(([pid, entry]) => {
+            const meta = entry?.metas?.[entry.metas.length - 1];
+            applyPresenceJoin(pid, meta);
+          });
+          Object.keys(leaves).forEach((pid) => {
+            if (pid === state.selfPeerId || joins[pid]) return;
+            if (pendingLeaveTimers.has(pid)) clearTimeout(pendingLeaveTimers.get(pid));
+            pendingLeaveTimers.set(pid, setTimeout(() => {
+              pendingLeaveTimers.delete(pid);
+              if (state.peers.has(pid) && !state.destroyed) {
+                handleWsMessage({ type: "peer:left", peerId: pid });
+                sbTrackLobby();
+              }
+            }, 350));
+          });
+          return;
+        }
+
+        if (frame.event === "broadcast") {
+          const msg = frame.payload?.payload;
+          if (!msg || !msg.type) return;
+          if (msg.toPeerId && msg.toPeerId !== state.selfPeerId) return;
+          if (msg.fromPeerId === state.selfPeerId) return;
+
+          if (msg.type === "room:sync") {
+            state.hostName = msg.hostName || state.hostName;
+            state.startedAt = msg.startedAt || state.startedAt;
+            state.locked = Boolean(msg.locked);
+            state.spotlightPeerId = msg.spotlightPeerId || null;
+            state.stageMode = msg.stageMode || "video";
+            state.sharedLesson = msg.sharedLesson || null;
+            state.activePoll = msg.activePoll || null;
+            state.recording = Boolean(msg.recording);
+            updateHeaderBadges();
+            updatePresentationStage();
+            renderPollUi();
+            renderVideoGrid();
+            return;
+          }
+
+          if (msg.type === "poll:vote-cast") {
+            if (state.activePoll && state.activePoll.id === msg.pollId && !state.sbPollVotes.has(msg.voterKey)) {
+              state.sbPollVotes.add(msg.voterKey);
+              const idx = Number(msg.optionIndex);
+              if (Number.isInteger(idx) && idx >= 0 && idx < state.activePoll.options.length) {
+                state.activePoll.counts[idx] = (state.activePoll.counts[idx] || 0) + 1;
+                state.activePoll.totalVotes = (state.activePoll.totalVotes || 0) + 1;
+                renderPollUi();
+              }
+            }
+            return;
+          }
+
+          handleWsMessage(msg);
+        }
+      };
+
+      ws.onerror = () => {
+        setJoinButtonState(false);
+        if (!state.joined) showToast("Could not connect to cloud classroom service.");
+      };
+
+      ws.onclose = () => {
+        clearInterval(state.sbHeartbeatTimer);
+        setJoinButtonState(false);
+        if (state.intentionallyLeft || state.destroyed) return;
+        if (connBadge) {
+          connBadge.textContent = "● Reconnecting…";
+          connBadge.classList.add("is-reconnecting");
+        }
+        state.wsReconnectTimer = setTimeout(() => {
+          if (!state.intentionallyLeft && !state.destroyed && state.joined) {
+            connectAndJoinSupabase();
+          }
+        }, 2000);
+      };
+    }
+
     function connectAndJoin() {
       clearTimeout(state.wsReconnectTimer);
+      clearInterval(state.sbHeartbeatTimer);
       if (state.ws && (state.ws.readyState === WebSocket.OPEN || state.ws.readyState === WebSocket.CONNECTING)) {
         try {
           state.ws.close();
         } catch {}
       }
 
+      if (window.location.hostname.endsWith(".github.io") && getSupabaseRealtimeUrl()) {
+        connectAndJoinSupabase();
+        return;
+      }
+
+      state.transportMode = "ws";
       setJoinButtonState(true);
       const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
       const wsUrl = `${wsProto}//${window.location.host}/ws/classroom`;
       let ws;
+      let fellBackToCloud = false;
       try {
         ws = new WebSocket(wsUrl);
         ws.binaryType = "arraybuffer";
       } catch {
+        if (getSupabaseRealtimeUrl()) {
+          connectAndJoinSupabase();
+          return;
+        }
         setJoinButtonState(false);
         showToast("Unable to open live classroom connection.");
         return;
@@ -1711,6 +2213,11 @@
       };
 
       ws.onerror = () => {
+        if (!state.joined && !fellBackToCloud && getSupabaseRealtimeUrl()) {
+          fellBackToCloud = true;
+          connectAndJoinSupabase();
+          return;
+        }
         setJoinButtonState(false);
         if (!state.joined) {
           showToast("Could not connect to live classroom server.");
@@ -1718,6 +2225,12 @@
       };
 
       ws.onclose = () => {
+        if (fellBackToCloud) return;
+        if (!state.joined && !state.intentionallyLeft && !state.destroyed && getSupabaseRealtimeUrl()) {
+          fellBackToCloud = true;
+          connectAndJoinSupabase();
+          return;
+        }
         setJoinButtonState(false);
         if (state.intentionallyLeft || state.destroyed) return;
         if (connBadge) {
@@ -2531,6 +3044,7 @@
     function leaveSessionCleanly(endForAll = false, reasonText = "You left the live classroom.", headingText = "") {
       state.intentionallyLeft = true;
       clearInterval(state.timerInterval);
+      clearInterval(state.sbHeartbeatTimer);
       clearTimeout(state.wsReconnectTimer);
       clearTimeout(state.gridRenderTimer);
       clearTimeout(state.participantsRenderTimer);
@@ -2930,8 +3444,8 @@
     updateDirectRoomLink();
     updatePrejoinMediaUi();
 
-    if (window.location.protocol !== "file:") {
-      fetch(`/api/live-rooms/${encodeURIComponent(state.roomCode)}`)
+    if (window.location.protocol !== "file:" && !window.location.hostname.endsWith(".github.io")) {
+      fetch(`api/live-rooms/${encodeURIComponent(state.roomCode)}`)
         .then((resp) => (resp.ok ? resp.json() : null))
         .then((data) => {
           if (!state.destroyed && data?.room?.title) {
@@ -2997,6 +3511,7 @@
       state.destroyed = true;
       state.intentionallyLeft = true;
       clearInterval(state.timerInterval);
+      clearInterval(state.sbHeartbeatTimer);
       clearTimeout(state.wsReconnectTimer);
       clearTimeout(state.gridRenderTimer);
       clearTimeout(state.participantsRenderTimer);
@@ -3029,7 +3544,56 @@
     };
   }
 
+  async function fetchLobbyRoomsFromCloud() {
+    const cfg = window.SPLUS_SUPABASE_CONFIG;
+    if (!cfg?.url || !cfg?.publishableKey) return [];
+    const host = String(cfg.url).replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+    const wsUrl = `wss://${host}/realtime/v1/websocket?apikey=${encodeURIComponent(cfg.publishableKey)}&vsn=1.0.0`;
+    return new Promise((resolve) => {
+      let settled = false;
+      let ws;
+      const done = (rooms) => {
+        if (settled) return;
+        settled = true;
+        try { ws?.close(); } catch {}
+        resolve(rooms);
+      };
+      const timer = setTimeout(() => done([]), 2200);
+      try {
+        ws = new WebSocket(wsUrl);
+      } catch {
+        clearTimeout(timer);
+        return done([]);
+      }
+      ws.onopen = () => {
+        ws.send(JSON.stringify({
+          topic: "realtime:splus-lobby",
+          event: "phx_join",
+          payload: { config: { broadcast: { self: false }, presence: { key: `peek-${Date.now()}` } } },
+          ref: "1"
+        }));
+      };
+      ws.onmessage = (ev) => {
+        try {
+          const f = JSON.parse(ev.data);
+          if (f.event === "presence_state" && f.payload) {
+            clearTimeout(timer);
+            const rooms = Object.values(f.payload)
+              .map((entry) => entry?.metas?.[entry.metas.length - 1])
+              .filter((r) => r && r.code);
+            done(rooms);
+          }
+        } catch {}
+      };
+      ws.onerror = () => {
+        clearTimeout(timer);
+        done([]);
+      };
+    });
+  }
+
   window.SPlusLiveClassroom = {
+    fetchLobbyRooms: fetchLobbyRoomsFromCloud,
     async mount(containerEl, opts = {}) {
       if (!containerEl) throw new Error("Missing container element for Live Classroom mount.");
       if (typeof activeInstanceCleanup === "function") {

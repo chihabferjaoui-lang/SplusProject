@@ -5852,7 +5852,10 @@ async function checkSupabaseAuth() {
 let activeOverlayRoomCode = "";
 
 function buildStudentInviteLink(roomCode) {
-  return `${window.location.origin}/live-classroom.html?room=${encodeURIComponent(roomCode)}&role=student`;
+  const u = new URL("live-classroom.html", window.location.href);
+  u.searchParams.set("room", roomCode);
+  u.searchParams.set("role", "student");
+  return u.toString();
 }
 
 async function copyStudentInviteLink(roomCode) {
@@ -5906,21 +5909,23 @@ async function openIntegratedLiveClassroom(opts = {}) {
   const lesson = opts.lesson || null;
   const waitingRoomEnabled = Boolean(opts.waitingRoomEnabled);
 
-  try {
-    await fetch("/api/live-rooms", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        code,
-        title,
-        program,
-        hostName: "Chihab (Teacher)",
-        lesson,
-        waitingRoomEnabled
-      })
-    });
-  } catch (err) {
-    console.warn("Live room registration warning:", err);
+  if (!window.location.hostname.endsWith(".github.io")) {
+    try {
+      await fetch("api/live-rooms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code,
+          title,
+          program,
+          hostName: "Chihab (Teacher)",
+          lesson,
+          waitingRoomEnabled
+        })
+      });
+    } catch (err) {
+      console.warn("Live room registration warning:", err);
+    }
   }
 
   const initialStream = await initialMediaPromise;
@@ -5934,7 +5939,7 @@ async function openIntegratedLiveClassroom(opts = {}) {
 
   const syncDirectUrl = (rCode, rTitle) => {
     if (!directBtn) return;
-    const directUrl = new URL("/live-classroom.html", window.location.origin);
+    const directUrl = new URL("live-classroom.html", window.location.href);
     directUrl.searchParams.set("room", rCode);
     directUrl.searchParams.set("role", "host");
     directUrl.searchParams.set("name", "Chihab (Teacher)");
@@ -5998,15 +6003,23 @@ async function renderLiveClassroomView() {
   if (!listEl) return;
 
   try {
-    const resp = await fetch("/api/live-rooms");
-    if (!resp.ok) throw new Error("Failed to load rooms");
-    const data = await resp.json();
-    const rooms = Array.isArray(data.rooms) ? data.rooms : [];
+    let rooms = [];
+    if (!window.location.hostname.endsWith(".github.io")) {
+      const resp = await fetch("api/live-rooms");
+      if (resp.ok) {
+        const data = await resp.json();
+        rooms = Array.isArray(data.rooms) ? data.rooms : [];
+      } else {
+        rooms = (await window.SPlusLiveClassroom?.fetchLobbyRooms?.()) || [];
+      }
+    } else {
+      rooms = (await window.SPlusLiveClassroom?.fetchLobbyRooms?.()) || [];
+    }
 
     if (rooms.length === 0) {
       listEl.innerHTML = `
         <div style="text-align:center;padding:30px 18px;border:1px dashed var(--admin-border);border-radius:12px;color:var(--admin-muted);">
-          No active classrooms right now. Click <strong>Start Instant Live Class</strong> or fill the form on the right to launch a live Zoom-style lesson!
+          No active classrooms right now. Click <strong>Start Instant Live Class</strong> or fill the form on the right to launch a live lesson!
         </div>
       `;
       return;
@@ -6037,7 +6050,7 @@ async function renderLiveClassroomView() {
       `;
     }).join("");
   } catch {
-    listEl.innerHTML = `<div style="color:var(--admin-muted);padding:16px;">Could not load live rooms.</div>`;
+    listEl.innerHTML = `<div style="color:var(--admin-muted);padding:16px;">No active classrooms right now. Click <strong>Start Instant Live Class</strong> to begin.</div>`;
   }
 }
 
@@ -6094,7 +6107,7 @@ function setupLiveClassroomEvents() {
       if (codeEl) codeEl.textContent = `Room: ${event.data.roomCode}`;
       if (titleEl && event.data.roomTitle) titleEl.textContent = event.data.roomTitle;
       if (directBtn) {
-        const directUrl = new URL("/live-classroom.html", window.location.origin);
+        const directUrl = new URL("live-classroom.html", window.location.href);
         directUrl.searchParams.set("room", event.data.roomCode);
         directUrl.searchParams.set("role", "host");
         directUrl.searchParams.set("name", "Chihab (Teacher)");
@@ -6149,7 +6162,9 @@ function setupLiveClassroomEvents() {
     if (endRoomBtn) {
       const code = endRoomBtn.dataset.liveRoomEnd;
       try {
-        await fetch(`/api/live-rooms/${encodeURIComponent(code)}`, { method: "DELETE" });
+        if (!window.location.hostname.endsWith(".github.io")) {
+          await fetch(`api/live-rooms/${encodeURIComponent(code)}`, { method: "DELETE" });
+        }
         showToast(`Classroom ${code} ended.`, "success");
         renderLiveClassroomView();
       } catch {
