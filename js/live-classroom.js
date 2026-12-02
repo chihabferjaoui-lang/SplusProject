@@ -153,8 +153,11 @@
     const $id = (id) => (root === document ? document.getElementById(id) : root.querySelector(`#${id}`));
     const $all = (sel) => (root === document ? document.querySelectorAll(sel) : root.querySelectorAll(sel));
 
-    const initialRoom = sanitizeRoomCode(options.room) || "SPLUS-LIVE";
-    const initialRole = options.role === "host" ? "host" : "student";
+    let staffHostAuthorized = Boolean(options.isStaffHost);
+    let staffAuthToken = String(options.staffToken || "").trim();
+
+    const initialRoom = sanitizeRoomCode(options.room) || (staffHostAuthorized ? "SPLUS-LIVE" : "");
+    const initialRole = (staffHostAuthorized && options.role === "host") ? "host" : "student";
     const initialName = String(options.name || "").trim();
     const initialTitle = String(options.title || "").trim();
     const initialLessonId = String(options.lessonId || "").trim();
@@ -178,7 +181,11 @@
 
     const inputDisplayName = $id("inputDisplayName");
     const selectRole = $id("selectRole");
+    const selectRoleWrap = $id("selectRoleWrap");
+    const roleOptionHost = $id("roleOptionHost");
     const inputRoomCode = $id("inputRoomCode");
+    const btnRandomizeRoomCode = $id("btnRandomizeRoomCode");
+    const btnCopyPrejoinLink = $id("btnCopyPrejoinLink");
     const selectMicDevice = $id("selectMicDevice");
     const selectCamDevice = $id("selectCamDevice");
 
@@ -243,7 +250,7 @@
     const state = {
       selfPeerId,
       roomCode: initialRoom,
-      roomTitle: initialTitle || `S+ Live Class · ${initialRoom}`,
+      roomTitle: initialTitle || (initialRoom ? `S+ Live Class · ${initialRoom}` : "S+ Live English Session"),
       name: initialName || (initialRole === "host" ? "Chihab (Teacher)" : "Student"),
       role: initialRole,
       audioOn: false,
@@ -2189,7 +2196,8 @@
           roomTitle: state.roomTitle,
           peerId: state.selfPeerId,
           name: state.name,
-          role: state.role,
+          role: staffHostAuthorized ? state.role : "student",
+          staffToken: staffAuthToken || undefined,
           audioOn: state.audioOn,
           videoOn: state.videoOn,
           lesson: initialLesson,
@@ -2857,26 +2865,113 @@
       }
       if (stageLessonTitle) stageLessonTitle.textContent = lesson.title || "S+ Live Lesson";
       if (stageLessonNotes) {
-        stageLessonNotes.textContent = lesson.notes || "Follow along live with your S+ English Academy teacher.";
+        stageLessonNotes.textContent = "";
+        stageLessonNotes.hidden = true;
       }
 
-      const exercises = Array.isArray(lesson.exercises) ? lesson.exercises : [];
-      if (stageLessonExercises) {
-        stageLessonExercises.innerHTML =
-          exercises
-            .map((ex, idx) => {
-              const canPoll = state.role === "host" && (ex.type === "Multiple Choice" || ex.type === "Fill in the Blank");
+      let orderedHtml = "";
+      if (Array.isArray(lesson.customSteps) && lesson.customSteps.length > 0) {
+        let exGlobalIdx = 0;
+        let stepNum = 0;
+        orderedHtml = lesson.customSteps
+          .map((s) => {
+            if (s.kind === "rules" && ((s.rulesFormula || "").trim() || (s.rulesText || "").trim())) {
+              stepNum += 1;
               return `
-                <div class="lc-stage-ex-card">
-                  <div>
-                    <div class="lc-stage-ex-type">${escapeHtml(ex.type)}</div>
-                    <div class="lc-stage-ex-prompt">${escapeHtml(ex.prompt)}</div>
-                  </div>
-                  ${canPoll ? `<button type="button" class="lc-btn-sm" data-launch-ex-poll="${idx}">Launch Live Poll</button>` : ""}
+                <div class="lc-stage-ex-card" style="border-left:4px solid #38bdf8;flex-direction:column;align-items:stretch;">
+                  <div class="lc-stage-ex-type" style="color:#0284c7;">Step ${stepNum} · Rules &amp; Form</div>
+                  ${s.rulesFormula ? `<div style="font-weight:800;color:#0369a1;background:#ddf4ff;padding:6px 10px;border-radius:8px;margin-top:4px;">${escapeHtml(s.rulesFormula)}</div>` : ""}
+                  ${s.rulesText ? `<div class="lc-stage-ex-prompt" style="margin-top:6px;white-space:pre-line;">${escapeHtml(s.rulesText)}</div>` : ""}
                 </div>
               `;
-            })
-            .join("") || `<div class="lc-muted-text" style="color:#64748b;">Use live chat or spoken practice to work through this topic.</div>`;
+            }
+            if (s.kind === "examples" && Array.isArray(s.examples) && s.examples.length) {
+              stepNum += 1;
+              return `
+                <div class="lc-stage-ex-card" style="border-left:4px solid #a855f7;flex-direction:column;align-items:stretch;">
+                  <div class="lc-stage-ex-type" style="color:#7e22ce;">Step ${stepNum} · Examples</div>
+                  <div style="display:grid;gap:6px;margin-top:6px;">
+                    ${s.examples.map((exm, i) => `
+                      <div style="font-size:13.5px;">
+                        <strong>${i + 1}. ${escapeHtml(exm.sentence)}</strong>
+                        ${exm.note ? `<div style="font-size:12px;color:#64748b;">${escapeHtml(exm.note)}</div>` : ""}
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              `;
+            }
+            if (s.kind === "exercises" && Array.isArray(s.exercises) && s.exercises.length) {
+              stepNum += 1;
+              return s.exercises.map((ex) => {
+                const idx = exGlobalIdx;
+                exGlobalIdx += 1;
+                const canPoll = state.role === "host" && (ex.type === "Multiple Choice" || ex.type === "Fill in the Blank");
+                return `
+                  <div class="lc-stage-ex-card">
+                    <div>
+                      <div class="lc-stage-ex-type">Step ${stepNum} · ${escapeHtml(ex.type)}</div>
+                      <div class="lc-stage-ex-prompt">${escapeHtml(ex.prompt)}</div>
+                    </div>
+                    ${canPoll ? `<button type="button" class="lc-btn-sm" data-launch-ex-poll="${idx}">Launch Live Poll</button>` : ""}
+                  </div>
+                `;
+              }).join("");
+            }
+            return "";
+          })
+          .join("");
+      } else {
+        const rulesHtml = (lesson.rulesFormula || lesson.rulesText)
+          ? `
+            <div class="lc-stage-ex-card" style="border-left:4px solid #38bdf8;flex-direction:column;align-items:stretch;">
+              <div class="lc-stage-ex-type" style="color:#0284c7;">Step 1 · Rules &amp; Form</div>
+              ${lesson.rulesFormula ? `<div style="font-weight:800;color:#0369a1;background:#ddf4ff;padding:6px 10px;border-radius:8px;margin-top:4px;">${escapeHtml(lesson.rulesFormula)}</div>` : ""}
+              ${lesson.rulesText ? `<div class="lc-stage-ex-prompt" style="margin-top:6px;white-space:pre-line;">${escapeHtml(lesson.rulesText)}</div>` : ""}
+            </div>
+          `
+          : "";
+
+        const examplesList = Array.isArray(lesson.examples) ? lesson.examples : [];
+        const examplesHtml = examplesList.length
+          ? `
+            <div class="lc-stage-ex-card" style="border-left:4px solid #a855f7;flex-direction:column;align-items:stretch;">
+              <div class="lc-stage-ex-type" style="color:#7e22ce;">Step 2 · Examples</div>
+              <div style="display:grid;gap:6px;margin-top:6px;">
+                ${examplesList.map((exm, i) => `
+                  <div style="font-size:13.5px;">
+                    <strong>${i + 1}. ${escapeHtml(exm.sentence)}</strong>
+                    ${exm.note ? `<div style="font-size:12px;color:#64748b;">${escapeHtml(exm.note)}</div>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `
+          : "";
+
+        const exercises = Array.isArray(lesson.exercises) ? lesson.exercises : [];
+        const exHtml = exercises
+          .map((ex, idx) => {
+            const canPoll = state.role === "host" && (ex.type === "Multiple Choice" || ex.type === "Fill in the Blank");
+            return `
+              <div class="lc-stage-ex-card">
+                <div>
+                  <div class="lc-stage-ex-type">${escapeHtml(ex.type)}</div>
+                  <div class="lc-stage-ex-prompt">${escapeHtml(ex.prompt)}</div>
+                </div>
+                ${canPoll ? `<button type="button" class="lc-btn-sm" data-launch-ex-poll="${idx}">Launch Live Poll</button>` : ""}
+              </div>
+            `;
+          })
+          .join("");
+
+        orderedHtml = `${rulesHtml}${examplesHtml}${exHtml}`;
+      }
+
+      if (stageLessonExercises) {
+        stageLessonExercises.innerHTML =
+          orderedHtml ||
+          `<div class="lc-muted-text" style="color:#64748b;">Use live chat or spoken practice to work through this topic.</div>`;
       }
     }
 
@@ -3119,19 +3214,24 @@
       });
 
       selectRole?.addEventListener("change", () => {
-        state.role = selectRole.value === "host" ? "host" : "student";
+        state.role = (staffHostAuthorized && selectRole.value === "host") ? "host" : "student";
+        if (!staffHostAuthorized && selectRole) selectRole.value = "student";
         updatePrejoinMediaUi();
         updateDirectRoomLink();
       });
 
       inputRoomCode?.addEventListener("input", () => {
         const clean = sanitizeRoomCode(inputRoomCode.value);
-        state.roomCode = clean || "SPLUS-LIVE";
-        if (grRoomCodeBadge) grRoomCodeBadge.textContent = state.roomCode;
+        state.roomCode = clean || (staffHostAuthorized ? "SPLUS-LIVE" : "");
+        if (grRoomCodeBadge) grRoomCodeBadge.textContent = state.roomCode || "ENTER CODE";
         updateDirectRoomLink();
       });
 
-      $id("btnRandomizeRoomCode")?.addEventListener("click", () => {
+      btnRandomizeRoomCode?.addEventListener("click", () => {
+        if (!staffHostAuthorized) {
+          showToast("Only the owner and teachers can generate random room codes.");
+          return;
+        }
         const nextCode = generateRandomRoomCode();
         state.roomCode = nextCode;
         if (inputRoomCode) inputRoomCode.value = nextCode;
@@ -3175,16 +3275,22 @@
 
       btnPreAudio?.addEventListener("click", toggleAudio);
       btnPreVideo?.addEventListener("click", toggleVideo);
-      $id("btnCopyPrejoinLink")?.addEventListener("click", copyInviteLink);
+      btnCopyPrejoinLink?.addEventListener("click", copyInviteLink);
       $id("btnCopyInviteTop")?.addEventListener("click", copyInviteLink);
       $id("btnInfoCopyUrl")?.addEventListener("click", copyInviteLink);
 
       $id("btnJoinRoom")?.addEventListener("click", () => {
+        const enteredCode = sanitizeRoomCode(inputRoomCode?.value);
+        if (!enteredCode && !staffHostAuthorized) {
+          showToast("Please enter the room code shared by your teacher.");
+          inputRoomCode?.focus();
+          return;
+        }
         ensureAudioPlaybackCtx();
+        state.role = (staffHostAuthorized && selectRole?.value === "host") ? "host" : "student";
         state.name = inputDisplayName?.value.trim() || (state.role === "host" ? "Chihab (Teacher)" : "Student");
-        state.role = selectRole?.value === "host" ? "host" : "student";
-        state.roomCode = sanitizeRoomCode(inputRoomCode?.value) || "SPLUS-LIVE";
-        if (grRoomCodeBadge) grRoomCodeBadge.textContent = state.roomCode;
+        state.roomCode = enteredCode || (staffHostAuthorized ? "SPLUS-LIVE" : "");
+        if (grRoomCodeBadge) grRoomCodeBadge.textContent = state.roomCode || "ENTER CODE";
         state.intentionallyLeft = false;
         connectAndJoin();
       });
@@ -3288,7 +3394,7 @@
       $id("btnSpeakLessonNote")?.addEventListener("click", () => {
         if (!("speechSynthesis" in window) || !state.sharedLesson) return;
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(`${state.sharedLesson.title}. ${state.sharedLesson.notes || ""}`);
+        const u = new SpeechSynthesisUtterance(`${state.sharedLesson.title || ""}`);
         u.lang = "en-US";
         u.rate = 0.96;
         window.speechSynthesis.speak(u);
@@ -3432,19 +3538,80 @@
     const onDeviceChange = () => populateDevices();
     navigator.mediaDevices?.addEventListener?.("devicechange", onDeviceChange);
 
+    function applyClassroomStaffVisibility() {
+      if (btnRandomizeRoomCode) btnRandomizeRoomCode.hidden = !staffHostAuthorized;
+      if (btnCopyPrejoinLink) btnCopyPrejoinLink.hidden = !staffHostAuthorized;
+      if (selectRoleWrap) selectRoleWrap.hidden = !staffHostAuthorized;
+      if (roleOptionHost) roleOptionHost.hidden = !staffHostAuthorized;
+      if (!staffHostAuthorized) {
+        state.role = "student";
+        if (selectRole) selectRole.value = "student";
+      } else if (selectRole) {
+        selectRole.value = state.role;
+      }
+      if (grRoomCodeBadge) {
+        grRoomCodeBadge.textContent = state.roomCode || (staffHostAuthorized ? "SPLUS-LIVE" : "ENTER CODE");
+      }
+    }
+
+    async function verifyStandaloneStaffAccess() {
+      if (staffHostAuthorized || options.isOverlay) return;
+      if (window.location.protocol === "file:" || window.location.hostname.endsWith(".github.io")) return;
+
+      let candidateToken = "";
+      try {
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const k = localStorage.key(i) || "";
+          if (/^sb-[a-z0-9-]+-auth-token$/i.test(k)) {
+            const parsed = JSON.parse(localStorage.getItem(k) || "{}");
+            if (parsed?.access_token) {
+              candidateToken = String(parsed.access_token);
+              break;
+            }
+          }
+        }
+      } catch {}
+
+      try {
+        const headers = candidateToken ? { Authorization: `Bearer ${candidateToken}` } : {};
+        const resp = await fetch("api/auth/session", {
+          credentials: "same-origin",
+          cache: "no-store",
+          headers
+        });
+        if (!resp.ok || state.destroyed) return;
+        const data = await resp.json().catch(() => null);
+        if (data?.authenticated && (data.role === "admin" || data.role === "teacher")) {
+          staffHostAuthorized = true;
+          if (candidateToken) staffAuthToken = candidateToken;
+          if (options.role === "host") state.role = "host";
+          if (!state.roomCode) {
+            state.roomCode = "SPLUS-LIVE";
+            if (inputRoomCode) inputRoomCode.value = state.roomCode;
+          }
+          if (!initialName && data.user?.fullName) {
+            state.name = data.role === "teacher" ? `${data.user.fullName} (Teacher)` : data.user.fullName;
+            if (inputDisplayName) inputDisplayName.value = state.name;
+          }
+          applyClassroomStaffVisibility();
+          updateDirectRoomLink();
+        }
+      } catch {}
+    }
+
     // Bootstrap active instance
     if (inputDisplayName) inputDisplayName.value = state.name;
-    if (selectRole) selectRole.value = state.role;
     if (inputRoomCode) inputRoomCode.value = state.roomCode;
-    if (grRoomCodeBadge) grRoomCodeBadge.textContent = state.roomCode;
     if (grRoomTitle) grRoomTitle.textContent = state.roomTitle;
+    applyClassroomStaffVisibility();
 
     bindAllEvents();
     populateHostLessonDropdown();
     updateDirectRoomLink();
     updatePrejoinMediaUi();
+    verifyStandaloneStaffAccess();
 
-    if (window.location.protocol !== "file:" && !window.location.hostname.endsWith(".github.io")) {
+    if (state.roomCode && window.location.protocol !== "file:" && !window.location.hostname.endsWith(".github.io")) {
       fetch(`api/live-rooms/${encodeURIComponent(state.roomCode)}`)
         .then((resp) => (resp.ok ? resp.json() : null))
         .then((data) => {
@@ -3617,7 +3784,8 @@
     const params = new URLSearchParams(window.location.search);
     startClassroomController(document, {
       isOverlay: false,
-      room: params.get("room") || "SPLUS-LIVE",
+      isStaffHost: false,
+      room: params.get("room") || "",
       role: params.get("role") === "host" ? "host" : "student",
       name: params.get("name") || "",
       title: params.get("title") || "",

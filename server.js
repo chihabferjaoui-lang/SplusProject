@@ -1,5 +1,7 @@
 import express from 'express';
 import crypto from 'crypto';
+import { promises as dns } from 'dns';
+import fs, { promises as fsp } from 'fs';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -18,7 +20,7 @@ app.use((_req, res, next) => {
   next();
 });
 
-// Prevent serving server/config/backend migration files over HTTP
+// Prevent serving server/config/backend migration/private data files over HTTP
 const BLOCKED_PREFIXES = [
   '/server.js',
   '/package.json',
@@ -26,6 +28,9 @@ const BLOCKED_PREFIXES = [
   '/metadata.json',
   '/supabase',
   '/docs',
+  '/data',
+  '/.env',
+  '/.env.example',
   '/AGENTS.md',
   '/LAUNCH-CHECKLIST.md',
 ];
@@ -77,6 +82,8 @@ function getOrCreateRoom(rawCode, seed = {}) {
       title: String(seed.title || `S+ Live Class · ${code}`).slice(0, 120),
       program: String(seed.program || 'Live English Class').slice(0, 80),
       hostName: String(seed.hostName || 'S+ Teacher').slice(0, 60),
+      hostEmail: String(seed.hostEmail || '').trim().toLowerCase().slice(0, 120),
+      hostRole: seed.hostRole === 'teacher' ? 'teacher' : 'admin',
       createdAt: Date.now(),
       startedAt: null,
       locked: false,
@@ -320,10 +327,28 @@ function admitPeerToRoom(room, peerEntry) {
 }
 
 // REST Endpoints for scheduling/listing/closing rooms
-app.get('/api/live-rooms', (_req, res) => {
-  const rooms = Array.from(liveRooms.values())
+app.get('/api/live-rooms', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const auth = await resolveStaffRequestAuth(req).catch(() => null);
+  const isStaff = Boolean(auth && (auth.role === 'admin' || auth.role === 'teacher'));
+  let list = Array.from(liveRooms.values());
+  if (auth?.role === 'teacher') {
+    const tEmail = String(auth.user?.email || '').trim().toLowerCase();
+    list = list.filter((r) => !r.hostEmail || r.hostEmail === tEmail);
+  }
+  const rooms = list
     .sort((a, b) => (b.peers.size - a.peers.size) || (b.createdAt - a.createdAt))
-    .map(serializeRoomSummary);
+    .map((r) => {
+      const summary = serializeRoomSummary(r);
+      if (isStaff) {
+        return {
+          ...summary,
+          hostEmail: r.hostEmail || '',
+        };
+      }
+      const { code: _hiddenCode, ...publicSummary } = summary;
+      return publicSummary;
+    });
   res.json({ rooms });
 });
 
@@ -336,31 +361,50 @@ app.get('/api/live-rooms/:code', (req, res) => {
   res.json({ exists: true, room: serializeRoomSummary(room) });
 });
 
-app.post('/api/live-rooms', (req, res) => {
+app.post('/api/live-rooms', async (req, res) => {
+  const auth = await resolveStaffRequestAuth(req);
+  if (!auth) {
+    return res.status(401).json({ error: 'Staff sign-in required to create or generate a room code.' });
+  }
+  if (auth.role !== 'admin' && auth.role !== 'teacher') {
+    return res.status(403).json({ error: 'Only the owner and teacher accounts can create room codes.' });
+  }
   const body = req.body || {};
   const code = normalizeRoomCode(body.code) || generateRoomCode();
   const room = getOrCreateRoom(code, {
     title: body.title,
     program: body.program,
-    hostName: body.hostName,
+    hostName: body.hostName || auth.user?.fullName || 'S+ Teacher',
+    hostEmail: auth.user?.email || '',
+    hostRole: auth.role,
     lesson: body.lesson || null,
     waitingRoomEnabled: Boolean(body.waitingRoomEnabled),
   });
   res.status(201).json({
-    room: serializeRoomSummary(room),
+    room: { ...serializeRoomSummary(room), hostEmail: room.hostEmail || '' },
     joinUrl: `/live-classroom.html?room=${encodeURIComponent(room.code)}`,
   });
 });
 
-app.delete('/api/live-rooms/:code', (req, res) => {
+app.delete('/api/live-rooms/:code', async (req, res) => {
+  const auth = await resolveStaffRequestAuth(req);
+  if (!auth) {
+    return res.status(401).json({ error: 'Staff sign-in required.' });
+  }
+  if (auth.role !== 'admin' && auth.role !== 'teacher') {
+    return res.status(403).json({ error: 'Only the owner and teacher accounts can end a classroom.' });
+  }
   const code = normalizeRoomCode(req.params.code);
   const room = liveRooms.get(code);
   if (!room) {
     return res.status(404).json({ error: 'Room not found' });
   }
-  broadcastRoom(room, { type: 'room:ended', reason: 'Ended by academy administrator.' });
+  if (auth.role === 'teacher' && room.hostEmail && room.hostEmail !== String(auth.user?.email || '').toLowerCase()) {
+    return res.status(403).json({ error: 'You can only end your own classroom sessions.' });
+  }
+  broadcastRoom(room, { type: 'room:ended', reason: 'Ended by academy staff.' });
   for (const w of room.waiting.values()) {
-    sendJson(w.ws, { type: 'room:ended', reason: 'Ended by academy administrator.' });
+    sendJson(w.ws, { type: 'room:ended', reason: 'Ended by academy staff.' });
   }
   liveRooms.delete(code);
   res.json({ ok: true });
@@ -396,6 +440,1192 @@ app.post(
     res.json({ ok: true, receivedBytes });
   },
 );
+
+// ============================================================
+// Real-Email Registration Validation (Format, Disposable & MX)
+// ============================================================
+const BLOCKED_EMAIL_DOMAINS = new Set([
+  'example.com',
+  'example.org',
+  'example.net',
+  'test.com',
+  'test.org',
+  'test.net',
+  'fake.com',
+  'fakeinbox.com',
+  'invalid.com',
+  'localhost',
+  'mailinator.com',
+  'guerrillamail.com',
+  'guerrillamail.org',
+  'guerrillamail.net',
+  'sharklasers.com',
+  'tempmail.com',
+  'temp-mail.org',
+  'temp-mail.io',
+  '10minutemail.com',
+  '10minutemail.net',
+  'yopmail.com',
+  'yopmail.fr',
+  'trashmail.com',
+  'throwawaymail.com',
+  'getnada.com',
+  'dispostable.com',
+  'maildrop.cc',
+  'mintemail.com',
+  'mytemp.email',
+  'mohmal.com',
+  'emailondeck.com',
+  'burnermail.io',
+]);
+
+async function checkEmailDomainHasMx(domain) {
+  const timeoutMs = 4500;
+  const mxPromise = dns.resolveMx(domain);
+  const timeoutPromise = new Promise((resolve) => {
+    setTimeout(() => resolve({ timedOut: true }), timeoutMs);
+  });
+  try {
+    const result = await Promise.race([mxPromise, timeoutPromise]);
+    if (result && result.timedOut) {
+      return { verified: true, reason: 'timeout' };
+    }
+    return { verified: Array.isArray(result) && result.length > 0, reason: 'mx' };
+  } catch (err) {
+    if (err && (err.code === 'ENOTFOUND' || err.code === 'ENODATA' || err.code === 'ENOTIMP')) {
+      return { verified: false, reason: err.code };
+    }
+    return { verified: true, reason: 'lookup_skipped' };
+  }
+}
+
+const EMAIL_VALIDATION_WINDOW_MS = 60 * 1000;
+const EMAIL_VALIDATION_MAX_REQUESTS = 20;
+const emailValidationRateMap = new Map();
+
+function isEmailValidationRateLimited(ip) {
+  const now = Date.now();
+  const key = String(ip || 'unknown');
+  const entry = emailValidationRateMap.get(key);
+  if (!entry || now - entry.windowStart > EMAIL_VALIDATION_WINDOW_MS) {
+    emailValidationRateMap.set(key, { windowStart: now, count: 1 });
+    if (emailValidationRateMap.size > 1000) {
+      for (const [k, v] of emailValidationRateMap.entries()) {
+        if (now - v.windowStart > EMAIL_VALIDATION_WINDOW_MS) emailValidationRateMap.delete(k);
+      }
+    }
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > EMAIL_VALIDATION_MAX_REQUESTS;
+}
+
+app.post('/api/auth/validate-email', async (req, res) => {
+  if (isEmailValidationRateLimited(req.ip)) {
+    return res.status(429).json({
+      valid: false,
+      error: 'Too many email verification checks. Please wait a minute and try again.',
+    });
+  }
+  const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  if (!rawEmail || rawEmail.length > 254) {
+    return res.status(400).json({ valid: false, error: 'Please enter a valid email address.' });
+  }
+  const emailRegex = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+  if (!emailRegex.test(rawEmail)) {
+    return res.status(400).json({ valid: false, error: 'Please enter a valid email address.' });
+  }
+
+  const domain = rawEmail.split('@')[1] || '';
+  const tld = domain.split('.').pop() || '';
+  if (
+    !domain ||
+    BLOCKED_EMAIL_DOMAINS.has(domain) ||
+    tld === 'local' ||
+    tld === 'internal' ||
+    tld === 'invalid' ||
+    tld === 'test' ||
+    tld === 'localhost' ||
+    tld.length < 2
+  ) {
+    return res.status(400).json({
+      valid: false,
+      error: 'Temporary, test, or disposable email addresses are not allowed. Please use your real personal email.',
+    });
+  }
+
+  const mxCheck = await checkEmailDomainHasMx(domain);
+  if (!mxCheck.verified) {
+    return res.status(400).json({
+      valid: false,
+      error: 'No active mail server was found for this email domain. Please enter a real email address.',
+    });
+  }
+
+  return res.json({ valid: true, email: rawEmail });
+});
+
+// ============================================================
+// Backend Staff & Teacher Accounts + Scoped Schedule Endpoints
+// ============================================================
+const DATA_DIR = path.resolve(__dirname, 'data');
+const STAFF_ACCOUNTS_FILE = resolveDataFile('staff-accounts.json');
+const SCHEDULE_STATE_FILE = resolveDataFile('schedule-state.json');
+const STAFF_SESSION_COOKIE = 'splus_staff_session';
+const STAFF_SESSION_TTL_SEC = 12 * 60 * 60;
+const STAFF_SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+
+const DEFAULT_SCHEDULE_BUCKETS = {
+  mon: [
+    { id: 'sess-1', time: '09:00', student: 'Sara B.', program: 'Business English', teacher: 'Chihab', status: 'Confirmed' },
+    { id: 'sess-2', time: '14:00', student: 'Omar K.', program: 'Exam Preparation', teacher: 'Chihab', status: 'Confirmed' },
+  ],
+  tue: [
+    { id: 'sess-3', time: '09:00', student: 'Sara B.', program: 'Business English', teacher: 'Chihab', status: 'Confirmed' },
+    { id: 'sess-4', time: '11:30', student: 'Exam Prep group', program: 'Exam Preparation', teacher: 'Chihab', status: 'Confirmed' },
+    { id: 'sess-5', time: '14:00', student: 'Omar K.', program: 'Private Tutoring', teacher: 'Chihab', status: 'Pending' },
+    { id: 'sess-6', time: '17:00', student: 'Lina M.', program: 'Day-to-Day English', teacher: 'Chihab', status: 'Confirmed' },
+  ],
+  wed: [
+    { id: 'sess-7', time: '09:00', student: 'Sara B.', program: 'Business English', teacher: 'Chihab', status: 'Confirmed' },
+    { id: 'sess-8', time: '15:00', student: 'Youssef A.', program: 'Private Tutoring', teacher: 'Chihab', status: 'Confirmed' },
+  ],
+  thu: [
+    { id: 'sess-9', time: '11:30', student: 'Exam Prep group', program: 'Exam Preparation', teacher: 'Chihab', status: 'Confirmed' },
+    { id: 'sess-10', time: '17:00', student: 'Lina M.', program: 'Day-to-Day English', teacher: 'Chihab', status: 'Confirmed' },
+  ],
+  fri: [
+    { id: 'sess-11', time: '10:00', student: 'Hana R.', program: 'Business English', teacher: 'Chihab', status: 'Confirmed' },
+    { id: 'sess-12', time: '16:00', student: 'Adam A.', program: 'Exam Preparation', teacher: 'Chihab', status: 'Confirmed' },
+  ],
+};
+
+function resolveDataFile(filename) {
+  const safeName = path.basename(String(filename || ''));
+  const resolved = path.resolve(DATA_DIR, safeName);
+  if (!resolved.startsWith(DATA_DIR + path.sep)) {
+    throw new Error('Invalid data file path');
+  }
+  return resolved;
+}
+
+function readPublicSupabaseConfig() {
+  try {
+    const raw = fs.readFileSync(path.join(__dirname, 'js', 'supabase-config.js'), 'utf8');
+    const urlMatch = raw.match(/url:\s*"([^"]+)"/);
+    const keyMatch = raw.match(/publishableKey:\s*"([^"]+)"/);
+    return {
+      url: (process.env.SUPABASE_URL || urlMatch?.[1] || '').replace(/\/$/, ''),
+      publishableKey: process.env.SUPABASE_ANON_KEY || keyMatch?.[1] || '',
+    };
+  } catch {
+    return {
+      url: (process.env.SUPABASE_URL || '').replace(/\/$/, ''),
+      publishableKey: process.env.SUPABASE_ANON_KEY || '',
+    };
+  }
+}
+
+async function readJsonFile(filePath, fallback) {
+  try {
+    const raw = await fsp.readFile(filePath, 'utf8');
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+async function writeJsonFileAtomic(filePath, data) {
+  await fsp.mkdir(DATA_DIR, { recursive: true });
+  const tmpPath = `${filePath}.${crypto.randomUUID()}.tmp`;
+  await fsp.writeFile(tmpPath, JSON.stringify(data, null, 2), { encoding: 'utf8', mode: 0o600 });
+  await fsp.rename(tmpPath, filePath);
+}
+
+async function loadStaffStore() {
+  const store = await readJsonFile(STAFF_ACCOUNTS_FILE, { admin: null, teachers: [] });
+  return {
+    admin: store.admin && typeof store.admin === 'object' ? store.admin : null,
+    teachers: Array.isArray(store.teachers) ? store.teachers : [],
+  };
+}
+
+async function saveStaffStore(store) {
+  await writeJsonFileAtomic(STAFF_ACCOUNTS_FILE, {
+    admin: store.admin || null,
+    teachers: Array.isArray(store.teachers) ? store.teachers : [],
+  });
+}
+
+function sanitizeSessionRecord(raw, fallbackDate = '') {
+  if (!raw || typeof raw !== 'object') return null;
+  const teacher = String(raw.teacher || 'Chihab').trim().slice(0, 120) || 'Chihab';
+  const teacherEmail = String(raw.teacherEmail || '').trim().toLowerCase().slice(0, 254);
+  return {
+    id: String(raw.id || `sess-${crypto.randomUUID()}`).slice(0, 80),
+    time: String(raw.time || '09:00').trim().slice(0, 32),
+    student: String(raw.student || 'Student').trim().slice(0, 120),
+    program: String(raw.program || 'English Class').trim().slice(0, 120),
+    teacher,
+    teacherEmail,
+    status: String(raw.status || 'Confirmed').trim().slice(0, 32),
+    date: String(raw.date || fallbackDate || '').trim().slice(0, 20),
+    reference: raw.reference ? String(raw.reference).trim().slice(0, 60) : '',
+  };
+}
+
+function sanitizeKronosWeek(rawWeek) {
+  const out = {};
+  if (!rawWeek || typeof rawWeek !== 'object' || Array.isArray(rawWeek)) return out;
+  for (const [bucket, list] of Object.entries(rawWeek)) {
+    const cleanBucket = String(bucket || '').trim().slice(0, 20);
+    if (!/^(mon|tue|wed|thu|fri|sat|sun|\d{4}-\d{2}-\d{2})$/.test(cleanBucket)) continue;
+    if (!Array.isArray(list)) continue;
+    out[cleanBucket] = list
+      .slice(0, 200)
+      .map((item) => sanitizeSessionRecord(item, /^\d{4}-\d{2}-\d{2}$/.test(cleanBucket) ? cleanBucket : ''))
+      .filter(Boolean);
+  }
+  return out;
+}
+
+async function loadScheduleStore() {
+  const saved = await readJsonFile(SCHEDULE_STATE_FILE, null);
+  if (saved && saved.kronos_week && typeof saved.kronos_week === 'object') {
+    return { kronos_week: sanitizeKronosWeek(saved.kronos_week), updatedAt: saved.updatedAt || null };
+  }
+  return { kronos_week: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE_BUCKETS)), updatedAt: null };
+}
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyPassword(password, storedHash) {
+  if (typeof storedHash !== 'string' || !storedHash.includes(':')) return false;
+  const [salt, hexHash] = storedHash.split(':');
+  if (!salt || !hexHash) return false;
+  try {
+    const expected = Buffer.from(hexHash, 'hex');
+    const actual = crypto.scryptSync(String(password), salt, 64);
+    if (expected.length !== actual.length) return false;
+    return crypto.timingSafeEqual(expected, actual);
+  } catch {
+    return false;
+  }
+}
+
+function timingSafeTextEqual(a, b) {
+  const left = Buffer.from(String(a || ''), 'utf8');
+  const right = Buffer.from(String(b || ''), 'utf8');
+  if (left.length !== right.length || left.length === 0) return false;
+  return crypto.timingSafeEqual(left, right);
+}
+
+function signStaffToken(payload) {
+  const body = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', STAFF_SESSION_SECRET).update(body).digest('base64url');
+  return `${body}.${sig}`;
+}
+
+function verifyStaffToken(token) {
+  if (typeof token !== 'string' || !token.includes('.')) return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [body, sig] = parts;
+  const expectedSig = crypto.createHmac('sha256', STAFF_SESSION_SECRET).update(body).digest('base64url');
+  if (!timingSafeTextEqual(sig, expectedSig)) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+    if (!parsed || typeof parsed !== 'object') return null;
+    if (typeof parsed.exp !== 'number' || Date.now() > parsed.exp) return null;
+    if (parsed.role !== 'admin' && parsed.role !== 'teacher') return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function parseCookies(req) {
+  const header = req.headers.cookie || '';
+  const out = {};
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    if (key) {
+      try {
+        out[key] = decodeURIComponent(val);
+      } catch {
+        out[key] = val;
+      }
+    }
+  }
+  return out;
+}
+
+function setStaffSessionCookie(res, user) {
+  const now = Date.now();
+  const token = signStaffToken({
+    sub: user.id,
+    role: user.role,
+    email: user.email,
+    fullName: user.fullName,
+    specialization: user.specialization || '',
+    iat: now,
+    exp: now + STAFF_SESSION_TTL_SEC * 1000,
+  });
+  res.setHeader(
+    'Set-Cookie',
+    `${STAFF_SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; Secure; SameSite=None; Partitioned; Path=/; Max-Age=${STAFF_SESSION_TTL_SEC}`,
+  );
+  return token;
+}
+
+function clearStaffSessionCookie(res) {
+  res.setHeader(
+    'Set-Cookie',
+    `${STAFF_SESSION_COOKIE}=; HttpOnly; Secure; SameSite=None; Partitioned; Path=/; Max-Age=0`,
+  );
+}
+
+function isValidCsrfRequest(req) {
+  const reqHost = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  const origin = req.headers.origin;
+  if (typeof origin === 'string' && origin.trim()) {
+    try {
+      const originHost = new URL(origin).host.toLowerCase();
+      if (reqHost && originHost === reqHost) return true;
+      return false;
+    } catch {
+      return false;
+    }
+  }
+  if (req.headers['x-requested-with']) {
+    return true;
+  }
+  return false;
+}
+
+async function verifySupabaseBearerRole(req) {
+  const auth = req.headers.authorization || '';
+  if (!auth.startsWith('Bearer ')) return null;
+  const jwt = auth.slice('Bearer '.length).trim();
+  if (!jwt) return null;
+
+  const { url, publishableKey } = readPublicSupabaseConfig();
+  if (!url || !publishableKey) return null;
+
+  try {
+    const userRes = await fetch(`${url}/auth/v1/user`, {
+      headers: {
+        apikey: publishableKey,
+        Authorization: `Bearer ${jwt}`,
+      },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!userRes.ok) return null;
+    const user = await userRes.json();
+    if (!user || !user.id) return null;
+
+    const rolesRes = await fetch(
+      `${url}/rest/v1/user_roles?user_id=eq.${encodeURIComponent(user.id)}&select=role`,
+      {
+        headers: {
+          apikey: publishableKey,
+          Authorization: `Bearer ${jwt}`,
+        },
+        signal: AbortSignal.timeout(6000),
+      },
+    );
+    if (!rolesRes.ok) return null;
+    const roles = await rolesRes.json();
+    if (!Array.isArray(roles)) return null;
+
+    const roleSet = new Set(roles.map((r) => r.role));
+    const role = roleSet.has('admin') ? 'admin' : roleSet.has('teacher') ? 'teacher' : null;
+    if (!role) return null;
+
+    return {
+      authType: 'supabase',
+      role,
+      user: {
+        id: user.id,
+        email: String(user.email || '').toLowerCase(),
+        fullName: String(user.user_metadata?.full_name || user.email || (role === 'admin' ? 'Administrator' : 'Teacher')),
+        specialization: String(user.user_metadata?.specialization || ''),
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function resolveStaffRequestAuth(req) {
+  const bearerSession = await verifySupabaseBearerRole(req);
+  if (bearerSession) return bearerSession;
+
+  const cookies = parseCookies(req);
+  const rawCookie = cookies[STAFF_SESSION_COOKIE];
+  if (!rawCookie) return null;
+  const claims = verifyStaffToken(rawCookie);
+  if (!claims) return null;
+
+  if (claims.role === 'teacher') {
+    const store = await loadStaffStore();
+    const teacher = store.teachers.find(
+      (t) => t.id === claims.sub && t.email.toLowerCase() === String(claims.email || '').toLowerCase() && t.status !== 'Revoked',
+    );
+    if (!teacher) return null;
+    return {
+      authType: 'cookie',
+      role: 'teacher',
+      user: {
+        id: teacher.id,
+        email: teacher.email,
+        fullName: teacher.fullName,
+        specialization: teacher.specialization || '',
+      },
+    };
+  }
+
+  return {
+    authType: 'cookie',
+    role: 'admin',
+    user: {
+      id: claims.sub,
+      email: claims.email,
+      fullName: claims.fullName,
+      specialization: '',
+    },
+  };
+}
+
+async function validateRealStaffEmail(rawEmail) {
+  const normalized = typeof rawEmail === 'string' ? rawEmail.trim().toLowerCase() : '';
+  const emailRegex = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+  if (!normalized || normalized.length > 254 || !emailRegex.test(normalized)) {
+    return { ok: false, error: 'Please enter a valid email address.' };
+  }
+  const domain = normalized.split('@')[1] || '';
+  const tld = domain.split('.').pop() || '';
+  if (
+    !domain ||
+    BLOCKED_EMAIL_DOMAINS.has(domain) ||
+    tld === 'local' ||
+    tld === 'internal' ||
+    tld === 'invalid' ||
+    tld === 'test' ||
+    tld === 'localhost' ||
+    tld.length < 2
+  ) {
+    return { ok: false, error: 'Temporary, test, or disposable email addresses are not allowed.' };
+  }
+  const mxCheck = await checkEmailDomainHasMx(domain);
+  if (!mxCheck.verified) {
+    return { ok: false, error: 'No active mail server was found for this email domain.' };
+  }
+  return { ok: true, email: normalized };
+}
+
+const STAFF_LOGIN_WINDOW_MS = 10 * 60 * 1000;
+const STAFF_LOGIN_MAX_ATTEMPTS = 25;
+const staffLoginRateMap = new Map();
+
+function isStaffLoginRateLimited(ip) {
+  const now = Date.now();
+  const key = String(ip || 'unknown');
+  const entry = staffLoginRateMap.get(key);
+  if (!entry || now - entry.windowStart > STAFF_LOGIN_WINDOW_MS) {
+    staffLoginRateMap.set(key, { windowStart: now, count: 1 });
+    if (staffLoginRateMap.size > 1000) {
+      for (const [k, v] of staffLoginRateMap.entries()) {
+        if (now - v.windowStart > STAFF_LOGIN_WINDOW_MS) staffLoginRateMap.delete(k);
+      }
+    }
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > STAFF_LOGIN_MAX_ATTEMPTS;
+}
+
+function sessionMatchesTeacher(session, teacherUser) {
+  if (!session || !teacherUser) return false;
+  const tEmail = String(teacherUser.email || '').trim().toLowerCase();
+  const tName = String(teacherUser.fullName || '').trim().toLowerCase();
+  const sEmail = String(session.teacherEmail || '').trim().toLowerCase();
+  const sName = String(session.teacher || '').trim().toLowerCase();
+  if (sEmail) {
+    return tEmail !== '' && sEmail === tEmail;
+  }
+  return tName !== '' && sName === tName;
+}
+
+function filterKronosForTeacher(kronosWeek, teacherUser) {
+  const filtered = {};
+  for (const [bucket, list] of Object.entries(kronosWeek || {})) {
+    if (!Array.isArray(list)) continue;
+    const matched = list.filter((sess) => sessionMatchesTeacher(sess, teacherUser));
+    if (matched.length > 0) {
+      filtered[bucket] = matched;
+    }
+  }
+  return filtered;
+}
+
+app.get('/api/auth/staff-bootstrap', async (_req, res) => {
+  const store = await loadStaffStore();
+  const hasEnvPasscode = Boolean((process.env.ADMIN_PASSCODE || '').trim());
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    claimRequired: !hasEnvPasscode && !store.admin,
+    hasEnvAdmin: hasEnvPasscode,
+  });
+});
+
+app.post('/api/auth/admin-claim', async (req, res) => {
+  if (isStaffLoginRateLimited(req.ip)) {
+    return res.status(429).json({ error: 'Too many requests. Please wait a few minutes.' });
+  }
+  if (!isValidCsrfRequest(req)) {
+    return res.status(403).json({ error: 'Invalid request origin.' });
+  }
+  const hasEnvPasscode = Boolean((process.env.ADMIN_PASSCODE || '').trim());
+  const store = await loadStaffStore();
+  if (hasEnvPasscode || store.admin) {
+    return res.status(409).json({ error: 'An administrator account has already been configured.' });
+  }
+
+  const fullName = typeof req.body?.fullName === 'string' ? req.body.fullName.trim().slice(0, 120) : '';
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  if (fullName.length < 2) {
+    return res.status(400).json({ error: 'Enter your full name (at least 2 characters).' });
+  }
+  if (password.length < 8 || password.length > 128) {
+    return res.status(400).json({ error: 'Password must be between 8 and 128 characters.' });
+  }
+
+  const emailCheck = await validateRealStaffEmail(req.body?.email);
+  if (!emailCheck.ok) {
+    return res.status(400).json({ error: emailCheck.error });
+  }
+
+  const adminUser = {
+    id: `adm-${crypto.randomUUID()}`,
+    role: 'admin',
+    email: emailCheck.email,
+    fullName,
+    passwordHash: hashPassword(password),
+    createdAt: new Date().toISOString(),
+  };
+  store.admin = adminUser;
+  await saveStaffStore(store);
+
+  setStaffSessionCookie(res, adminUser);
+  return res.status(201).json({
+    ok: true,
+    role: 'admin',
+    user: { id: adminUser.id, email: adminUser.email, fullName: adminUser.fullName },
+  });
+});
+
+async function handleStaffLogin(req, res, { teacherOnly = false } = {}) {
+  if (isStaffLoginRateLimited(req.ip)) {
+    return res.status(429).json({ error: 'Too many sign-in attempts. Please wait a few minutes and try again.' });
+  }
+  if (!isValidCsrfRequest(req)) {
+    return res.status(403).json({ error: 'Invalid request origin.' });
+  }
+
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+  if (!email || !password) {
+    return res.status(400).json({ error: 'Email and password are required.' });
+  }
+
+  const store = await loadStaffStore();
+
+  if (!teacherOnly) {
+    const envPasscode = (process.env.ADMIN_PASSCODE || '').trim();
+    if (envPasscode && timingSafeTextEqual(password, envPasscode)) {
+      const adminUser = {
+        id: 'adm-env',
+        role: 'admin',
+        email,
+        fullName: 'Academy Administrator',
+      };
+      setStaffSessionCookie(res, adminUser);
+      return res.json({ ok: true, role: 'admin', user: adminUser });
+    }
+    if (store.admin && store.admin.email.toLowerCase() === email && verifyPassword(password, store.admin.passwordHash)) {
+      const adminUser = {
+        id: store.admin.id,
+        role: 'admin',
+        email: store.admin.email,
+        fullName: store.admin.fullName,
+      };
+      setStaffSessionCookie(res, adminUser);
+      return res.json({ ok: true, role: 'admin', user: adminUser });
+    }
+  }
+
+  const teacher = store.teachers.find(
+    (t) => t.email.toLowerCase() === email && t.status !== 'Revoked',
+  );
+  if (teacher && verifyPassword(password, teacher.passwordHash)) {
+    const teacherUser = {
+      id: teacher.id,
+      role: 'teacher',
+      email: teacher.email,
+      fullName: teacher.fullName,
+      specialization: teacher.specialization || '',
+    };
+    setStaffSessionCookie(res, teacherUser);
+    return res.json({ ok: true, role: 'teacher', user: teacherUser });
+  }
+
+  return res.status(401).json({ error: 'Invalid email or password.' });
+}
+
+app.post('/api/auth/staff-login', (req, res) => handleStaffLogin(req, res, { teacherOnly: false }));
+app.post('/api/auth/teacher-login', (req, res) => handleStaffLogin(req, res, { teacherOnly: true }));
+
+app.get('/api/auth/session', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const auth = await resolveStaffRequestAuth(req);
+  if (!auth) {
+    const store = await loadStaffStore();
+    const hasEnvPasscode = Boolean((process.env.ADMIN_PASSCODE || '').trim());
+    return res.json({
+      authenticated: false,
+      claimRequired: !hasEnvPasscode && !store.admin,
+    });
+  }
+  return res.json({
+    authenticated: true,
+    role: auth.role,
+    user: auth.user,
+  });
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  if (!isValidCsrfRequest(req)) {
+    return res.status(403).json({ error: 'Invalid request origin.' });
+  }
+  clearStaffSessionCookie(res);
+  res.json({ ok: true });
+});
+
+app.get('/api/admin/teachers', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const auth = await resolveStaffRequestAuth(req);
+  if (!auth) return res.status(401).json({ error: 'Sign in required.' });
+  if (auth.role !== 'admin') return res.status(403).json({ error: 'Administrator access is required.' });
+
+  const store = await loadStaffStore();
+  const safeList = store.teachers.map((t) => ({
+    id: t.id,
+    email: t.email,
+    fullName: t.fullName,
+    specialization: t.specialization || '',
+    status: t.status || 'Active',
+    createdAt: t.createdAt,
+  }));
+  return res.json({ teachers: safeList });
+});
+
+app.post('/api/admin/teachers', async (req, res) => {
+  const auth = await resolveStaffRequestAuth(req);
+  if (!auth) return res.status(401).json({ error: 'Administrator sign-in is required.' });
+  if (auth.role !== 'admin') return res.status(403).json({ error: 'Only administrators can create teacher accounts.' });
+  if (auth.authType === 'cookie' && !isValidCsrfRequest(req)) {
+    return res.status(403).json({ error: 'Invalid request origin.' });
+  }
+
+  const fullName = typeof req.body?.fullName === 'string' ? req.body.fullName.trim().slice(0, 120) : '';
+  const specialization = typeof req.body?.specialization === 'string' ? req.body.specialization.trim().slice(0, 120) : '';
+  const password = typeof req.body?.password === 'string' ? req.body.password : '';
+
+  if (fullName.length < 2) {
+    return res.status(400).json({ error: 'Please enter the teacher’s full name (at least 2 characters).' });
+  }
+  if (password.length < 8 || password.length > 128) {
+    return res.status(400).json({ error: 'Teacher password must be between 8 and 128 characters.' });
+  }
+
+  const emailCheck = await validateRealStaffEmail(req.body?.email);
+  if (!emailCheck.ok) {
+    return res.status(400).json({ error: emailCheck.error });
+  }
+
+  const store = await loadStaffStore();
+  if (
+    (store.admin && store.admin.email.toLowerCase() === emailCheck.email) ||
+    store.teachers.some((t) => t.email.toLowerCase() === emailCheck.email)
+  ) {
+    return res.status(409).json({ error: 'A staff or teacher account with this email already exists.' });
+  }
+
+  const teacherRecord = {
+    id: `tch-${crypto.randomUUID()}`,
+    email: emailCheck.email,
+    fullName,
+    specialization,
+    passwordHash: hashPassword(password),
+    status: 'Active',
+    createdAt: new Date().toISOString(),
+    createdBy: auth.user.email,
+  };
+  store.teachers.unshift(teacherRecord);
+  await saveStaffStore(store);
+
+  return res.status(201).json({
+    ok: true,
+    teacher: {
+      id: teacherRecord.id,
+      email: teacherRecord.email,
+      fullName: teacherRecord.fullName,
+      specialization: teacherRecord.specialization,
+      status: teacherRecord.status,
+      createdAt: teacherRecord.createdAt,
+    },
+  });
+});
+
+app.delete('/api/admin/teachers/:id', async (req, res) => {
+  const auth = await resolveStaffRequestAuth(req);
+  if (!auth) return res.status(401).json({ error: 'Administrator sign-in is required.' });
+  if (auth.role !== 'admin') return res.status(403).json({ error: 'Only administrators can remove teacher accounts.' });
+  if (auth.authType === 'cookie' && !isValidCsrfRequest(req)) {
+    return res.status(403).json({ error: 'Invalid request origin.' });
+  }
+
+  const targetId = String(req.params.id || '').trim();
+  if (!targetId) return res.status(400).json({ error: 'Missing teacher ID.' });
+
+  const store = await loadStaffStore();
+  const nextTeachers = store.teachers.filter((t) => t.id !== targetId);
+  if (nextTeachers.length === store.teachers.length) {
+    return res.status(404).json({ error: 'Teacher account not found.' });
+  }
+  store.teachers = nextTeachers;
+  await saveStaffStore(store);
+  return res.json({ ok: true, deletedId: targetId });
+});
+
+app.put('/api/admin/schedule', async (req, res) => {
+  const auth = await resolveStaffRequestAuth(req);
+  if (!auth) return res.status(401).json({ error: 'Administrator sign-in is required.' });
+  if (auth.role !== 'admin') return res.status(403).json({ error: 'Only administrators can update the master schedule.' });
+  if (auth.authType === 'cookie' && !isValidCsrfRequest(req)) {
+    return res.status(403).json({ error: 'Invalid request origin.' });
+  }
+
+  const cleaned = sanitizeKronosWeek(req.body?.kronos_week);
+  await writeJsonFileAtomic(SCHEDULE_STATE_FILE, {
+    kronos_week: cleaned,
+    updatedAt: new Date().toISOString(),
+  });
+  return res.json({ ok: true });
+});
+
+app.get('/api/teacher/schedule', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const auth = await resolveStaffRequestAuth(req);
+  if (!auth) return res.status(401).json({ error: 'Sign in required.' });
+  if (auth.role !== 'teacher' && auth.role !== 'admin') {
+    return res.status(403).json({ error: 'Teacher or administrator access is required.' });
+  }
+
+  const schedule = await loadScheduleStore();
+  if (auth.role === 'teacher') {
+    return res.json({
+      role: 'teacher',
+      teacher: {
+        id: auth.user.id,
+        email: auth.user.email,
+        fullName: auth.user.fullName,
+        specialization: auth.user.specialization || '',
+      },
+      kronos_week: filterKronosForTeacher(schedule.kronos_week, auth.user),
+    });
+  }
+
+  return res.json({
+    role: 'admin',
+    kronos_week: schedule.kronos_week,
+  });
+});
+
+// ============================================================
+// Iris Customer Support Guides (Staff-Only, Payment Admin-Only)
+// ============================================================
+const IRIS_DOCS_DIR = path.resolve(__dirname, 'docs', 'iris');
+const IRIS_GUIDE_DEFS = [
+  { slug: 'overview', file: 'README.md', title: 'Guidelines & Index', category: 'guidelines', audience: 'staff' },
+  { slug: 'access', file: 'access.md', title: 'Access', category: 'access', audience: 'staff' },
+  { slug: 'payment', file: 'payment.md', title: 'Payment', category: 'payment', audience: 'admin_only' },
+  { slug: 'scheduling', file: 'scheduling.md', title: 'Scheduling', category: 'scheduling', audience: 'staff' },
+  { slug: 'lessons', file: 'lessons.md', title: 'Lessons', category: 'lessons', audience: 'staff' },
+  { slug: 'technical', file: 'technical.md', title: 'Technical', category: 'technical', audience: 'staff' },
+  { slug: 'faq', file: 'faq.md', title: 'Student FAQ (Draft)', category: 'faq', audience: 'admin_only' },
+];
+
+function resolveIrisDocFile(filename) {
+  const safeName = path.basename(String(filename || ''));
+  const resolved = path.resolve(IRIS_DOCS_DIR, safeName);
+  if (!resolved.startsWith(IRIS_DOCS_DIR + path.sep)) {
+    throw new Error('Invalid Iris document path');
+  }
+  return resolved;
+}
+
+async function readIrisGuideDoc(def, role) {
+  if ((def.audience === 'admin_only' || def.category === 'payment') && role !== 'admin') {
+    return null;
+  }
+  let contentMd = '';
+  let ready = false;
+  try {
+    const filePath = resolveIrisDocFile(def.file);
+    contentMd = await fsp.readFile(filePath, 'utf8');
+    ready = contentMd.trim().length > 0;
+  } catch {
+    ready = false;
+    contentMd = '';
+  }
+
+  if (role !== 'admin' && def.slug === 'overview' && contentMd) {
+    // Strip payment guide sections and index rows from the overview for teachers
+    contentMd = contentMd.replace(/####\s+payment\b[\s\S]*?(?=\n####\s+|\n---|$)/gi, '');
+    contentMd = contentMd
+      .split('\n')
+      .filter((line) => !/\|\s*2\s*\|\s*\[Payment\]/i.test(line) && !/payment\.md/i.test(line))
+      .join('\n');
+  }
+
+  return {
+    slug: def.slug,
+    title: def.title,
+    category: def.category,
+    audience: def.audience,
+    ready,
+    contentMd,
+  };
+}
+
+app.get('/api/iris/guides', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const auth = await resolveStaffRequestAuth(req);
+  if (!auth) return res.status(401).json({ error: 'Sign in required.' });
+  if (auth.role !== 'admin' && auth.role !== 'teacher') {
+    return res.status(403).json({ error: 'Staff access is required.' });
+  }
+
+  const guides = [];
+  for (const def of IRIS_GUIDE_DEFS) {
+    if (auth.role !== 'admin' && (def.audience === 'admin_only' || def.category === 'payment')) {
+      continue;
+    }
+    const item = await readIrisGuideDoc(def, auth.role);
+    if (item) guides.push(item);
+  }
+  return res.json({ role: auth.role, guides });
+});
+
+app.get('/api/iris/guides/:slug', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const auth = await resolveStaffRequestAuth(req);
+  if (!auth) return res.status(401).json({ error: 'Sign in required.' });
+  if (auth.role !== 'admin' && auth.role !== 'teacher') {
+    return res.status(403).json({ error: 'Staff access is required.' });
+  }
+
+  const slug = String(req.params.slug || '').trim().toLowerCase();
+  const def = IRIS_GUIDE_DEFS.find((g) => g.slug === slug);
+  if (!def) return res.status(404).json({ error: 'Iris guide not found.' });
+  if ((def.audience === 'admin_only' || def.category === 'payment') && auth.role !== 'admin') {
+    return res.status(403).json({ error: 'This guide is restricted to academy administrators.' });
+  }
+
+  const guide = await readIrisGuideDoc(def, auth.role);
+  return res.json({ role: auth.role, guide });
+});
+
+// ============================================================
+// Student Portal Gamification & Live Schedule API
+// ============================================================
+const STUDENT_GAMIFICATION_FILE = resolveDataFile('student-gamification.json');
+
+async function verifySupabaseStudent(req) {
+  const auth = req.headers.authorization || '';
+  if (!auth.startsWith('Bearer ')) return null;
+  const jwt = auth.slice('Bearer '.length).trim();
+  if (!jwt) return null;
+
+  const { url, publishableKey } = readPublicSupabaseConfig();
+  if (!url || !publishableKey) return null;
+
+  try {
+    const userRes = await fetch(`${url}/auth/v1/user`, {
+      headers: {
+        apikey: publishableKey,
+        Authorization: `Bearer ${jwt}`,
+      },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!userRes.ok) return null;
+    const user = await userRes.json();
+    if (!user || !user.id || !user.email_confirmed_at) return null;
+
+    let profileName = '';
+    try {
+      const profRes = await fetch(
+        `${url}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=full_name`,
+        {
+          headers: {
+            apikey: publishableKey,
+            Authorization: `Bearer ${jwt}`,
+          },
+          signal: AbortSignal.timeout(4000),
+        },
+      );
+      if (profRes.ok) {
+        const rows = await profRes.json();
+        if (Array.isArray(rows) && rows[0]?.full_name) {
+          profileName = String(rows[0].full_name).trim();
+        }
+      }
+    } catch {
+      profileName = '';
+    }
+
+    const email = String(user.email || '').trim().toLowerCase();
+    const metaName = String(user.user_metadata?.full_name || '').trim();
+    const fallbackName = email ? email.split('@')[0].replace(/[._-]+/g, ' ') : 'Student';
+    const fullName = (profileName || metaName || fallbackName).slice(0, 120);
+
+    return {
+      id: String(user.id),
+      email,
+      fullName,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function normalizePersonText(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function doesSessionBelongToStudent(sess, student) {
+  if (!sess || !student) return false;
+  const studentEmail = String(student.email || '').trim().toLowerCase();
+  const sessEmail = String(sess.studentEmail || '').trim().toLowerCase();
+  const rawSessStudent = String(sess.student || '').trim();
+  const sessLower = rawSessStudent.toLowerCase();
+
+  if (studentEmail && (sessEmail === studentEmail || sessLower === studentEmail)) {
+    return true;
+  }
+
+  const normStudentName = normalizePersonText(student.fullName);
+  const normSessStudent = normalizePersonText(rawSessStudent);
+  if (!normStudentName || !normSessStudent) return false;
+
+  if (normSessStudent === normStudentName) return true;
+
+  const userParts = normStudentName.split(' ').filter(Boolean);
+  const sessParts = normSessStudent.split(' ').filter(Boolean);
+  if (userParts.length >= 2 && sessParts.length >= 2) {
+    const uFirst = userParts[0];
+    const uLast = userParts[userParts.length - 1];
+    const sFirst = sessParts[0];
+    const sLast = sessParts[sessParts.length - 1];
+    if (sFirst === uFirst && sLast && uLast && (sLast === uLast || (sLast.length === 1 && uLast.startsWith(sLast)) || (uLast.length === 1 && sLast.startsWith(uLast)))) {
+      return true;
+    }
+    if (sFirst.length === 1 && uFirst.startsWith(sFirst) && sLast === uLast) {
+      return true;
+    }
+  } else if (userParts.length === 1 && sessParts.length === 1 && userParts[0].length >= 3) {
+    if (sessParts[0] === userParts[0]) return true;
+  }
+
+  return false;
+}
+
+function defaultStudentGamificationState() {
+  return {
+    xp: 280,
+    streakDays: 3,
+    lastActivityDate: '',
+    activeWeekDays: [],
+    savedCourses: ['business-english', 'speaking-accelerator'],
+    moduleProgress: {
+      'mod-exec-email': { completedStages: [0, 1], completed: false },
+      'mod-fluency-cafes': { completedStages: [0, 1, 2], completed: true },
+    },
+    quizHistory: [],
+    speakingLogs: [],
+    speakingMinutesWeek: 15,
+    weeklySpeakingGoal: 60,
+    dailyQuestsDate: '',
+    dailyQuestsDone: [],
+    checkedInSessions: [],
+    completedAssignments: [],
+    updatedAt: null,
+  };
+}
+
+function sanitizeStudentGamificationState(raw) {
+  const base = defaultStudentGamificationState();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
+
+  const clampNum = (v, min, max, fallback) => {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, Math.round(n)));
+  };
+
+  const cleanStrArr = (arr, maxLen = 60, maxItems = 100) => {
+    if (!Array.isArray(arr)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const item of arr) {
+      const s = String(item || '').trim().slice(0, maxLen);
+      if (s && !seen.has(s)) {
+        seen.add(s);
+        out.push(s);
+        if (out.length >= maxItems) break;
+      }
+    }
+    return out;
+  };
+
+  const moduleProgress = {};
+  if (raw.moduleProgress && typeof raw.moduleProgress === 'object' && !Array.isArray(raw.moduleProgress)) {
+    for (const [k, v] of Object.entries(raw.moduleProgress).slice(0, 60)) {
+      const key = String(k || '').trim().slice(0, 60);
+      if (!key || !v || typeof v !== 'object') continue;
+      const stages = Array.isArray(v.completedStages)
+        ? [...new Set(v.completedStages.map((n) => clampNum(n, 0, 20, -1)).filter((n) => n >= 0))].slice(0, 20)
+        : [];
+      moduleProgress[key] = {
+        completedStages: stages,
+        completed: Boolean(v.completed),
+      };
+    }
+  }
+
+  const quizHistory = Array.isArray(raw.quizHistory)
+    ? raw.quizHistory.slice(0, 80).map((q) => ({
+        id: String(q?.id || '').trim().slice(0, 60),
+        title: String(q?.title || 'Quiz').trim().slice(0, 120),
+        level: String(q?.level || 'B1').trim().slice(0, 16),
+        score: clampNum(q?.score, 0, 100, 0),
+        correct: clampNum(q?.correct, 0, 100, 0),
+        total: clampNum(q?.total, 1, 100, 5),
+        xpEarned: clampNum(q?.xpEarned, 0, 1000, 0),
+        completedAt: String(q?.completedAt || '').trim().slice(0, 40),
+      })).filter((q) => q.title)
+    : [];
+
+  const speakingLogs = Array.isArray(raw.speakingLogs)
+    ? raw.speakingLogs.slice(0, 60).map((item) => ({
+        id: String(item?.id || '').trim().slice(0, 60),
+        promptTitle: String(item?.promptTitle || 'Speaking Drill').trim().slice(0, 120),
+        level: String(item?.level || 'B1').trim().slice(0, 16),
+        minutes: clampNum(item?.minutes, 1, 180, 5),
+        confidence: clampNum(item?.confidence, 1, 5, 4),
+        fluencyScore: clampNum(item?.fluencyScore, 0, 100, 80),
+        notes: String(item?.notes || '').trim().slice(0, 400),
+        xpEarned: clampNum(item?.xpEarned, 0, 500, 80),
+        createdAt: String(item?.createdAt || '').trim().slice(0, 40),
+      })).filter((item) => item.promptTitle)
+    : [];
+
+  return {
+    xp: clampNum(raw.xp, 0, 1000000, base.xp),
+    streakDays: clampNum(raw.streakDays, 0, 3650, base.streakDays),
+    lastActivityDate: String(raw.lastActivityDate || '').trim().slice(0, 20),
+    activeWeekDays: cleanStrArr(raw.activeWeekDays, 12, 7),
+    savedCourses: cleanStrArr(raw.savedCourses, 60, 40),
+    moduleProgress,
+    quizHistory,
+    speakingLogs,
+    speakingMinutesWeek: clampNum(raw.speakingMinutesWeek, 0, 5000, base.speakingMinutesWeek),
+    weeklySpeakingGoal: clampNum(raw.weeklySpeakingGoal, 15, 600, 60),
+    dailyQuestsDate: String(raw.dailyQuestsDate || '').trim().slice(0, 20),
+    dailyQuestsDone: cleanStrArr(raw.dailyQuestsDone, 60, 20),
+    checkedInSessions: cleanStrArr(raw.checkedInSessions, 80, 100),
+    completedAssignments: cleanStrArr(raw.completedAssignments, 80, 100),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+app.get('/api/student/gamification', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const student = await verifySupabaseStudent(req);
+  if (!student) return res.status(401).json({ error: 'Student sign-in required.' });
+
+  const all = await readJsonFile(STUDENT_GAMIFICATION_FILE, {});
+  const state = all[student.id] || all[student.email] || defaultStudentGamificationState();
+  return res.json({ ok: true, state });
+});
+
+app.put('/api/student/gamification', async (req, res) => {
+  const student = await verifySupabaseStudent(req);
+  if (!student) return res.status(401).json({ error: 'Student sign-in required.' });
+
+  const cleaned = sanitizeStudentGamificationState(req.body?.state || req.body);
+  const all = await readJsonFile(STUDENT_GAMIFICATION_FILE, {});
+  all[student.id] = cleaned;
+  await writeJsonFileAtomic(STUDENT_GAMIFICATION_FILE, all);
+  return res.json({ ok: true, state: cleaned });
+});
+
+app.get('/api/student/live-schedule', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const student = await verifySupabaseStudent(req);
+  if (!student) return res.status(401).json({ error: 'Student sign-in required.' });
+
+  const schedule = await loadScheduleStore();
+  const kronos = schedule.kronos_week || {};
+  const items = [];
+
+  for (const [bucket, list] of Object.entries(kronos)) {
+    if (!Array.isArray(list)) continue;
+    for (const sess of list) {
+      if (!doesSessionBelongToStudent(sess, student)) continue;
+      items.push({
+        id: sess.id,
+        bucket,
+        date: sess.date || '',
+        time: sess.time || '09:00',
+        program: sess.program || 'English Class',
+        teacher: sess.teacher || 'S+ Teacher',
+        student: student.fullName,
+        status: sess.status || 'Confirmed',
+        isPersonal: true,
+      });
+    }
+  }
+
+  return res.json({ ok: true, studentName: student.fullName, sessions: items });
+});
 
 const PAGE_ALIASES = {
   '/live-classroom': 'live-classroom.html',
@@ -467,16 +1697,17 @@ app.use((req, res, next) => {
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws/classroom', maxPayload: 512 * 1024 });
 
-wss.on('connection', (ws) => {
+wss.on('connection', (ws, req) => {
   let activeRoom = null;
   let activePeerId = null;
+  const upgradeStaffPromise = resolveStaffRequestAuth(req).catch(() => null);
 
   ws.isAlive = true;
   ws.on('pong', () => {
     ws.isAlive = true;
   });
 
-  ws.on('message', (raw, isBinary) => {
+  ws.on('message', async (raw, isBinary) => {
     if (isBinary) {
       if (!activeRoom || !activePeerId) return;
       const buf = Buffer.isBuffer(raw) ? raw : Buffer.from(raw);
@@ -525,16 +1756,41 @@ wss.on('connection', (ws) => {
     if (!msg || typeof msg.type !== 'string') return;
 
     if (msg.type === 'room:join') {
-      const code = normalizeRoomCode(msg.roomCode) || 'SPLUS-CLASS';
+      const code = normalizeRoomCode(msg.roomCode);
+      if (!code) {
+        sendJson(ws, { type: 'room:rejected', code: 'ROOM_NOT_FOUND', reason: 'Please enter a valid room code from your teacher.' });
+        return;
+      }
+
+      let staffAuth = await upgradeStaffPromise;
+      if (!staffAuth && msg.staffToken) {
+        staffAuth = await verifySupabaseBearerRole({
+          headers: { authorization: `Bearer ${String(msg.staffToken).trim()}` },
+        }).catch(() => null);
+      }
+      const isAuthorizedStaff = Boolean(staffAuth && (staffAuth.role === 'admin' || staffAuth.role === 'teacher'));
+
+      if (msg.role === 'host' && !isAuthorizedStaff) {
+        sendJson(ws, { type: 'room:rejected', code: 'HOST_AUTH_REQUIRED', reason: 'Only owner and teacher accounts can host or create room codes.' });
+        return;
+      }
+
+      if (!liveRooms.has(code) && !isAuthorizedStaff) {
+        sendJson(ws, { type: 'room:rejected', code: 'ROOM_NOT_FOUND', reason: 'Classroom not found. Please enter an active room code from your teacher.' });
+        return;
+      }
+
       const room = getOrCreateRoom(code, {
         title: msg.roomTitle,
         program: msg.program,
-        hostName: msg.role === 'host' ? msg.name : undefined,
+        hostName: msg.role === 'host' ? (msg.name || staffAuth?.user?.fullName) : undefined,
+        hostEmail: isAuthorizedStaff ? (staffAuth?.user?.email || '') : '',
+        hostRole: staffAuth?.role === 'teacher' ? 'teacher' : 'admin',
         lesson: msg.lesson || null,
         waitingRoomEnabled: typeof msg.waitingRoomEnabled === 'boolean' ? msg.waitingRoomEnabled : undefined,
       });
 
-      const role = msg.role === 'host' ? 'host' : 'student';
+      const role = msg.role === 'host' && isAuthorizedStaff ? 'host' : 'student';
       const peerId = String(msg.peerId || `p-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`).slice(0, 64);
 
       if (room.locked && role !== 'host') {

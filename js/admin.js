@@ -268,7 +268,52 @@ const DEFAULT_WORKSPACE_DATA = {
 };
 
 const CORE_CURRICULUM_LESSONS = [
-  // UNIT 1: A2 ESSENTIAL FOUNDATION
+  // UNIT 1: A1 BEGINNER STARTER
+  {
+    id: "cam-g-a1-1",
+    title: "Verb 'To Be' & Subject Pronouns",
+    level: "A1",
+    track: "Grammar",
+    program: "Beginner Starter · A1",
+    duration: "25 min",
+    notes: "Use am, is, and are to introduce yourself, talk about your job, and say where people are from: I am (I'm), you/we/they are (you're/we're/they're), he/she/it is (he's/she's/it's). Add 'not' for negatives (I'm not, isn't, aren't).",
+    exercises: [
+      { id: "cg-a1-1", type: "Multiple Choice", prompt: "Choose the correct sentence:", answer: "A) She are a teacher.  B) She is a teacher.  C) She am a teacher.  D) She be a teacher. -> Answer: B" },
+      { id: "cg-a1-2", type: "Fill in the Blank", prompt: "Hi! My name is Sara and I ___ from Casablanca.", answer: "am | is | are | be -> Answer: am" },
+      { id: "cg-a1-3", type: "Match Pairs", prompt: "Match each subject pronoun to the right form of 'to be':", answer: "I = am | You / We / They = are | He / She / It = is | Sara and Karim = are" },
+      { id: "cg-a1-4", type: "Word Scramble", prompt: "Are you ready for your first English class?", answer: "Are you ready for your first English class?" }
+    ]
+  },
+  {
+    id: "cam-p-a1-1",
+    title: "Clear Greetings & Everyday Word Sounds",
+    level: "A1",
+    track: "Pronunciation",
+    program: "Pronunciation · Beginner A1",
+    duration: "20 min",
+    notes: "Practice friendly greetings and clear opening sounds: 'Hello, nice to meet you!', 'Good morning', 'How are you?', and silent letters in common starter words (know, write, Wednesday).",
+    exercises: [
+      { id: "cp-a1-1", type: "Match Pairs", prompt: "Match each starter question to the natural response:", answer: "How are you? = I'm great, thanks! | Nice to meet you = Nice to meet you too! | Where are you from? = I'm from Morocco | See you soon! = Bye, take care!" },
+      { id: "cp-a1-2", type: "Multiple Choice", prompt: "Which letter is silent in 'know' and 'write'?", answer: "A) 'o' and 'e' only  B) 'k' in know and 'w' in write  C) 'n' and 'r'  D) No letters are silent -> Answer: B" },
+      { id: "cp-a1-3", type: "Speaking Task", prompt: "Introduce yourself aloud in 3 clear sentences: your name, your city, and why you are learning English.", answer: "Key phrases: Hello, my name is · I am from · I want to learn English for" }
+    ]
+  },
+  {
+    id: "cam-v-a1-1",
+    title: "Numbers, Days & Everyday Introductions",
+    level: "A1",
+    track: "Vocabulary",
+    program: "Vocabulary · Beginner A1",
+    duration: "25 min",
+    notes: "Build confidence with daily basics: days of the week (Monday–Sunday), telling time, numbers 1–100, and polite classroom phrases ('Please repeat', 'How do you spell that?').",
+    exercises: [
+      { id: "cv-a1-1", type: "Match Pairs", prompt: "Match each polite question to when you use it:", answer: "Could you repeat that? = When you didn't hear clearly | How do you spell that? = Checking letters of a word | What time is class? = Checking schedule | Excuse me = Getting polite attention" },
+      { id: "cv-a1-2", type: "Fill in the Blank", prompt: "Monday, ___, Wednesday, Thursday, Friday.", answer: "Tuesday | Sunday | Saturday | March -> Answer: Tuesday" },
+      { id: "cv-a1-3", type: "Flashcard Flip", prompt: "Could you speak a bit slower, please?", answer: "Essential A1 Class Phrase: Politely ask your teacher or partner to slow down so you can understand every word." }
+    ]
+  },
+
+  // UNIT 2: A2 ESSENTIAL FOUNDATION
   {
     id: "cam-g-a2-1",
     title: "Present Simple vs. Continuous",
@@ -505,13 +550,78 @@ const CORE_CURRICULUM_LESSONS = [
       { id: "cv-c1-6", type: "Flashcard Flip", prompt: "Move the goalposts", answer: "C1 Idiom: Unfairly change the target, criteria, or rules after someone has already started working toward them." },
       { id: "cv-c1-7", type: "Multiple Choice", prompt: "Her email sounded polite, yet if you ___, she clearly had concerns about the deadline.", answer: "A) break the ice  B) read between the lines  C) hit the road  D) call it a day -> Answer: B" }
     ]
+  },
+
+  // UNIT 6: C2 MASTERY & RHETORIC
+  {
+    id: "cam-g-c2-1",
+    title: "Subjunctive, Ellipsis & Mixed Conditionals",
+    level: "C2",
+    track: "Grammar",
+    program: "Mastery Grammar · C2",
+    duration: "45 min",
+    notes: "Command near-native precision with the formal mandative subjunctive ('The board insisted that she chair the committee'), natural ellipsis ('She wanted to attend, though unable to'), and mixed conditionals linking past decisions to present reality ('Had we invested earlier, we would lead the market today').",
+    exercises: [
+      { id: "cg-c2-1", type: "Multiple Choice", prompt: "Choose the formal C2 sentence using the mandative subjunctive accurately:", answer: "A) The committee demanded that he resigns immediately.  B) The committee demanded that he resign immediately.  C) The committee demanded him to resigning.  D) The committee demanded that he would resigns. -> Answer: B" },
+      { id: "cg-c2-2", type: "Fill in the Blank", prompt: "___ we anticipated the regulatory shift last year, our division would now be profitable.", answer: "Had | Have | Were | Should -> Answer: Had" },
+      { id: "cg-c2-3", type: "Word Scramble", prompt: "Crucial though cost discipline may be quality must never suffer.", answer: "Crucial though cost discipline may be quality must never suffer." },
+      { id: "cg-c2-4", type: "Writing Prompt", prompt: "Write two polished C2 sentences: one using 'Were it not for...' and one using formal ellipsis.", answer: "Example: Were it not for her foresight, the merger would have stalled; the founders agreed to proceed, albeit cautiously." }
+    ]
+  },
+  {
+    id: "cam-p-c2-1",
+    title: "Rhetorical Pauses, Tempo & Persuasive Cadence",
+    level: "C2",
+    track: "Pronunciation",
+    program: "Pronunciation · Mastery C2",
+    duration: "35 min",
+    notes: "Refine keynote and executive delivery: control rhetorical silence (pausing 0.5–1 second before a key claim), use pitch range to separate parenthetical asides from core arguments, and vary tempo for gravitas.",
+    exercises: [
+      { id: "cp-c2-1", type: "Match Pairs", prompt: "Match each delivery technique to its persuasive impact:", answer: "Pre-claim pause = Builds anticipation before main point | Lower pitch aside = Marks parenthetical nuance | Rule of three rhythm = Creates memorable cadence | Slowed closing tempo = Signals authority and finality" },
+      { id: "cp-c2-2", type: "Multiple Choice", prompt: "Where does a skilled C2 keynote speaker drop pitch slightly before returning to the main point?", answer: "A) On every noun  B) During a brief parenthetical qualification  C) Only at the end of questions  D) At random intervals -> Answer: B" },
+      { id: "cp-c2-3", type: "Speaking Task", prompt: "Deliver a 45-second persuasive argument using a 1-second pause before your main point and a three-part parallel closing.", answer: "Key cues: clear pause · lower parenthetical tone · balanced rule-of-three conclusion" }
+    ]
+  },
+  {
+    id: "cam-v-c2-1",
+    title: "Nuanced Rhetoric, Hedging & Diplomacy",
+    level: "C2",
+    track: "Idioms & Collocations",
+    program: "Mastery Rhetoric · C2",
+    duration: "40 min",
+    notes: "Express disagreement, nuance, and subtle critique with diplomatic elegance: 'With respect, that premise begs the question', 'a moot point', 'by and large', 'err on the side of caution', and calibrated hedging ('ostensibly', 'arguably', 'insofar as').",
+    exercises: [
+      { id: "cv-c2-1", type: "Match Pairs", prompt: "Match each C2 expression to its exact rhetorical sense:", answer: "a moot point = open to debate / no longer relevant | beg the question = assume the point being argued | err on the side of caution = choose the safer path | insofar as = to the extent that" },
+      { id: "cv-c2-2", type: "Fill in the Blank", prompt: "Whether the deadline was realistic is now ___, since the client has already approved the extension.", answer: "a moot point | a blessing | on the fence | out of hand -> Answer: a moot point" },
+      { id: "cv-c2-3", type: "Flashcard Flip", prompt: "Err on the side of caution", answer: "C2 Collocation: Deliberately take a more careful or conservative approach when risks are uncertain." },
+      { id: "cv-c2-4", type: "Writing Prompt", prompt: "Draft a 3-sentence diplomatic rebuttal using 'insofar as' and 'err on the side of caution'.", answer: "Check measured diplomatic tone, precise hedging, and smooth formal connectors." }
+    ]
   }
 ];
 
 const CORE_CURRICULUM_COURSES = [
   {
+    id: "crs-cam-a1",
+    title: "Beginner English Starter (A1)",
+    level: "A1",
+    program: "Beginner English",
+    theme: "blue",
+    description: "Warm, step-by-step A1 starter course covering the verb 'to be', everyday greetings, numbers & days, and polite classroom phrases.",
+    lessons: [
+      { id: "cm-b-1", title: "1. Grammar: Verb 'To Be' & Pronouns", duration: "25 min", notes: "Introduce yourself, talk about your city and work with am, is, and are." },
+      { id: "cm-b-2", title: "2. Speaking & Sounds: Everyday Greetings", duration: "20 min", notes: "Speak clearly in first conversations and recognize common silent letters." },
+      { id: "cm-b-3", title: "3. Vocabulary: Numbers, Days & Polite Questions", duration: "25 min", notes: "Ask people to repeat or spell words smoothly during live classes." }
+    ],
+    exercises: [
+      { id: "cmb-1", type: "Fill in the Blank", prompt: "Hello! I ___ Karim and this is my friend Lina.", answer: "am | is | are | be -> Answer: am" },
+      { id: "cmb-2", type: "Match Pairs", prompt: "Match each everyday phrase to its meaning:", answer: "Nice to meet you = Greeting someone new | Could you repeat that? = Asking to hear again | Excuse me = Getting polite attention | See you Monday = Saying goodbye until next week" },
+      { id: "cmb-3", type: "Word Scramble", prompt: "Where are you from and what do you do?", answer: "Where are you from and what do you do?" },
+      { id: "cmb-4", type: "Speaking Task", prompt: "Say hello, share your name and city, and say one thing you enjoy doing on weekends.", answer: "Key phrases: Hello, my name is · I am from · On weekends I like" }
+    ]
+  },
+  {
     id: "crs-cam-elem",
-    title: "Essential English Foundation (A1–A2)",
+    title: "Elementary English Foundation (A2)",
     level: "A2",
     program: "Essential English",
     theme: "indigo",
@@ -583,6 +693,25 @@ const CORE_CURRICULUM_COURSES = [
       { id: "cma-2", type: "Match Pairs", prompt: "Match each C1 executive expression to its meaning:", answer: "mitigate risk = reduce potential impact | substantiate a claim = back up with data | read between the lines = catch implied meaning | move the goalposts = alter rules mid-way" },
       { id: "cma-3", type: "Word Scramble", prompt: "What truly distinguishes great speakers is contrastive stress.", answer: "What truly distinguishes great speakers is contrastive stress." },
       { id: "cma-4", type: "Writing Prompt", prompt: "Write a 4-sentence executive recommendation using one inverted structure ('Not only did...') and two C1 collocations.", answer: "Include clear framing, precise verbs (mitigate/foster/allocate), and crisp closing." }
+    ]
+  },
+  {
+    id: "crs-cam-c2",
+    title: "Proficiency & Rhetoric Mastery (C2)",
+    level: "C2",
+    program: "Mastery English",
+    theme: "teal",
+    description: "Near-native C2 mastery combining mandative subjunctive & mixed conditionals, persuasive keynote cadence, and diplomatic rhetoric.",
+    lessons: [
+      { id: "cm-m-1", title: "1. Mastery Grammar: Subjunctive, Ellipsis & Mixed Conditionals", duration: "45 min", notes: "Produce concise, authoritative structures without redundancy." },
+      { id: "cm-m-2", title: "2. Keynote Delivery: Rhetorical Pauses & Cadence", duration: "35 min", notes: "Use deliberate pauses, pitch contrast, and parallel phrasing." },
+      { id: "cm-m-3", title: "3. Diplomacy & Hedging: Nuanced Expressions", duration: "40 min", notes: "Disagree constructively with moot point, insofar as, and err on the side of caution." }
+    ],
+    exercises: [
+      { id: "cmm-1", type: "Multiple Choice", prompt: "Choose the natural C2 sentence:", answer: "A) Had we known earlier, we would adjust now.  B) Had we known earlier, the rollout would be smooth today.  C) If we know earlier, it was smoother.  D) Were we known earlier, we adjusted. -> Answer: B" },
+      { id: "cmm-2", type: "Match Pairs", prompt: "Match each C2 phrase to its nuanced role:", answer: "insofar as = to the extent that | a moot point = irrelevant to debate now | beg the question = assume what needs proving | err on the side of caution = take the safer route" },
+      { id: "cmm-3", type: "Fill in the Blank", prompt: "The board insisted that the director ___ transparent metrics prior to Friday's vote.", answer: "provide | provides | provided | providing -> Answer: provide" },
+      { id: "cmm-4", type: "Speaking Task", prompt: "Deliver a 60-second diplomatic response conceding a point while offering an alternative recommendation.", answer: "Key cues: deliberate pause · insofar as · err on the side of caution" }
     ]
   }
 ];
@@ -670,8 +799,8 @@ function loadWorkspaceState() {
   if ("cambridge_curriculum_seeded" in state) {
     delete state.cambridge_curriculum_seeded;
   }
-  // Auto-seed full Core curriculum once for both new and existing workspaces
-  if (!legacySeeded) {
+  // Auto-seed full Core curriculum (including A1 & C2 additions) for new and existing workspaces
+  if (!legacySeeded || !state.cefr_a1_c2_seeded) {
     state.genius_lessons = Array.isArray(state.genius_lessons) ? state.genius_lessons : [];
     const existingLessonIds = new Set(state.genius_lessons.map(l => l.id));
     CORE_CURRICULUM_LESSONS.forEach((cl) => {
@@ -686,8 +815,10 @@ function loadWorkspaceState() {
       }
     });
     state.core_curriculum_seeded = true;
+    state.cefr_a1_c2_seeded = true;
   } else {
     state.core_curriculum_seeded = true;
+    state.cefr_a1_c2_seeded = true;
   }
   // Migrate any previously stored items so no legacy brand/book titles remain while keeping content & authors
   const coreLessonMap = new Map(CORE_CURRICULUM_LESSONS.map(l => [l.id, l]));
@@ -737,8 +868,46 @@ function loadWorkspaceState() {
 }
 
 let APP_STATE = loadWorkspaceState();
+let currentStaffRole = null; // "admin" | "teacher" | null
+let currentStaffUser = null;
+let currentSupabaseToken = "";
+let backendTeachers = [];
+let teacherScopedKronos = null;
+let irisGuides = [];
+let activeIrisSlug = "overview";
+const HAS_LOCAL_API = !window.location.hostname.endsWith(".github.io") && window.location.protocol !== "file:";
+
+function isTeacherMode() {
+  return currentStaffRole === "teacher";
+}
+
+function getStaffRequestHeaders(extra = {}) {
+  const headers = {
+    "X-Requested-With": "SPlusWorkspace",
+    ...extra
+  };
+  if (currentSupabaseToken) {
+    headers.Authorization = `Bearer ${currentSupabaseToken}`;
+  }
+  return headers;
+}
+
+async function syncAdminScheduleToServer() {
+  if (!HAS_LOCAL_API || currentStaffRole !== "admin") return;
+  try {
+    await fetch("api/admin/schedule", {
+      method: "PUT",
+      credentials: "same-origin",
+      headers: getStaffRequestHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ kronos_week: APP_STATE.kronos_week || {} })
+    });
+  } catch {
+    // Keep local state resilient if offline
+  }
+}
 
 function saveWorkspaceState() {
+  if (isTeacherMode()) return;
   try {
     // Bound collections to prevent QuotaExceededError under extreme volume
     const MAX_ITEMS = 500;
@@ -748,6 +917,7 @@ function saveWorkspaceState() {
       }
     });
     localStorage.setItem(STORAGE_KEY, JSON.stringify(APP_STATE));
+    syncAdminScheduleToServer();
   } catch (e) {
     console.error("Save state error, attempting aggressive pruning:", e);
     try {
@@ -757,6 +927,7 @@ function saveWorkspaceState() {
         }
       });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(APP_STATE));
+      syncAdminScheduleToServer();
     } catch (err2) {
       console.error("Critical storage error:", err2);
     }
@@ -867,9 +1038,9 @@ let geniusSoundEnabled = true;
 let geniusLevelFilter = "ALL";
 let geniusTrackFilter = "ALL";
 let geniusSearchQuery = "";
-let draftLessonExercises = [];
+let draftLessonSteps = [];
+let lessonBuilderSeq = 1;
 let draftLessonAttachment = null;
-let draftLessonVideo = null;
 let draftPreviewState = { pageIdx: 0, zoomed: false };
 let dispatchPreviewState = { dispatchId: null, pageIdx: 0, zoomed: false };
 let lightboxState = { attachment: null, title: "Lesson Material", pageIdx: 0 };
@@ -897,17 +1068,33 @@ const LEGACY_DAY_MAP = {
   "2026-11-22": "sun"
 };
 
+function sessionMatchesCurrentTeacher(session) {
+  if (!isTeacherMode()) return true;
+  if (!session || !currentStaffUser) return false;
+  const uEmail = String(currentStaffUser.email || "").trim().toLowerCase();
+  const uName = String(currentStaffUser.fullName || "").trim().toLowerCase();
+  const sEmail = String(session.teacherEmail || "").trim().toLowerCase();
+  const sName = String(session.teacher || "").trim().toLowerCase();
+  if (sEmail) return uEmail !== "" && sEmail === uEmail;
+  return uName !== "" && sName === uName;
+}
+
 function getSessionsForDate(dateISO) {
-  let list = APP_STATE.kronos_week[dateISO];
-  if (Array.isArray(list) && list.length > 0) return list;
-  const legacyKey = LEGACY_DAY_MAP[dateISO];
-  if (legacyKey && Array.isArray(APP_STATE.kronos_week[legacyKey])) {
-    return APP_STATE.kronos_week[legacyKey];
+  const source = isTeacherMode() ? (teacherScopedKronos || {}) : (APP_STATE.kronos_week || {});
+  let list = source[dateISO];
+  if (Array.isArray(list) && list.length > 0) {
+    return isTeacherMode() ? list.filter(sessionMatchesCurrentTeacher) : list;
   }
-  return list || [];
+  const legacyKey = LEGACY_DAY_MAP[dateISO];
+  if (legacyKey && Array.isArray(source[legacyKey])) {
+    return isTeacherMode() ? source[legacyKey].filter(sessionMatchesCurrentTeacher) : source[legacyKey];
+  }
+  const base = list || [];
+  return isTeacherMode() ? base.filter(sessionMatchesCurrentTeacher) : base;
 }
 
 function findSessionAndBucket(id) {
+  if (isTeacherMode()) return null;
   for (const key of Object.keys(APP_STATE.kronos_week)) {
     const list = APP_STATE.kronos_week[key];
     if (Array.isArray(list)) {
@@ -981,21 +1168,34 @@ function renderPaginationBar(tableKey, totalItems) {
 
 // View Switching
 function switchView(targetView) {
-  APP_STATE.active_nav = targetView;
-  saveWorkspaceState();
-  navButtons.forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.navTarget === targetView);
+  if (!currentStaffRole) return;
+  const effectiveView = isTeacherMode()
+    ? (targetView === "iris" || targetView === "live_classroom" ? targetView : "kronos")
+    : targetView;
+  if (!isTeacherMode()) {
+    APP_STATE.active_nav = effectiveView;
+    saveWorkspaceState();
+  }
+  document.querySelectorAll("[data-nav-target]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.navTarget === effectiveView);
   });
-  viewPanels.forEach(panel => {
-    panel.hidden = panel.dataset.adminPanel !== targetView;
+  document.querySelectorAll("[data-admin-panel]").forEach(panel => {
+    panel.hidden = panel.dataset.adminPanel !== effectiveView;
   });
   renderCurrentView();
-  if (targetView === "kronos") {
+  if (effectiveView === "kronos") {
     setTimeout(scrollKronosToToday, 60);
   }
 }
 
 function renderCurrentView() {
+  if (!currentStaffRole) return;
+  if (isTeacherMode()) {
+    renderKronos();
+    renderLiveClassroomView();
+    renderIrisView();
+    return;
+  }
   calculateStats();
   renderOverview();
   renderKronos();
@@ -1007,6 +1207,8 @@ function renderCurrentView() {
   renderApplications();
   renderClassSlots();
   renderNewsletter();
+  renderTeachers();
+  renderIrisView();
 }
 
 // Calculate dynamic stats
@@ -1111,9 +1313,16 @@ function renderKronos() {
   const grid = document.getElementById("kronosWeekGrid");
   if (!grid) return;
 
+  const teacherOnly = isTeacherMode();
+  const kronosTitleEl = document.querySelector('[data-admin-panel="kronos"] .admin-view-titles h1');
+  if (kronosTitleEl) {
+    kronosTitleEl.textContent = teacherOnly ? "My Schedule" : "Schedule";
+  }
+
   const todayStr = TODAY_ISO;
   let pendingCount = 0;
   let totalHours = 0;
+  let visibleSessionCount = 0;
 
   // Generate 28 scrollable days around kronosAnchorDate (-7 days past to +20 days future)
   const daysToShow = [];
@@ -1145,7 +1354,9 @@ function renderKronos() {
   if (subTitle && daysToShow.length) {
     const startD = daysToShow[0];
     const endD = daysToShow[daysToShow.length - 1];
-    subTitle.textContent = `Schedule from ${startD.dayNum} ${startD.monthName} to ${endD.dayNum} ${endD.monthName} ${endD.dateObj.getFullYear()}. Browse past & upcoming dates. Past dates are view-only.`;
+    subTitle.textContent = teacherOnly
+      ? `Your personal teaching schedule (${startD.dayNum} ${startD.monthName} – ${endD.dayNum} ${endD.monthName} ${endD.dateObj.getFullYear()}). Showing only sessions assigned to you.`
+      : `Schedule from ${startD.dayNum} ${startD.monthName} to ${endD.dayNum} ${endD.monthName} ${endD.dateObj.getFullYear()}. Browse past & upcoming dates. Past dates are view-only.`;
   }
 
   grid.innerHTML = daysToShow.map(dayInfo => {
@@ -1158,48 +1369,63 @@ function renderKronos() {
           const isPending = (item.status || "").toLowerCase() === "pending";
           if (isPending) pendingCount++;
           totalHours += 1;
+          visibleSessionCount += 1;
+          const teacherBadge = !teacherOnly && item.teacher
+            ? `<div style="font-size: 11px; color: var(--admin-muted); margin-top: 2px;">Teacher: ${escapeHtml(item.teacher)}</div>`
+            : "";
           return `
-            <div class="kronos-session-card ${isPending ? 'is-pending' : ''}" data-session-click="${item.id}" data-date="${dayInfo.iso}">
+            <div class="kronos-session-card ${isPending ? 'is-pending' : ''}" ${teacherOnly ? "" : `data-session-click="${escapeHtml(item.id)}"`} data-date="${escapeHtml(dayInfo.iso)}">
               <div class="kronos-card-header">
-                <span class="kronos-session-time">${item.time}</span>
-                <span class="badge-pill ${isPending ? 'pending' : 'confirmed'}" style="font-size: 10px; padding: 2px 7px;">${item.status}</span>
+                <span class="kronos-session-time">${escapeHtml(item.time)}</span>
+                <span class="badge-pill ${isPending ? 'pending' : 'confirmed'}" style="font-size: 10px; padding: 2px 7px;">${escapeHtml(item.status)}</span>
               </div>
-              <div class="kronos-session-info">${item.student} · ${item.program}</div>
+              <div class="kronos-session-info">${escapeHtml(item.student)} · ${escapeHtml(item.program)}</div>
+              ${teacherBadge}
               <div class="kronos-card-actions">
                 <button type="button" class="btn-xs btn-xs-primary" data-action="launch-session-live" data-title="${escapeHtml(`${item.program} · ${item.student}`)}" data-program="${escapeHtml(item.program)}" data-code="SPLUS-${escapeHtml(String(item.id || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(-5) || 'LIVE')}">🎥 Live</button>
-                ${isPending ? `<button type="button" class="btn-xs btn-xs-success" data-action="approve-session" data-id="${item.id}">Approve</button>` : ''}
-                <button type="button" class="btn-xs btn-xs-danger" data-action="delete-session" data-id="${item.id}">Delete</button>
+                ${(!teacherOnly && isPending) ? `<button type="button" class="btn-xs btn-xs-success" data-action="approve-session" data-id="${escapeHtml(item.id)}">Approve</button>` : ''}
+                ${!teacherOnly ? `<button type="button" class="btn-xs btn-xs-danger" data-action="delete-session" data-id="${escapeHtml(item.id)}">Delete</button>` : ''}
               </div>
             </div>
           `;
         }).join("");
 
+    const footerHtml = teacherOnly
+      ? `<div style="font-size: 11.5px; color: var(--admin-muted); text-align: center; padding: 8px 0;">Assigned sessions only</div>`
+      : (dayInfo.isPast
+          ? `<button type="button" class="btn-add-session-day btn-disabled-past" disabled title="Past date — booking disabled">Booking closed</button>`
+          : `<button type="button" class="btn-add-session-day" data-add-to-date="${escapeHtml(dayInfo.iso)}">+ Add Session</button>`);
+
     return `
-      <div class="kronos-day-col ${colClass}" data-kronos-col="${dayInfo.iso}">
+      <div class="kronos-day-col ${colClass}" data-kronos-col="${escapeHtml(dayInfo.iso)}">
         <div class="kronos-day-header">
-          <span>${dayInfo.dayName} ${dayInfo.dayNum} ${dayInfo.monthName}</span>
+          <span>${escapeHtml(dayInfo.dayName)} ${dayInfo.dayNum} ${escapeHtml(dayInfo.monthName)}</span>
           ${dayInfo.isToday ? `<span class="today-badge">(Today)</span>` : (dayInfo.isPast ? `<span class="badge-pill overdue" style="font-size: 10px; padding: 1px 6px;">Past</span>` : '')}
         </div>
-        <div class="kronos-day-sessions" data-kronos-date="${dayInfo.iso}">
+        <div class="kronos-day-sessions" data-kronos-date="${escapeHtml(dayInfo.iso)}">
           ${sessionsHtml}
         </div>
-        ${dayInfo.isPast ? `
-          <button type="button" class="btn-add-session-day btn-disabled-past" disabled title="Past date — booking disabled">Booking closed</button>
-        ` : `
-          <button type="button" class="btn-add-session-day" data-add-to-date="${dayInfo.iso}">+ Add Session</button>
-        `}
+        ${footerHtml}
       </div>
     `;
   }).join("");
 
   // Update teacher hours & stats
-  const hoursEl = document.querySelector("#btnApproveTimesheet")?.previousElementSibling?.previousElementSibling?.previousElementSibling?.previousElementSibling;
-  const pendingTextEl = document.querySelector("#btnApproveTimesheet")?.previousElementSibling?.previousElementSibling?.previousElementSibling;
-  if (hoursEl) hoursEl.textContent = `Chihab · ${(totalHours * 1.5).toFixed(1)} h scheduled`;
-  if (pendingTextEl) pendingTextEl.textContent = `${pendingCount} sessions waiting for approval`;
+  const hoursEl = document.querySelector("#btnApproveTimesheet")?.previousElementSibling?.previousElementSibling?.previousElementSibling?.previousElementSibling
+    || document.querySelector('[data-admin-panel="kronos"] .grid-2col-70-30 > .admin-card:last-child > div[style*="font-weight: 650"]');
+  const pendingTextEl = document.querySelector('[data-admin-panel="kronos"] .grid-2col-70-30 > .admin-card:last-child > p');
+  const displayTeacherName = teacherOnly
+    ? (currentStaffUser?.fullName || "Teacher")
+    : "Academy schedule";
+  if (hoursEl) hoursEl.textContent = `${displayTeacherName} · ${(totalHours * 1.5).toFixed(1)} h scheduled`;
+  if (pendingTextEl) {
+    pendingTextEl.textContent = teacherOnly
+      ? `${visibleSessionCount} assigned session${visibleSessionCount === 1 ? "" : "s"} in view`
+      : `${pendingCount} sessions waiting for approval`;
+  }
 }
 
-// RENDER: GENIUS LESSONS, COURSE DESIGNER, INTERACTIVE PLAYER & DISPATCHES
+// RENDER: GENIUS LESSONS, COURSE LIBRARY, INTERACTIVE PLAYER & DISPATCHES
 function escapeHtml(val) {
   return String(val ?? "")
     .replace(/&/g, "&amp;")
@@ -1511,131 +1737,7 @@ function renderLessonVideoHtml(video) {
   `;
 }
 
-const COURSE_TEMPLATES = {
-  cam_grammar: {
-    title: "Grammar · Full Track",
-    level: "B1",
-    program: "Grammar Mastery",
-    theme: "indigo",
-    description: "Complete Raymond Murphy & Martin Hewings Grammar track from Present/Past contrasts through Conditionals, Modals of Deduction, and C1 Inversion.",
-    lessons: [
-      { id: "tpl-cg-1", title: "Unit 1: Present Simple, Continuous & Perfect", duration: "35 min", notes: "Habits vs. live actions, state verbs, and connecting past to now with since/for/already." },
-      { id: "tpl-cg-2", title: "Unit 2: Conditionals & Modals of Deduction", duration: "40 min", notes: "2nd/3rd conditionals plus must have / might have / can't have deduction." },
-      { id: "tpl-cg-3", title: "Unit 3: C1 Inversion & Cleft Sentences", duration: "40 min", notes: "Negative adverbials (Never have I..., Not only did...) and emphatic framing." }
-    ],
-    exercises: [
-      { id: "tcg-1", type: "Multiple Choice", prompt: "Select the natural Present Perfect sentence:", answer: "A) I have seen him yesterday.  B) I've worked here since 2022.  C) Did you ever been there?  D) She knows since Monday. -> Answer: B" },
-      { id: "tcg-2", type: "Fill in the Blank", prompt: "Hardly ___ we launched the update when positive feedback arrived.", answer: "had | have | did | were -> Answer: had" },
-      { id: "tcg-3", type: "Word Scramble", prompt: "If I had known earlier I would have joined.", answer: "If I had known earlier I would have joined." }
-    ]
-  },
-  cam_pronunciation: {
-    title: "Pronunciation · Full Track",
-    level: "B1",
-    program: "Pronunciation Mastery",
-    theme: "teal",
-    description: "Master clear international English pronunciation (Jonathan Marks, Mark Hancock & Martin Hewings): vowel length (/ɪ/ vs /iː/), regular -ed endings, schwa /ə/, connected speech linking, and intonation.",
-    lessons: [
-      { id: "tpl-cp-1", title: "Sound Lab 1: Minimal Pairs & -ed Endings", duration: "25 min", notes: "Contrast ship/sheep, live/leave and master /t/, /d/, /ɪd/ past verb endings." },
-      { id: "tpl-cp-2", title: "Sound Lab 2: Word Stress & Schwa /ə/", duration: "30 min", notes: "Relax unstressed vowels into /ə/ and hit primary stress in word families." },
-      { id: "tpl-cp-3", title: "Sound Lab 3: Connected Speech & Intonation", duration: "35 min", notes: "Link consonant-to-vowel boundaries and use contrastive emphasis in talks." }
-    ],
-    exercises: [
-      { id: "tcp-1", type: "Match Pairs", prompt: "Match sounds & endings cleanly:", answer: "ship = Short /ɪ/ | sheep = Long /iː/ | worked = /t/ ending | decided = /ɪd/ extra syllable" },
-      { id: "tcp-2", type: "Multiple Choice", prompt: "Which syllable is stressed in 'com-MU-ni-cate'?", answer: "A) 1st (com)  B) 2nd (MU)  C) 3rd (ni)  D) 4th (cate) -> Answer: B" },
-      { id: "tcp-3", type: "Speaking Task", prompt: "Speak aloud using smooth linking: 'First of all, pick it up and look at it carefully.'", answer: "Key phrases: firs-to-vall · pi-ki-tup · loo-kə-tit" }
-    ]
-  },
-  cam_vocabulary: {
-    title: "Vocabulary & Idioms",
-    level: "B2",
-    program: "Vocabulary Mastery",
-    theme: "amber",
-    description: "McCarthy & O'Dell: Build natural fluency across everyday Make/Do/Have/Take collocations, workplace Phrasal Verbs, and upper-level Idioms.",
-    lessons: [
-      { id: "tpl-cv-1", title: "Lexis 1: Make, Do, Have & Take Collocations", duration: "25 min", notes: "Natural verb-noun pairings for everyday and classroom fluency." },
-      { id: "tpl-cv-2", title: "Lexis 2: Phrasal Verbs & Idioms", duration: "35 min", notes: "Put off, bring up, carry out, break the ice, hit the nail on the head." }
-    ],
-    exercises: [
-      { id: "tcv-1", type: "Match Pairs", prompt: "Pair each collocation & idiom:", answer: "a decision = make | research = do | put off = postpone | sit on the fence = remain neutral" },
-      { id: "tcv-2", type: "Fill in the Blank", prompt: "We need concrete evidence to ___ that claim in the quarterly review.", answer: "substantiate | do | put | tell -> Answer: substantiate" },
-      { id: "tcv-3", type: "Flashcard Flip", prompt: "Read between the lines", answer: "Idiom: Understand someone's true hidden feeling or message even when not stated directly." }
-    ]
-  },
-  speaking: {
-    title: "Speaking Confidence Quest",
-    level: "B1",
-    program: "Speaking Classes",
-    theme: "teal",
-    description: "Turn passive knowledge into fluent, natural English speaking using flashcards, debate prompts, and timed confidence sprints.",
-    lessons: [
-      { id: "tpl-sp-1", title: "Quest 1: Think Directly in English", duration: "35 min", notes: "Replace word-for-word translation with natural starter chunks and filler phrases." },
-      { id: "tpl-sp-2", title: "Quest 2: Express Opinions with Clarity", duration: "40 min", notes: "Use the P-R-E formula (Point, Reason, Example) to sound articulate in discussions." }
-    ],
-    exercises: [
-      { id: "tpl-ex-1", type: "Flashcard Flip", prompt: "What really stood out to me was...", answer: "Natural transition phrase to highlight an important point in conversation." },
-      { id: "tpl-ex-2", type: "Multiple Choice", prompt: "Which response sounds most natural when you need 2 seconds to think?", answer: "A) Wait silent  B) That's an interesting question—let me think for a moment.  C) I don't know English. -> Answer: B" },
-      { id: "tpl-ex-3", type: "Speaking Task", prompt: "Speak for 45 seconds about a movie or book that inspired you. Include 1 reason and 1 example.", answer: "Key phrases: What I loved most · The main reason · For example" }
-    ]
-  },
-  business: {
-    title: "Executive Pitch & Meetings",
-    level: "B2",
-    program: "Business English",
-    theme: "rose",
-    description: "Lead international calls, pitch ideas persuasively, and handle tough Q&A with executive composure.",
-    lessons: [
-      { id: "tpl-bs-1", title: "Sprint 1: The 60-Second Executive Summary", duration: "40 min", notes: "Lead with the outcome, back it with 2 metrics, and state the next step." },
-      { id: "tpl-bs-2", title: "Sprint 2: Diplomatic Disagreement", duration: "40 min", notes: "Acknowledge first ('I see your point...'), then pivot ('However, from a data perspective...')." }
-    ],
-    exercises: [
-      { id: "tpl-ex-7", type: "Multiple Choice", prompt: "Which phrase disagrees politely in a stakeholder meeting?", answer: "A) You're completely wrong.  B) That makes no sense.  C) I see where you're coming from, though I'd suggest another angle.  D) Never mind. -> Answer: C" },
-      { id: "tpl-ex-8", type: "Flashcard Flip", prompt: "Let's align on next steps.", answer: "Executive closing phrase meaning: Let's agree on who is doing what next." },
-      { id: "tpl-ex-9", type: "Writing Prompt", prompt: "Write a 50-word Slack/email recap confirming two decisions from today's sprint review.", answer: "Include key decision, owner, and target date." }
-    ]
-  }
-};
-
-const EXERCISE_EXAMPLES = {
-  "Multiple Choice": {
-    prompt: "Which phrase politely asks someone to repeat in a meeting?",
-    answer: "A) What?  B) Say again!  C) Could you clarify that last point, please?  D) Repeat. -> Answer: C"
-  },
-  "Fill in the Blank": {
-    prompt: "We need to ___ a quick meeting before Friday's launch.",
-    answer: "schedule | scheduling | scheduled | schedules -> Answer: schedule"
-  },
-  "Word Scramble": {
-    prompt: "I look forward to hearing from you soon.",
-    answer: "I look forward to hearing from you soon."
-  },
-  "Match Pairs": {
-    prompt: "Tap each English expression and its matching meaning:",
-    answer: "Break the ice = Start a friendly chat | Touch base = Check in briefly | Wrap up = Finish a meeting | On the same page = Agree on the plan"
-  },
-  "Flashcard Flip": {
-    prompt: "Break the ice",
-    answer: "Idiom: Say or do something friendly to make people feel relaxed in a new conversation."
-  },
-  "Speaking Task": {
-    prompt: "Introduce yourself in 45 seconds: share your current goal, favorite hobby, and why you're mastering English.",
-    answer: "Key phrases: Currently I'm focusing on · In my free time · My main goal is"
-  },
-  "Writing Prompt": {
-    prompt: "Write a 3-sentence thank-you message to an international teammate who helped you finish a project.",
-    answer: "Include appreciation, specific impact, and warm closing."
-  }
-};
-
-const EXERCISE_HELP_TIPS = {
-  "Multiple Choice": "Tip: Format as <code>A) ... B) ... C) ... -&gt; Answer: A</code> for instant interactive grading.",
-  "Fill in the Blank": "Tip: Put <code>___</code> in the prompt, and list tile choices like <code>word1 | word2 | word3 -&gt; Answer: word1</code>.",
-  "Word Scramble": "Tip: Enter the target English sentence—the player automatically scrambles it into clickable word tiles!",
-  "Match Pairs": "Tip: List pairs separated by <code>|</code>, e.g. <code>Term 1 = Meaning 1 | Term 2 = Meaning 2 | Term 3 = Meaning 3</code>.",
-  "Flashcard Flip": "Tip: Put the phrase/idiom in Prompt (Front) and its meaning &amp; example in Answer (Back) for a 3D flip card.",
-  "Speaking Task": "Tip: Add a speaking scenario in Prompt and optional target phrases separated by <code>·</code> in Answer.",
-  "Writing Prompt": "Tip: Describe the writing challenge in Prompt and optional coaching tips in Answer."
-};
+// Course Library uses existing APP_STATE.genius_courses & CORE_CURRICULUM_COURSES.
 
 function populateGeniusLearnerSelects() {
   const customers = APP_STATE.customers || [];
@@ -1899,6 +2001,8 @@ function renderGenius() {
         (l.title || "").toLowerCase().includes(q) ||
         (l.program || "").toLowerCase().includes(q) ||
         (l.track || "").toLowerCase().includes(q) ||
+        (l.rulesFormula || "").toLowerCase().includes(q) ||
+        (l.rulesText || "").toLowerCase().includes(q) ||
         (l.notes || "").toLowerCase().includes(q)
       );
     }
@@ -1908,12 +2012,14 @@ function renderGenius() {
     if (lessons.length === 0) {
       grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--admin-muted);padding:28px;border:1px dashed var(--admin-border);border-radius:12px;">No matching lessons found. Try clearing filters or click "📚 Core Curriculum".</div>`;
     } else if (geniusLessonsViewMode === "path") {
-      // Group into S+ Academy CEFR Units
+      // Group into S+ Academy CEFR Units (A1 through C2)
       const unitOrder = [
-        { key: "foundation", label: "Unit 1 · Everyday Foundation (Essential)", levels: ["A1", "A2"], theme: "indigo", desc: "Present habits, /ɪ/ vs /iː/, past -ed endings & Make/Do/Have/Take collocations" },
-        { key: "intermediate", label: "Unit 2 · Fluency & Workplace (Intermediate)", levels: ["B1"], theme: "blue", desc: "Present Perfect vs. Past, Word Stress & Schwa /ə/, Phrasal Verbs & Future forms" },
-        { key: "upper", label: "Unit 3 · Speaking & Debate (Upper-Intermediate)", levels: ["B2"], theme: "purple", desc: "Conditionals, Modals of Deduction, Connected Speech & Idioms/Collocations" },
-        { key: "mastery", label: "Unit 4 · Executive Mastery (Advanced)", levels: ["C1", "C2"], theme: "teal", desc: "Inversion & Clefts, Contrastive Intonation, C1 Register & Nuanced Idioms" }
+        { key: "beginner", label: "Unit 1 · Beginner Starter (A1)", levels: ["A1"], theme: "blue", desc: "Verb 'to be', everyday greetings, numbers, days & polite classroom phrases" },
+        { key: "foundation", label: "Unit 2 · Everyday Foundation (A2)", levels: ["A2"], theme: "indigo", desc: "Present habits, /ɪ/ vs /iː/, past -ed endings & Make/Do/Have/Take collocations" },
+        { key: "intermediate", label: "Unit 3 · Fluency & Workplace (B1)", levels: ["B1"], theme: "green", desc: "Present Perfect vs. Past, Word Stress & Schwa /ə/, Phrasal Verbs & Future forms" },
+        { key: "upper", label: "Unit 4 · Speaking & Debate (B2)", levels: ["B2"], theme: "purple", desc: "Conditionals, Modals of Deduction, Connected Speech & Idioms/Collocations" },
+        { key: "advanced", label: "Unit 5 · Executive & Academic Fluency (C1)", levels: ["C1"], theme: "amber", desc: "Inversion & Clefts, Contrastive Intonation, C1 Register & Nuanced Idioms" },
+        { key: "mastery", label: "Unit 6 · Mastery & Rhetoric (C2)", levels: ["C2"], theme: "teal", desc: "Mandative subjunctive, ellipsis, mixed conditionals, rhetorical pauses & diplomacy" }
       ];
       const units = unitOrder.map(u => ({
         ...u,
@@ -1972,9 +2078,12 @@ function renderGenius() {
                         <div class="duo-node-caption">
                           <div class="duo-node-caption-title">${escapeHtml(lesson.title)}</div>
                           <div class="duo-node-caption-meta">
-                            ${lesson.track ? getTrackBadgeHtml(lesson.track) : `<span>${escapeHtml(lesson.level || "B1")}</span>`}
+                            <span class="badge-pill sent" style="padding:1px 7px;font-size:10.5px;">${escapeHtml(lesson.level || "B1")}</span>
+                            ${lesson.track ? getTrackBadgeHtml(lesson.track) : ""}
                             <span>· ⚡ ${xpTotal} XP</span>
                             <span>· 🧩 ${exCount}</span>
+                            ${(lesson.rulesFormula || lesson.rulesText) ? `<span>· 📘 Rules</span>` : ""}
+                            ${Array.isArray(lesson.examples) && lesson.examples.length ? `<span>· 💡 ${lesson.examples.length}</span>` : ""}
                             ${lesson.video ? `<span>· 🎬 Video</span>` : ""}
                             ${isDone ? `<span style="color:#46a302;font-weight:800;">· ✓ Done</span>` : ""}
                           </div>
@@ -2007,6 +2116,8 @@ function renderGenius() {
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   <span class="badge-pill sent">${escapeHtml(lesson.level || "B1")}</span>
                   ${lesson.track ? getTrackBadgeHtml(lesson.track) : `<span style="font-size:12px;font-weight:600;color:var(--admin-muted);">${escapeHtml(lesson.program || "English")}</span>`}
+                  ${(lesson.rulesFormula || lesson.rulesText) ? `<span class="badge-pill" style="background:#ddf4ff;color:#0369a1;">📘 Rules &amp; Form</span>` : ""}
+                  ${Array.isArray(lesson.examples) && lesson.examples.length ? `<span class="badge-pill" style="background:#f3e8ff;color:#7e22ce;">💡 ${lesson.examples.length} Example${lesson.examples.length === 1 ? "" : "s"}</span>` : ""}
                   ${lesson.attachment ? `<span class="genius-material-badge">${escapeHtml(getAttachmentBadge(lesson.attachment))}</span>` : ""}
                   ${lesson.video ? `<span class="genius-video-badge">🎬 Video${lesson.video.durationStr ? ` · ${escapeHtml(lesson.video.durationStr)}` : ""}</span>` : ""}
                   ${isDone ? `<span class="badge-pill confirmed">✓ Mastered</span>` : ""}
@@ -2014,7 +2125,6 @@ function renderGenius() {
                 <span class="genius-xp-pill">⚡ ${xpTotal} XP</span>
               </div>
               <h3 class="genius-lesson-title" style="margin-top:10px;">${escapeHtml(lesson.title)}</h3>
-              <p class="genius-lesson-notes">${escapeHtml(lesson.notes || (lesson.attachment || lesson.video ? "Faithful multimedia lesson ready to view, play, and assign to learners." : "Interactive live lesson ready to preview and push to learners."))}</p>
               ${(() => {
                 const pages = getAttachmentPages(lesson.attachment);
                 const thumb = pages.length ? resolveMediaValue(pages[0]) : "";
@@ -2090,7 +2200,7 @@ function renderGeniusCourses() {
   }
 
   if (courses.length === 0) {
-    listEl.innerHTML = `<div style="font-size:13px;color:var(--admin-muted);padding:12px 0;">No courses yet. Pick a fun template below or click "+ Blank".</div>`;
+    listEl.innerHTML = `<div style="font-size:13px;color:var(--admin-muted);padding:12px 0;">No courses loaded in the library yet. Click "Restore Library" above to reload the existing courses.</div>`;
   } else {
     listEl.innerHTML = courses.map(c => {
       const isSelected = selectedGeniusCourse && selectedGeniusCourse.id === c.id;
@@ -2125,14 +2235,11 @@ function updateCourseBanner(course) {
 
   const theme = (course && course.theme) || "indigo";
   banner.className = `genius-course-banner theme-${theme}`;
-  document.querySelectorAll("[data-course-theme]").forEach(dot => {
-    dot.classList.toggle("active", dot.dataset.courseTheme === theme);
-  });
 
   if (!course) {
-    metaEl.textContent = "GENIUS COURSE STUDIO";
-    titleEl.textContent = "Select or Create a Course";
-    statsEl.textContent = "Add modules & interactive games to launch";
+    metaEl.textContent = "GENIUS COURSE LIBRARY";
+    titleEl.textContent = "Select a Course";
+    statsEl.textContent = "Choose a course from the Course Library to preview, play, or send";
     return;
   }
 
@@ -2144,55 +2251,28 @@ function updateCourseBanner(course) {
   statsEl.textContent = `${lCount} module${lCount === 1 ? "" : "s"} · ${eCount} interactive activit${eCount === 1 ? "y" : "ies"} · ⚡ ${xpTotal} XP total`;
 }
 
-function populateCourseLibraryLinker() {
-  const sel = document.getElementById("courseLinkLessonSelect");
-  if (!sel) return;
-  const lessons = APP_STATE.genius_lessons || [];
-  if (lessons.length === 0) {
-    sel.innerHTML = `<option value="">No lessons in library yet</option>`;
-    return;
-  }
-  sel.innerHTML = lessons.map(l => {
-    const tag = l.attachment ? ` · ${getAttachmentBadge(l.attachment)}` : "";
-    const vidTag = l.video ? " · 🎬 Video" : "";
-    return `<option value="${escapeHtml(l.id)}">${escapeHtml(l.title)} (${escapeHtml(l.level || "B1")}${escapeHtml(tag)}${escapeHtml(vidTag)})</option>`;
-  }).join("");
-}
-
 function loadCourseIntoEditor(course) {
-  const idEl = document.getElementById("courseEditId");
-  const titleEl = document.getElementById("courseTitleInput");
-  const levelEl = document.getElementById("courseLevelSelect");
-  const progEl = document.getElementById("courseProgramInput");
-  const descEl = document.getElementById("courseDescInput");
+  const overviewEl = document.getElementById("courseLibraryOverview");
   const lessonsEl = document.getElementById("courseLessonsBuilderList");
   const exEl = document.getElementById("courseExercisesBuilderList");
 
   updateCourseBanner(course);
-  populateCourseLibraryLinker();
 
-  if (!idEl || !titleEl) return;
   if (!course) {
-    idEl.value = "";
-    titleEl.value = "";
-    levelEl.value = "B1";
-    progEl.value = "Business English";
-    descEl.value = "";
-    if (lessonsEl) lessonsEl.innerHTML = `<div style="font-size:12.5px;color:var(--admin-muted);">Save or create a course to add modules.</div>`;
-    if (exEl) exEl.innerHTML = `<div style="font-size:12.5px;color:var(--admin-muted);">Save or create a course to add interactive activities.</div>`;
+    if (overviewEl) overviewEl.textContent = "Select an existing course from the Course Library to inspect its modules and interactive activities.";
+    if (lessonsEl) lessonsEl.innerHTML = `<div style="font-size:12.5px;color:var(--admin-muted);">No course selected.</div>`;
+    if (exEl) exEl.innerHTML = `<div style="font-size:12.5px;color:var(--admin-muted);">No course selected.</div>`;
     return;
   }
 
-  idEl.value = course.id;
-  titleEl.value = course.title || "";
-  levelEl.value = course.level || "B1";
-  progEl.value = course.program || "";
-  descEl.value = course.description || "";
+  if (overviewEl) {
+    overviewEl.textContent = course.description || "Structured S+ Academy curriculum course.";
+  }
 
   if (lessonsEl) {
     const lessons = course.lessons || [];
     lessonsEl.innerHTML = lessons.length === 0
-      ? `<div style="font-size:12.5px;color:var(--admin-muted);">No modules added yet. Add your first lesson module or insert an imported lesson below!</div>`
+      ? `<div style="font-size:12.5px;color:var(--admin-muted);">No modules listed in this course.</div>`
       : lessons.map((l, idx) => `
           <div class="genius-item-row">
             <div>
@@ -2203,11 +2283,6 @@ function loadCourseIntoEditor(course) {
               <span style="font-size:12px;color:var(--admin-muted);margin-left:6px;">(${escapeHtml(l.duration || "45 min")})</span>
               ${l.notes ? `<div style="font-size:12px;color:#475569;margin-top:3px;">${escapeHtml(l.notes)}</div>` : ""}
             </div>
-            <div class="genius-item-controls">
-              <button type="button" class="btn-xs btn-xs-neutral" data-move-course-lesson="${escapeHtml(l.id)}" data-dir="-1" ${idx === 0 ? "disabled" : ""} aria-label="Move module up">↑</button>
-              <button type="button" class="btn-xs btn-xs-neutral" data-move-course-lesson="${escapeHtml(l.id)}" data-dir="1" ${idx === lessons.length - 1 ? "disabled" : ""} aria-label="Move module down">↓</button>
-              <button type="button" class="btn-xs btn-xs-danger" data-remove-course-lesson="${escapeHtml(l.id)}">Remove</button>
-            </div>
           </div>
         `).join("");
   }
@@ -2215,7 +2290,7 @@ function loadCourseIntoEditor(course) {
   if (exEl) {
     const exs = course.exercises || [];
     exEl.innerHTML = exs.length === 0
-      ? `<div style="font-size:12.5px;color:var(--admin-muted);">No interactive activities added yet. Add quizzes, scrambles, or flashcards below!</div>`
+      ? `<div style="font-size:12.5px;color:var(--admin-muted);">No interactive activities listed in this course.</div>`
       : exs.map((ex, idx) => `
           <div class="genius-item-row">
             <div>
@@ -2223,11 +2298,6 @@ function loadCourseIntoEditor(course) {
               <span class="genius-xp-pill" style="margin-right:6px;">+35 XP</span>
               <strong style="font-size:13px;color:var(--admin-text);">${idx + 1}. ${escapeHtml(ex.prompt)}</strong>
               ${ex.answer ? `<div style="font-size:12px;color:#475569;margin-top:3px;">Key / Back: ${escapeHtml(ex.answer)}</div>` : ""}
-            </div>
-            <div class="genius-item-controls">
-              <button type="button" class="btn-xs btn-xs-neutral" data-move-course-ex="${escapeHtml(ex.id)}" data-dir="-1" ${idx === 0 ? "disabled" : ""} aria-label="Move activity up">↑</button>
-              <button type="button" class="btn-xs btn-xs-neutral" data-move-course-ex="${escapeHtml(ex.id)}" data-dir="1" ${idx === exs.length - 1 ? "disabled" : ""} aria-label="Move activity down">↓</button>
-              <button type="button" class="btn-xs btn-xs-danger" data-remove-course-ex="${escapeHtml(ex.id)}">Remove</button>
             </div>
           </div>
         `).join("");
@@ -2269,23 +2339,507 @@ function renderGeniusDispatches() {
   }).join("");
 }
 
-function renderNewLessonExercisesDraft() {
-  const el = document.getElementById("newLessonExercisesList");
-  if (!el) return;
-  if (draftLessonExercises.length === 0) {
-    el.innerHTML = `<div style="font-size:12px;color:var(--admin-muted);">No exercises added yet. Add interactive exercises below.</div>`;
+function nextBuilderStepId() {
+  lessonBuilderSeq += 1;
+  return `bstep-${Date.now()}-${lessonBuilderSeq}`;
+}
+
+function createEmptyBuilderStep(kind = "rules") {
+  const id = nextBuilderStepId();
+  if (kind === "examples") {
+    return { id, kind: "examples", examples: [], video: null, videoUrlInput: "", videoStatus: "" };
+  }
+  if (kind === "exercises") {
+    return { id, kind: "exercises", activeType: "Multiple Choice", exercises: [] };
+  }
+  return { id, kind: "rules", rulesFormula: "", rulesText: "" };
+}
+
+function getBuilderStepLabel(kind) {
+  if (kind === "examples") return "Examples & Video";
+  if (kind === "exercises") return "Interactive Exercises";
+  return "Rules & Form";
+}
+
+function isBuilderStepComplete(step) {
+  if (!step) return false;
+  if (step.kind === "rules") return Boolean((step.rulesFormula || "").trim() || (step.rulesText || "").trim());
+  if (step.kind === "examples") return (step.examples || []).length > 0 || Boolean(step.video);
+  if (step.kind === "exercises") return (step.exercises || []).length > 0;
+  return false;
+}
+
+function updateDuoBuilderProgress() {
+  const titleVal = document.getElementById("newLessonTitle")?.value.trim() || "";
+  const totalSteps = draftLessonSteps.length;
+  const doneSteps = draftLessonSteps.filter(isBuilderStepComplete).length;
+
+  let pct = titleVal ? 15 : 0;
+  if (totalSteps > 0) {
+    pct += Math.round((doneSteps / totalSteps) * 85);
+  }
+
+  const fillEl = document.getElementById("duoBuilderProgressFill");
+  if (fillEl) fillEl.style.width = `${Math.min(100, pct)}%`;
+
+  const xpBadge = document.getElementById("duoBuilderXpBadge");
+  if (xpBadge) {
+    let xpTotal = 0;
+    draftLessonSteps.forEach(step => {
+      if (step.kind === "rules" && isBuilderStepComplete(step)) xpTotal += 25;
+      if (step.kind === "examples" && isBuilderStepComplete(step)) xpTotal += 25;
+      if (step.kind === "exercises") xpTotal += (step.exercises || []).length * 35;
+    });
+    xpBadge.textContent = `⚡ ${xpTotal} XP`;
+  }
+
+  const pillsEl = document.getElementById("lessonBuilderStepPills");
+  if (pillsEl) {
+    pillsEl.innerHTML = draftLessonSteps.map((step, idx) => `
+      <span class="duo-builder-step-pill ${isBuilderStepComplete(step) ? "is-done" : ""}">
+        ${idx + 1} · ${escapeHtml(getBuilderStepLabel(step.kind))}
+      </span>
+    `).join("");
+  }
+}
+
+function renderExerciseTemplateInputsHtml(stepId, type = "Multiple Choice") {
+  const sid = escapeHtml(stepId);
+  if (type === "Multiple Choice") {
+    return `
+      <input type="hidden" id="stepExMcCorrect-${sid}" value="A">
+      <div class="admin-field-group" style="margin-bottom:10px;">
+        <label for="stepExPrompt-${sid}" style="font-weight:750;">Question / Prompt</label>
+        <input type="text" id="stepExPrompt-${sid}" class="admin-input" placeholder="e.g. Which sentence correctly uses Present Continuous?">
+      </div>
+      <div style="font-size:12px;font-weight:750;color:#475569;">4 Answer Tiles (click A/B/C/D to mark the correct choice):</div>
+      <div class="duo-mc-builder-grid">
+        ${["A", "B", "C", "D"].map((letter, idx) => `
+          <div class="duo-mc-builder-row ${idx === 0 ? "is-correct-choice" : ""}" data-step-mc-row="${sid}:${letter}">
+            <button type="button" class="genius-mc-letter" data-step-mc-pick="${sid}:${letter}" title="Mark ${letter} as correct" style="cursor:pointer;border:none;">${letter}</button>
+            <input type="text" id="stepExOpt${letter}-${sid}" class="admin-input" placeholder="Option ${letter}..." style="border:none;background:transparent;padding:6px 4px;box-shadow:none;">
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+  if (type === "Fill in the Blank") {
+    return `
+      <div class="admin-field-group" style="margin-bottom:10px;">
+        <label for="stepExPrompt-${sid}" style="font-weight:750;">Sentence with Blank (use ___ for the blank slot)</label>
+        <input type="text" id="stepExPrompt-${sid}" class="admin-input" placeholder="e.g. Look! The team ___ preparing the presentation right now.">
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+        <div>
+          <label for="stepExBlankCorrect-${sid}" style="font-size:11.5px;font-weight:800;color:#2e7000;display:block;margin-bottom:3px;">✓ Correct Missing Word</label>
+          <input type="text" id="stepExBlankCorrect-${sid}" class="admin-input" placeholder="e.g. is" style="border-color:#86efac;background:#f0fdf4;">
+        </div>
+        <div>
+          <label for="stepExBlankD1-${sid}" style="font-size:11.5px;font-weight:700;color:#64748b;display:block;margin-bottom:3px;">Word Bank Distractor 1</label>
+          <input type="text" id="stepExBlankD1-${sid}" class="admin-input" placeholder="e.g. are">
+        </div>
+        <div>
+          <label for="stepExBlankD2-${sid}" style="font-size:11.5px;font-weight:700;color:#64748b;display:block;margin-bottom:3px;">Word Bank Distractor 2</label>
+          <input type="text" id="stepExBlankD2-${sid}" class="admin-input" placeholder="e.g. does">
+        </div>
+        <div>
+          <label for="stepExBlankD3-${sid}" style="font-size:11.5px;font-weight:700;color:#64748b;display:block;margin-bottom:3px;">Word Bank Distractor 3 (Opt.)</label>
+          <input type="text" id="stepExBlankD3-${sid}" class="admin-input" placeholder="e.g. were">
+        </div>
+      </div>
+    `;
+  }
+  if (type === "Word Scramble") {
+    return `
+      <div class="admin-field-group" style="margin-bottom:10px;">
+        <label for="stepExPrompt-${sid}" style="font-weight:750;">Target English Sentence (shuffled automatically into interactive word tiles)</label>
+        <input type="text" id="stepExPrompt-${sid}" data-step-scramble-input="${sid}" class="admin-input" placeholder="e.g. She is checking her emails right now">
+      </div>
+      <div style="font-size:11.5px;font-weight:750;color:#64748b;margin-bottom:6px;">Live Word Tile Preview:</div>
+      <div id="stepScramblePreview-${sid}" class="genius-word-bank" style="margin:0;min-height:40px;background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:8px;">
+        <span style="font-size:12px;color:#94a3b8;">Type a sentence above to preview interactive tiles...</span>
+      </div>
+    `;
+  }
+  if (type === "Match Pairs") {
+    return `
+      <div class="admin-field-group" style="margin-bottom:10px;">
+        <label for="stepExPrompt-${sid}" style="font-weight:750;">Instruction Header</label>
+        <input type="text" id="stepExPrompt-${sid}" class="admin-input" placeholder="e.g. Match each form with its usage">
+      </div>
+      <div style="font-size:12px;font-weight:750;color:#475569;">Tap-to-Match Cards (fill 2 to 4 pairs):</div>
+      <div class="duo-pair-builder-grid">
+        ${[0, 1, 2, 3].map(idx => `
+          <div class="duo-pair-builder-row">
+            <input type="text" id="stepPairLeft${idx}-${sid}" class="admin-input" placeholder="Left card ${idx + 1}...">
+            <span style="font-weight:900;color:#94a3b8;text-align:center;">⇄</span>
+            <input type="text" id="stepPairRight${idx}-${sid}" class="admin-input" placeholder="Matching right card ${idx + 1}...">
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+  if (type === "Flashcard Flip") {
+    return `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div>
+          <label for="stepExPrompt-${sid}" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px;">Front of Card (Term / Rule Cue)</label>
+          <input type="text" id="stepExPrompt-${sid}" class="admin-input" placeholder="e.g. at the moment">
+        </div>
+        <div>
+          <label for="stepExBack-${sid}" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px;">Back of Card (Meaning &amp; Example)</label>
+          <input type="text" id="stepExBack-${sid}" class="admin-input" placeholder="e.g. Signal phrase for Present Continuous">
+        </div>
+      </div>
+    `;
+  }
+  if (type === "Speaking Task") {
+    return `
+      <div class="admin-field-group" style="margin-bottom:10px;">
+        <label for="stepExPrompt-${sid}" style="font-weight:750;">Speaking Prompt (45s Timer in Player)</label>
+        <input type="text" id="stepExPrompt-${sid}" class="admin-input" placeholder="e.g. Describe 3 things your team is working on this week.">
+      </div>
+      <div>
+        <label for="stepExPhrases-${sid}" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px;">Target Phrases to Highlight (separate with " · " or commas)</label>
+        <input type="text" id="stepExPhrases-${sid}" class="admin-input" placeholder="e.g. Right now we are, Currently, This week we are">
+      </div>
+    `;
+  }
+  return `
+    <div class="admin-field-group" style="margin-bottom:10px;">
+      <label for="stepExPrompt-${sid}" style="font-weight:750;">Writing Prompt</label>
+      <input type="text" id="stepExPrompt-${sid}" class="admin-input" placeholder="e.g. Write 3 sentences comparing what you do daily vs. today.">
+    </div>
+    <div>
+      <label for="stepExTip-${sid}" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px;">Helpful Grammar Tip (Optional)</label>
+      <input type="text" id="stepExTip-${sid}" class="admin-input" placeholder="e.g. Use always/usually for habits and right now for actions in progress.">
+    </div>
+  `;
+}
+
+function buildExerciseFromStepTemplate(step) {
+  const sid = step.id;
+  const type = step.activeType || "Multiple Choice";
+  const prompt = document.getElementById(`stepExPrompt-${sid}`)?.value.trim() || "";
+
+  if (type === "Multiple Choice") {
+    if (!prompt) return { error: "Enter a Multiple Choice question first." };
+    const letters = ["A", "B", "C", "D"];
+    const filled = letters
+      .map(l => ({ l, val: document.getElementById(`stepExOpt${l}-${sid}`)?.value.trim() || "" }))
+      .filter(x => x.val);
+    if (filled.length < 2) {
+      return { error: "Fill at least 2 answer choices for Multiple Choice." };
+    }
+    const picked = document.getElementById(`stepExMcCorrect-${sid}`)?.value || "A";
+    const validCorrect = filled.some(x => x.l === picked) ? picked : filled[0].l;
+    const optString = filled.map(x => `${x.l}) ${x.val}`).join("  ");
+    return {
+      id: `lex-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      type,
+      prompt,
+      answer: `${optString} -> Answer: ${validCorrect}`
+    };
+  }
+
+  if (type === "Fill in the Blank") {
+    if (!prompt) return { error: "Enter a sentence with ___ for the blank." };
+    const finalPrompt = prompt.includes("___") ? prompt : `${prompt} ___`;
+    const correct = document.getElementById(`stepExBlankCorrect-${sid}`)?.value.trim() || "";
+    if (!correct) return { error: "Enter the correct missing word for the blank." };
+    const distractors = ["D1", "D2", "D3"]
+      .map(k => document.getElementById(`stepExBlank${k}-${sid}`)?.value.trim() || "")
+      .filter(Boolean);
+    const allTiles = [correct, ...distractors];
+    for (let i = allTiles.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [allTiles[i], allTiles[j]] = [allTiles[j], allTiles[i]];
+    }
+    return {
+      id: `lex-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      type,
+      prompt: finalPrompt,
+      answer: `${allTiles.join(" | ")} -> Answer: ${correct}`
+    };
+  }
+
+  if (type === "Word Scramble") {
+    if (!prompt || prompt.split(/\s+/).filter(Boolean).length < 2) {
+      return { error: "Enter a target sentence with at least 2 words for Word Scramble." };
+    }
+    return {
+      id: `lex-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      type,
+      prompt,
+      answer: prompt
+    };
+  }
+
+  if (type === "Match Pairs") {
+    const pairs = [];
+    for (let i = 0; i < 4; i++) {
+      const l = document.getElementById(`stepPairLeft${i}-${sid}`)?.value.trim() || "";
+      const r = document.getElementById(`stepPairRight${i}-${sid}`)?.value.trim() || "";
+      if (l && r) pairs.push(`${l} = ${r}`);
+    }
+    if (pairs.length < 2) {
+      return { error: "Fill at least 2 matching pairs (Left & Right cards)." };
+    }
+    return {
+      id: `lex-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      type,
+      prompt: prompt || "Match each item on the left with its meaning on the right",
+      answer: pairs.join(" | ")
+    };
+  }
+
+  if (type === "Flashcard Flip") {
+    if (!prompt) return { error: "Enter the front term of the Flashcard first." };
+    const back = document.getElementById(`stepExBack-${sid}`)?.value.trim() || "";
+    return {
+      id: `lex-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      type,
+      prompt,
+      answer: back
+    };
+  }
+
+  if (type === "Speaking Task") {
+    if (!prompt) return { error: "Enter a speaking prompt first." };
+    const rawPhrases = document.getElementById(`stepExPhrases-${sid}`)?.value.trim() || "";
+    const normalized = rawPhrases
+      ? `Key phrases: ${rawPhrases.split(/\s*(?:·|,|;|\|)+\s*/).filter(Boolean).join(" · ")}`
+      : "";
+    return {
+      id: `lex-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      type,
+      prompt,
+      answer: normalized
+    };
+  }
+
+  if (!prompt) return { error: "Enter a writing prompt first." };
+  const tip = document.getElementById(`stepExTip-${sid}`)?.value.trim() || "";
+  return {
+    id: `lex-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+    type,
+    prompt,
+    answer: tip
+  };
+}
+
+function renderStepCardHeaderHtml(step, idx) {
+  const label = getBuilderStepLabel(step.kind);
+  const sid = escapeHtml(step.id);
+  const total = draftLessonSteps.length;
+  return `
+    <div class="step-card-header">
+      <div class="step-card-header-left">
+        <span class="step-drag-handle" title="Drag to change step order" aria-label="Drag to reorder step">⋮⋮ Drag</span>
+        <span class="duo-step-badge ${step.kind}" style="margin-bottom:0;">Step ${idx + 1} · ${escapeHtml(label)}</span>
+      </div>
+      <div class="step-card-actions">
+        <button type="button" class="btn-xs btn-xs-neutral" data-move-step-up="${sid}" ${idx === 0 ? "disabled" : ""} title="Move step up">↑</button>
+        <button type="button" class="btn-xs btn-xs-neutral" data-move-step-down="${sid}" ${idx === total - 1 ? "disabled" : ""} title="Move step down">↓</button>
+        <button type="button" class="btn-xs btn-xs-primary" data-duplicate-step="${sid}" title="Duplicate this step">⧉ Duplicate Step</button>
+        <button type="button" class="btn-xs btn-xs-danger" data-remove-step="${sid}" title="Remove this step">✕ Remove Step</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderLessonBuilderSteps() {
+  const host = document.getElementById("lessonBuilderStepsHost");
+  if (!host) return;
+
+  if (draftLessonSteps.length === 0) {
+    host.innerHTML = `
+      <div class="duo-builder-step" style="text-align:center;border-style:dashed;color:#64748b;">
+        <strong>No lesson steps yet</strong>
+        <div style="font-size:12.5px;margin-top:4px;">Use the "+ Add Step to Lesson" buttons below to add Rules &amp; Form, Examples + Video, or Interactive Exercises.</div>
+      </div>
+    `;
+    updateDuoBuilderProgress();
     return;
   }
-  el.innerHTML = draftLessonExercises.map((ex, idx) => `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:#fff;border:1px solid var(--admin-border);border-radius:6px;font-size:12.5px;">
-      <div>
-        <span class="badge-pill sent" style="margin-right:6px;">${escapeHtml(ex.type)}</span>
-        <strong>${idx + 1}. ${escapeHtml(ex.prompt)}</strong>
-        ${ex.answer ? `<span style="color:var(--admin-muted);margin-left:6px;">(${escapeHtml(ex.answer)})</span>` : ""}
+
+  const exTypes = [
+    "Multiple Choice",
+    "Fill in the Blank",
+    "Word Scramble",
+    "Match Pairs",
+    "Flashcard Flip",
+    "Speaking Task",
+    "Writing Prompt"
+  ];
+
+  host.innerHTML = draftLessonSteps.map((step, idx) => {
+    const sid = escapeHtml(step.id);
+    const headerHtml = renderStepCardHeaderHtml(step, idx);
+
+    if (step.kind === "rules") {
+      return `
+        <div class="duo-builder-step is-rules" draggable="true" data-builder-step-id="${sid}">
+          ${headerHtml}
+          <div class="duo-prompt-row" style="margin-bottom:12px;">
+            <div class="duo-mascot-avatar" aria-hidden="true">${renderDuoMascotSvg("idle")}</div>
+            <div class="duo-speech-bubble">
+              <div style="font-weight:850;font-size:15.5px;color:#1e293b;">Write the Rules &amp; Form</div>
+              <div style="font-size:12.5px;color:#64748b;margin-top:2px;">Appears as Step ${idx + 1} inside the Lesson Player. Drag the handle above to change step order.</div>
+            </div>
+          </div>
+
+          <div class="admin-field-group" style="margin-bottom:10px;">
+            <label for="stepFormula-${sid}">Form / Pattern Structure</label>
+            <input type="text" id="stepFormula-${sid}" data-step-formula="${sid}" class="admin-input" value="${escapeHtml(step.rulesFormula || "")}" placeholder="e.g. Subject + am / is / are + verb-ing (happening now)" style="background:#f8fbff;border-color:#bae6fd;font-weight:700;">
+          </div>
+          <div class="admin-field-group" style="margin-bottom:0;">
+            <label for="stepRules-${sid}">Rules Breakdown</label>
+            <textarea id="stepRules-${sid}" data-step-rules="${sid}" class="admin-input" rows="3" placeholder="Explain when &amp; how to use this form, key signal words, or common exceptions..." style="background:#f8fbff;border-color:#bae6fd;">${escapeHtml(step.rulesText || "")}</textarea>
+          </div>
+        </div>
+      `;
+    }
+
+    if (step.kind === "examples") {
+      const examples = Array.isArray(step.examples) ? step.examples : [];
+      const examplesHtml = examples.length === 0
+        ? `<div style="font-size:12px;color:var(--admin-muted);padding:10px 12px;border:1.5px dashed #ddd6fe;border-radius:12px;background:#faf5ff;">Empty example slot — add example sentences below before uploading your explanation video.</div>`
+        : examples.map((exm, eIdx) => `
+            <div class="duo-example-item">
+              <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;">
+                <span class="duo-example-num">${eIdx + 1}</span>
+                <div style="min-width:0;">
+                  <div class="duo-example-sentence">${escapeHtml(exm.sentence)}</div>
+                  ${exm.note ? `<div class="duo-example-note">${escapeHtml(exm.note)}</div>` : ""}
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button type="button" class="btn-xs btn-xs-neutral" data-step-dup-example="${sid}:${eIdx}" title="Duplicate example">Duplicate</button>
+                <button type="button" class="btn-xs btn-xs-danger" data-step-remove-example="${sid}:${eIdx}">Remove</button>
+              </div>
+            </div>
+          `).join("");
+
+      const videoPreviewHtml = step.video ? renderLessonVideoHtml(step.video) : "";
+      const videoStatusStyle = step.videoStatus ? "display:block;" : "display:none;";
+
+      return `
+        <div class="duo-builder-step is-examples" draggable="true" data-builder-step-id="${sid}">
+          ${headerHtml}
+          <div class="duo-prompt-row" style="margin-bottom:12px;">
+            <div class="duo-mascot-avatar" aria-hidden="true">${renderDuoMascotSvg("idle")}</div>
+            <div class="duo-speech-bubble">
+              <div style="font-weight:850;font-size:15.5px;color:#1e293b;">Add Examples &amp; Upload Your Video Explaining Them</div>
+              <div style="font-size:12.5px;color:#64748b;margin-top:2px;">Learners read these examples and watch your explanation video as Step ${idx + 1}.</div>
+            </div>
+          </div>
+
+          <div class="duo-example-list" data-step-examples-list="${sid}">${examplesHtml}</div>
+
+          <div style="display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px;align-items:end;margin-bottom:12px;">
+            <div>
+              <label for="stepExSentence-${sid}" style="font-size:11.5px;color:var(--admin-muted);display:block;margin-bottom:3px;font-weight:700;">Example Sentence</label>
+              <input type="text" id="stepExSentence-${sid}" class="admin-input" placeholder="e.g. She is preparing the quarterly report right now.">
+            </div>
+            <div>
+              <label for="stepExNote-${sid}" style="font-size:11.5px;color:var(--admin-muted);display:block;margin-bottom:3px;font-weight:700;">Quick Note (Optional)</label>
+              <input type="text" id="stepExNote-${sid}" class="admin-input" placeholder="e.g. Temporary action happening now">
+            </div>
+            <button type="button" class="duo-audio-btn" data-step-add-example="${sid}" style="height:40px;color:#7e22ce;border-color:#ddd6fe;">+ Add Example</button>
+          </div>
+
+          <div class="genius-video-upload-box" data-step-video-dropzone="${sid}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <label for="stepVideoInput-${sid}" style="font-weight:750;font-size:13.5px;color:#1d4ed8;margin:0;">🎬 Video Explaining Rules &amp; Examples (MP4 / WebM / MOV or Link)</label>
+              <button type="button" class="btn-xs btn-xs-neutral" data-step-clear-video="${sid}" ${step.video ? "" : "hidden"}>Remove video</button>
+            </div>
+            <p style="font-size:12px;color:var(--admin-muted);margin:0 0 8px 0;">Upload a video from your computer or paste a video link explaining the examples above.</p>
+            <div class="genius-video-upload-inputs">
+              <input type="file" id="stepVideoInput-${sid}" data-step-video-input="${sid}" class="admin-input" accept="video/mp4,video/webm,video/quicktime,video/*" style="padding:6px;background:#fff;">
+              <input type="url" id="stepVideoUrl-${sid}" data-step-video-url="${sid}" value="${escapeHtml(step.videoUrlInput || "")}" class="admin-input" placeholder="Or paste YouTube / Vimeo / MP4 URL...">
+            </div>
+            <div data-step-video-status="${sid}" style="font-size:12px;color:#1d4ed8;margin-top:6px;font-weight:600;${videoStatusStyle}">${escapeHtml(step.videoStatus || "")}</div>
+            <div data-step-video-preview="${sid}" style="margin-top:10px;${step.video ? "display:block;" : "display:none;"}">${videoPreviewHtml}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // step.kind === "exercises"
+    const exercises = Array.isArray(step.exercises) ? step.exercises : [];
+    const activeType = step.activeType || "Multiple Choice";
+    const exListHtml = exercises.length === 0
+      ? `<div style="font-size:12px;color:var(--admin-muted);padding:10px 12px;border:1.5px dashed #bbf7d0;border-radius:12px;background:#f0fdf4;">No exercises added yet — use the template cards below to build activities.</div>`
+      : exercises.map((ex, eIdx) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:#fff;border:2px solid #e5e5e5;border-bottom:4px solid #cecece;border-radius:12px;font-size:12.5px;">
+            <div style="min-width:0;">
+              <span class="badge-pill sent" style="margin-right:6px;">${escapeHtml(ex.type)}</span>
+              <span class="genius-xp-pill" style="margin-right:6px;">+35 XP</span>
+              <strong>${eIdx + 1}. ${escapeHtml(ex.prompt)}</strong>
+              ${ex.answer ? `<div style="color:var(--admin-muted);font-size:12px;margin-top:3px;">${escapeHtml(ex.answer)}</div>` : ""}
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button type="button" class="btn-xs btn-xs-neutral" data-step-dup-ex="${sid}:${eIdx}" title="Duplicate exercise">Duplicate</button>
+              <button type="button" class="btn-xs btn-xs-danger" data-step-remove-ex="${sid}:${eIdx}">Remove</button>
+            </div>
+          </div>
+        `).join("");
+
+    return `
+      <div class="duo-builder-step is-exercises" draggable="true" data-builder-step-id="${sid}">
+        ${headerHtml}
+        <div class="duo-prompt-row" style="margin-bottom:12px;">
+          <div class="duo-mascot-avatar" aria-hidden="true">${renderDuoMascotSvg("happy")}</div>
+          <div class="duo-speech-bubble">
+            <div style="font-weight:850;font-size:15.5px;color:#1e293b;">Build Interactive Exercises (+35 XP each)</div>
+            <div style="font-size:12.5px;color:#64748b;margin-top:2px;">Choose an activity style below and fill the empty template cards for Step ${idx + 1}.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;" data-step-exercises-list="${sid}">${exListHtml}</div>
+
+        <div class="duo-type-pills" role="tablist" aria-label="Exercise type">
+          ${exTypes.map(t => `<button type="button" class="duo-type-pill ${activeType === t ? "is-active" : ""}" data-step-ex-type="${sid}:${escapeHtml(t)}">${escapeHtml(t)}</button>`).join("")}
+        </div>
+
+        <div id="stepExTemplate-${sid}" style="background:#f8fafc;border:2px dashed #cbd5e1;border-radius:14px;padding:14px;">
+          ${renderExerciseTemplateInputsHtml(step.id, activeType)}
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+          <button type="button" class="duo-audio-btn" data-step-add-ex="${sid}" style="color:#2e7000;border-color:#a5ed6e;background:#f0fdf4;">+ Add Exercise to Step</button>
+        </div>
       </div>
-      <button type="button" class="btn-xs btn-xs-danger" data-remove-draft-ex="${idx}">Remove</button>
-    </div>
-  `).join("");
+    `;
+  }).join("");
+
+  updateDuoBuilderProgress();
+}
+
+function resetNewLessonBuilderTemplate() {
+  draftLessonSteps = [
+    createEmptyBuilderStep("rules"),
+    createEmptyBuilderStep("examples"),
+    createEmptyBuilderStep("exercises")
+  ];
+  draftLessonAttachment = null;
+  draftPreviewState = { pageIdx: 0, zoomed: false };
+
+  const form = document.getElementById("formNewLesson");
+  if (form) form.reset();
+
+  const previewEl = document.getElementById("newLessonFilePreview");
+  const statusEl = document.getElementById("newLessonOcrStatus");
+  const fileEl = document.getElementById("newLessonFileInput");
+  const clearBtn = document.getElementById("btnClearLessonImport");
+
+  if (previewEl) { previewEl.innerHTML = ""; previewEl.style.display = "none"; }
+  if (statusEl) { statusEl.textContent = ""; statusEl.style.display = "none"; }
+  if (fileEl) fileEl.value = "";
+  if (clearBtn) clearBtn.hidden = true;
+
+  renderLessonBuilderSteps();
 }
 
 // =========================================================
@@ -2397,7 +2951,7 @@ function buildStepsForSource(kind, item) {
         kind: "module",
         badge: `Module ${i + 1} · ${mod.duration || "45 min"}`,
         title: mod.title,
-        notes: mod.notes || ((mod.attachment || mod.video) ? "" : (item.description || "Discuss key concepts and apply them in live practice.")),
+        notes: "",
         attachment: mod.attachment || null,
         video: mod.video || null
       });
@@ -2409,15 +2963,103 @@ function buildStepsForSource(kind, item) {
         ex
       });
     });
-  } else {
-    steps.push({
-      kind: "module",
-      badge: `Lesson · ${item.duration || "45 min"} · ${item.level || "B1"}`,
-      title: item.title,
-      notes: item.notes || ((item.attachment || item.video) ? "" : `Program: ${item.program || "English"}. Review key vocabulary and complete the interactive practice.`),
-      attachment: item.attachment || null,
-      video: item.video || null
+  } else if (Array.isArray(item.customSteps) && item.customSteps.length > 0) {
+    let attachmentConsumed = false;
+    let stepNum = 0;
+    item.customSteps.forEach((cStep) => {
+      if (cStep.kind === "rules") {
+        if ((cStep.rulesFormula || "").trim() || (cStep.rulesText || "").trim()) {
+          stepNum += 1;
+          steps.push({
+            kind: "rules",
+            badge: `Step ${stepNum} · Rules & Form · ${item.level || "B1"}`,
+            title: item.title,
+            rulesFormula: cStep.rulesFormula || "",
+            rulesText: cStep.rulesText || ""
+          });
+        }
+      } else if (cStep.kind === "examples") {
+        const examples = Array.isArray(cStep.examples) ? cStep.examples : [];
+        const useAtt = !attachmentConsumed && item.attachment ? item.attachment : null;
+        if (examples.length > 0 || cStep.video || useAtt) {
+          if (useAtt) attachmentConsumed = true;
+          stepNum += 1;
+          steps.push({
+            kind: "examples",
+            badge: `Step ${stepNum} · Examples & Video · ${item.duration || "45 min"}`,
+            title: item.title,
+            examples,
+            video: cStep.video || null,
+            attachment: useAtt
+          });
+        }
+      } else if (cStep.kind === "exercises") {
+        (cStep.exercises || []).forEach((ex) => {
+          stepNum += 1;
+          steps.push({
+            kind: "exercise",
+            badge: `Step ${stepNum} · ${ex.type}`,
+            ex
+          });
+        });
+      }
     });
+    if (item.attachment && !attachmentConsumed) {
+      steps.unshift({
+        kind: "module",
+        badge: `Lesson Material · ${item.level || "B1"}`,
+        title: item.title,
+        notes: "",
+        attachment: item.attachment,
+        video: null
+      });
+    }
+    if (steps.length === 0) {
+      steps.push({
+        kind: "module",
+        badge: `Lesson · ${item.duration || "45 min"} · ${item.level || "B1"}`,
+        title: item.title,
+        notes: "",
+        attachment: item.attachment || null,
+        video: item.video || null
+      });
+    }
+  } else {
+    const hasRules = Boolean((item.rulesFormula || "").trim() || (item.rulesText || "").trim());
+    const examples = Array.isArray(item.examples) ? item.examples : [];
+    const hasExamples = examples.length > 0;
+
+    if (hasRules || hasExamples) {
+      if (hasRules) {
+        steps.push({
+          kind: "rules",
+          badge: `Step 1 · Rules & Form · ${item.level || "B1"}`,
+          title: item.title,
+          rulesFormula: item.rulesFormula || "",
+          rulesText: item.rulesText || ""
+        });
+      }
+      if (hasExamples || item.video || item.attachment) {
+        steps.push({
+          kind: "examples",
+          badge: `${hasRules ? "Step 2" : "Step 1"} · Examples & Video · ${item.duration || "45 min"}`,
+          title: item.title,
+          examples,
+          video: item.video || null,
+          attachment: item.attachment || null
+        });
+      }
+    } else {
+      steps.push({
+        kind: "module",
+        badge: `Lesson · ${item.duration || "45 min"} · ${item.level || "B1"}`,
+        title: item.title,
+        notes: "",
+        attachment: item.attachment || null,
+        video: item.video || null
+      });
+    }
+
     (item.exercises || []).forEach((ex, i) => {
       steps.push({
         kind: "exercise",
@@ -2567,8 +3209,15 @@ function parseChoiceString(raw) {
 
 function getStepAudioText(step) {
   if (!step) return "";
+  if (step.kind === "rules") {
+    return [step.title, step.rulesFormula, step.rulesText].filter(Boolean).join(". ").trim();
+  }
+  if (step.kind === "examples") {
+    const exmText = (step.examples || []).map(x => x.sentence).filter(Boolean).join(". ");
+    return exmText || `${step.title || ""}`.trim();
+  }
   if (step.kind === "module") {
-    return `${step.title}. ${step.notes || ""}`.trim();
+    return `${step.title || ""}`.trim();
   }
   const ex = step.ex || {};
   if (ex.type === "Word Scramble") return ex.answer || ex.prompt || "";
@@ -2595,7 +3244,7 @@ function awardPlayerXp(amount, isGraded = false, isCorrect = true, step = null) 
     playerState.streak = 0;
     playerState.hearts = Math.max(0, playerState.hearts - 1);
     playDuoSound("wrong");
-    // Re-queue missed graded step once at the end just like Duolingo
+    // Re-queue missed graded step once at the end for spaced review
     if (step && step.ex && !step.isReview) {
       const rKey = step.ex.id || `${step.ex.type}:${step.ex.prompt}`;
       if (!playerState.reviewQueuedKeys.includes(rKey)) {
@@ -2682,6 +3331,112 @@ function renderInteractivePlayer() {
   const isLast = idx === total - 1;
   const audioText = getStepAudioText(step);
 
+  if (step.kind === "rules") {
+    const mood = playerState.stepCompleted ? "happy" : "idle";
+    stage.innerHTML = `
+      <div class="genius-stage-card">
+        <div class="genius-stage-kicker" style="background:#ddf4ff;color:#0284c7;">📘 ${escapeHtml(step.badge)}</div>
+        <div class="duo-prompt-row">
+          <div class="duo-mascot-avatar">${renderDuoMascotSvg(mood)}</div>
+          <div class="duo-speech-bubble">
+            <h3 class="genius-stage-title" style="margin-bottom:4px;">${escapeHtml(step.title)} · Rules &amp; Form</h3>
+            ${audioText ? `
+              <div class="duo-audio-toolbar">
+                <button type="button" class="duo-audio-btn" data-duo-speak="normal">🔊 Listen</button>
+                <button type="button" class="duo-audio-btn" data-duo-speak="slow">🐢 Slow</button>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+        ${step.rulesFormula ? `<div class="duo-formula-pill">🧩 ${escapeHtml(step.rulesFormula)}</div>` : ""}
+        ${step.rulesText ? `<div class="duo-rule-card">${escapeHtml(step.rulesText)}</div>` : ""}
+        <div class="duo-bottom-bar ${playerState.stepCompleted ? "is-correct" : ""}">
+          ${playerState.stepCompleted ? `
+            <div class="duo-feedback-badge-row">
+              <div class="duo-feedback-circle">✓</div>
+              <div>
+                <div style="font-weight:850;font-size:16px;">Rules Mastered! +25 XP</div>
+                <div style="font-size:13px;opacity:0.9;">Next up: examples &amp; explanation video.</div>
+              </div>
+            </div>
+            <button type="button" class="duo-btn-green" data-player-nav="next">${isLast ? "Finish & View Score 🏆" : "Continue to Examples →"}</button>
+          ` : `
+            <button type="button" class="duo-btn-ghost" data-player-nav="prev" ${idx === 0 ? "disabled" : ""}>← Previous</button>
+            <button type="button" class="duo-btn-green" id="btnCompleteModuleStep">Got the Rules! +25 XP →</button>
+          `}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (step.kind === "examples") {
+    const mood = playerState.stepCompleted ? "happy" : "idle";
+    const videoHtml = step.video ? renderLessonVideoHtml(step.video) : "";
+    const materialHtml = step.attachment
+      ? renderFaithfulMaterialHtml(step.attachment, {
+          viewerKey: "player",
+          pageIdx: playerState.materialPageIdx,
+          zoomed: playerState.materialZoomed
+        })
+      : "";
+    const examplesHtml = (step.examples || []).length
+      ? `
+        <div class="duo-example-list">
+          ${step.examples.map((exm, i) => `
+            <div class="duo-example-item">
+              <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;">
+                <span class="duo-example-num">${i + 1}</span>
+                <div style="min-width:0;">
+                  <div class="duo-example-sentence">${escapeHtml(exm.sentence)}</div>
+                  ${exm.note ? `<div class="duo-example-note">${escapeHtml(exm.note)}</div>` : ""}
+                </div>
+              </div>
+              <button type="button" class="duo-audio-btn" data-duo-speak-text="${escapeHtml(exm.sentence)}" title="Listen to example">🔊</button>
+            </div>
+          `).join("")}
+        </div>
+      `
+      : "";
+
+    stage.innerHTML = `
+      <div class="genius-stage-card">
+        <div class="genius-stage-kicker" style="background:#f3e8ff;color:#7e22ce;">💡 ${escapeHtml(step.badge)}</div>
+        <div class="duo-prompt-row">
+          <div class="duo-mascot-avatar">${renderDuoMascotSvg(mood)}</div>
+          <div class="duo-speech-bubble">
+            <h3 class="genius-stage-title" style="margin-bottom:4px;">${escapeHtml(step.title)} · Examples &amp; Video</h3>
+            ${audioText ? `
+              <div class="duo-audio-toolbar">
+                <button type="button" class="duo-audio-btn" data-duo-speak="normal">🔊 Listen All</button>
+                <button type="button" class="duo-audio-btn" data-duo-speak="slow">🐢 Slow</button>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+        ${examplesHtml}
+        ${videoHtml}
+        ${materialHtml}
+        <div class="duo-bottom-bar ${playerState.stepCompleted ? "is-correct" : ""}">
+          ${playerState.stepCompleted ? `
+            <div class="duo-feedback-badge-row">
+              <div class="duo-feedback-circle">✓</div>
+              <div>
+                <div style="font-weight:850;font-size:16px;">Examples Reviewed! +25 XP</div>
+                <div style="font-size:13px;opacity:0.9;">Time to test your skills with interactive challenges!</div>
+              </div>
+            </div>
+            <button type="button" class="duo-btn-green" data-player-nav="next">${isLast ? "Finish & View Score 🏆" : "Start Exercises →"}</button>
+          ` : `
+            <button type="button" class="duo-btn-ghost" data-player-nav="prev" ${idx === 0 ? "disabled" : ""}>← Previous</button>
+            <button type="button" class="duo-btn-green" id="btnCompleteModuleStep">Got It! +25 XP →</button>
+          `}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
   if (step.kind === "module") {
     const videoHtml = step.video ? renderLessonVideoHtml(step.video) : "";
     const materialHtml = step.attachment
@@ -2707,7 +3462,6 @@ function renderInteractivePlayer() {
             ` : ""}
           </div>
         </div>
-        ${step.notes ? `<div class="genius-stage-notes">${escapeHtml(step.notes)}</div>` : ""}
         ${videoHtml}
         ${materialHtml}
         <div class="duo-bottom-bar ${playerState.stepCompleted ? "is-correct" : ""}">
@@ -3370,10 +4124,11 @@ function setupEvents() {
 
   // Global Delegated Click Handler for all dynamic Action Buttons
   document.addEventListener("click", (e) => {
-    // 1. Delete Session
+    // 1. Delete Session (Admin only)
     const btnDelSession = e.target.closest('[data-action="delete-session"]');
     if (btnDelSession) {
       e.stopPropagation();
+      if (isTeacherMode()) return;
       const id = btnDelSession.dataset.id;
       const found = findSessionAndBucket(id);
       if (found) {
@@ -3385,10 +4140,11 @@ function setupEvents() {
       return;
     }
 
-    // 2. Approve Session
+    // 2. Approve Session (Admin only)
     const btnApproveSession = e.target.closest('[data-action="approve-session"]');
     if (btnApproveSession) {
       e.stopPropagation();
+      if (isTeacherMode()) return;
       const id = btnApproveSession.dataset.id;
       const found = findSessionAndBucket(id);
       if (found) {
@@ -3400,9 +4156,10 @@ function setupEvents() {
       return;
     }
 
-    // 3. Click Session Card to Edit
+    // 3. Click Session Card to Edit (Admin only)
     const sessionCard = e.target.closest('[data-session-click]');
     if (sessionCard && !e.target.closest('.kronos-card-actions')) {
+      if (isTeacherMode()) return;
       const id = sessionCard.dataset.sessionClick;
       const found = findSessionAndBucket(id);
       if (found) {
@@ -3428,20 +4185,36 @@ function setupEvents() {
         }
 
         document.getElementById("editSessionTime").value = session.time;
+        populateSessionTeacherSelects();
+        const editTeacherSel = document.getElementById("editSessionTeacher");
+        if (editTeacherSel) {
+          const targetVal = session.teacherEmail || session.teacher || "Chihab";
+          const matchedOption = Array.from(editTeacherSel.options).find(
+            opt => opt.value.toLowerCase() === String(targetVal).toLowerCase() ||
+                   (opt.dataset.teacherName || "").toLowerCase() === String(session.teacher || "").toLowerCase()
+          );
+          if (matchedOption) {
+            editTeacherSel.value = matchedOption.value;
+          } else {
+            editTeacherSel.value = "Chihab";
+          }
+        }
         document.getElementById("editSessionStatus").value = session.status;
         openModal("modalEditSession");
       }
       return;
     }
 
-    // 4. Quick Add Session to specific date
+    // 4. Quick Add Session to specific date (Admin only)
     const btnAddDate = e.target.closest('[data-add-to-date]');
     if (btnAddDate) {
+      if (isTeacherMode()) return;
       const dateVal = btnAddDate.dataset.addToDate;
       if (dateVal < TODAY_ISO) {
         showToast("Cannot book sessions on past dates. Booking is disabled.", "error");
         return;
       }
+      populateSessionTeacherSelects();
       const sessionDateInput = document.getElementById("sessionDate");
       if (sessionDateInput) {
         sessionDateInput.value = dateVal;
@@ -3562,29 +4335,7 @@ function setupEvents() {
       const modalTarget = btnModalOpen.dataset.modalOpen;
       if (modalTarget === "book_session") openModal("modalBookSession");
       if (modalTarget === "new_lesson") {
-        draftLessonExercises = [];
-        draftLessonAttachment = null;
-        draftLessonVideo = null;
-        draftPreviewState = { pageIdx: 0, zoomed: false };
-        const previewEl = document.getElementById("newLessonFilePreview");
-        const statusEl = document.getElementById("newLessonOcrStatus");
-        const fileEl = document.getElementById("newLessonFileInput");
-        const clearBtn = document.getElementById("btnClearLessonImport");
-        const vidPreview = document.getElementById("newLessonVideoPreview");
-        const vidStatus = document.getElementById("newLessonVideoStatus");
-        const vidInput = document.getElementById("newLessonVideoInput");
-        const vidUrl = document.getElementById("newLessonVideoUrl");
-        const vidClear = document.getElementById("btnClearLessonVideo");
-        if (previewEl) { previewEl.innerHTML = ""; previewEl.style.display = "none"; }
-        if (statusEl) { statusEl.textContent = ""; statusEl.style.display = "none"; }
-        if (fileEl) fileEl.value = "";
-        if (clearBtn) clearBtn.hidden = true;
-        if (vidPreview) { vidPreview.innerHTML = ""; vidPreview.style.display = "none"; }
-        if (vidStatus) { vidStatus.textContent = ""; vidStatus.style.display = "none"; }
-        if (vidInput) vidInput.value = "";
-        if (vidUrl) vidUrl.value = "";
-        if (vidClear) vidClear.hidden = true;
-        renderNewLessonExercisesDraft();
+        resetNewLessonBuilderTemplate();
         openModal("modalNewLesson");
       }
       if (modalTarget === "new_invoice") openModal("modalNewInvoice");
@@ -4071,7 +4822,7 @@ function setupEvents() {
     });
   }
 
-  // Genius: Sub-tabs, Filters, Course Designer, Templates, Interactive Player & Dispatches
+  // Genius: Sub-tabs, Filters, Course Library, Interactive Player & Dispatches
   const lessonSearchEl = document.getElementById("geniusLessonSearch");
   if (lessonSearchEl) {
     lessonSearchEl.addEventListener("input", (e) => {
@@ -4080,23 +4831,10 @@ function setupEvents() {
     });
   }
 
-  const courseExTypeEl = document.getElementById("courseAddExType");
-  if (courseExTypeEl) {
-    courseExTypeEl.addEventListener("change", () => {
-      const tipEl = document.getElementById("courseExHelperTip");
-      if (tipEl) tipEl.innerHTML = EXERCISE_HELP_TIPS[courseExTypeEl.value] || "";
-    });
-  }
-
-  const btnFillExExample = document.getElementById("btnFillExExample");
-  if (btnFillExExample) {
-    btnFillExExample.addEventListener("click", () => {
-      const type = document.getElementById("courseAddExType")?.value || "Multiple Choice";
-      const ex = EXERCISE_EXAMPLES[type] || EXERCISE_EXAMPLES["Multiple Choice"];
-      const p = document.getElementById("courseAddExPrompt");
-      const a = document.getElementById("courseAddExAnswer");
-      if (p) p.value = ex.prompt;
-      if (a) a.value = ex.answer;
+  const btnGeniusCourseLibrary = document.getElementById("btnGeniusCourseLibrary");
+  if (btnGeniusCourseLibrary) {
+    btnGeniusCourseLibrary.addEventListener("click", () => {
+      switchGeniusTab("courses");
     });
   }
 
@@ -4110,7 +4848,7 @@ function setupEvents() {
       } else if (selectedGeniusLesson) {
         launchInteractivePlayer("lesson", selectedGeniusLesson.id, true);
       } else {
-        showToast("Create a lesson or course first to play.", "error");
+        showToast("Create or select a lesson or choose a course from the Course Library to play.", "error");
       }
     });
   }
@@ -4130,14 +4868,9 @@ function setupEvents() {
   if (btnPlaySelectedCourse) {
     btnPlaySelectedCourse.addEventListener("click", () => {
       if (!selectedGeniusCourse) {
-        showToast("Select or create a course first.", "error");
+        showToast("Select a course from the Course Library first.", "error");
         return;
       }
-      selectedGeniusCourse.title = document.getElementById("courseTitleInput")?.value.trim() || selectedGeniusCourse.title;
-      selectedGeniusCourse.level = document.getElementById("courseLevelSelect")?.value || selectedGeniusCourse.level;
-      selectedGeniusCourse.program = document.getElementById("courseProgramInput")?.value.trim() || selectedGeniusCourse.program;
-      selectedGeniusCourse.description = document.getElementById("courseDescInput")?.value.trim() || selectedGeniusCourse.description;
-      saveWorkspaceState();
       launchInteractivePlayer("course", selectedGeniusCourse.id, true);
     });
   }
@@ -4191,7 +4924,7 @@ function setupEvents() {
       return;
     }
 
-    // Duolingo keyboard shortcuts (1-4 to pick MC option, Enter to Check/Continue) when Player is active
+    // Player keyboard shortcuts (1-4 to pick MC option, Enter to Check/Continue) when Player is active
     if (activeGeniusTab === "player" && currentView === "genius") {
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -4232,6 +4965,13 @@ function setupEvents() {
     });
   }
 
+  const btnRestoreCoreLibrary = document.getElementById("btnRestoreCoreLibrary");
+  if (btnRestoreCoreLibrary) {
+    btnRestoreCoreLibrary.addEventListener("click", () => {
+      restoreCoreCurriculum();
+    });
+  }
+
   document.addEventListener("click", (e) => {
     const viewBtn = e.target.closest("[data-genius-view]");
     if (viewBtn) {
@@ -4262,33 +5002,6 @@ function setupEvents() {
       return;
     }
 
-    const tplBtn = e.target.closest("[data-course-template]");
-    if (tplBtn) {
-      const key = tplBtn.dataset.courseTemplate;
-      const tpl = COURSE_TEMPLATES[key];
-      if (tpl) {
-        const cloned = JSON.parse(JSON.stringify(tpl));
-        cloned.id = `crs-${Date.now()}`;
-        cloned.lessons = cloned.lessons.map((l, idx) => ({ ...l, id: `cl-${Date.now()}-${idx}` }));
-        cloned.exercises = cloned.exercises.map((x, idx) => ({ ...x, id: `ce-${Date.now()}-${idx}` }));
-        APP_STATE.genius_courses = APP_STATE.genius_courses || [];
-        APP_STATE.genius_courses.unshift(cloned);
-        selectedGeniusCourse = cloned;
-        saveWorkspaceState();
-        renderGenius();
-        showToast(`Template "${cloned.title}" added! Press Play to test it.`, "success");
-      }
-      return;
-    }
-
-    const themeDot = e.target.closest("[data-course-theme]");
-    if (themeDot && selectedGeniusCourse) {
-      selectedGeniusCourse.theme = themeDot.dataset.courseTheme;
-      saveWorkspaceState();
-      updateCourseBanner(selectedGeniusCourse);
-      return;
-    }
-
     const playCourseBtn = e.target.closest('[data-action="play-course"]');
     if (playCourseBtn) {
       e.stopPropagation();
@@ -4306,65 +5019,218 @@ function setupEvents() {
       return;
     }
 
-    const moveCourseLesson = e.target.closest("[data-move-course-lesson]");
-    if (moveCourseLesson && selectedGeniusCourse) {
-      const lId = moveCourseLesson.dataset.moveCourseLesson;
-      const dir = parseInt(moveCourseLesson.dataset.dir, 10);
-      const list = selectedGeniusCourse.lessons || [];
-      const i = list.findIndex(l => l.id === lId);
-      const target = i + dir;
-      if (i !== -1 && target >= 0 && target < list.length) {
-        [list[i], list[target]] = [list[target], list[i]];
-        saveWorkspaceState();
-        renderGeniusCourses();
+    // Builder Step Controls: Move, Duplicate, Remove, Add Step, Examples, Exercises
+    const addStepBtn = e.target.closest("[data-add-builder-step]");
+    if (addStepBtn) {
+      const kind = addStepBtn.dataset.addBuilderStep || "rules";
+      draftLessonSteps.push(createEmptyBuilderStep(kind));
+      renderLessonBuilderSteps();
+      showToast(`Added new ${getBuilderStepLabel(kind)} step.`, "success");
+      return;
+    }
+
+    const dupStepBtn = e.target.closest("[data-duplicate-step]");
+    if (dupStepBtn) {
+      const sid = dupStepBtn.dataset.duplicateStep;
+      const idx = draftLessonSteps.findIndex(s => s.id === sid);
+      if (idx !== -1) {
+        const clone = JSON.parse(JSON.stringify(draftLessonSteps[idx]));
+        clone.id = nextBuilderStepId();
+        if (Array.isArray(clone.examples)) {
+          clone.examples = clone.examples.map((exm, i) => ({
+            ...exm,
+            id: `exm-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 5)}`
+          }));
+        }
+        if (Array.isArray(clone.exercises)) {
+          clone.exercises = clone.exercises.map((ex, i) => ({
+            ...ex,
+            id: `lex-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 5)}`
+          }));
+        }
+        draftLessonSteps.splice(idx + 1, 0, clone);
+        renderLessonBuilderSteps();
+        showToast(`Step ${idx + 1} duplicated!`, "success");
       }
       return;
     }
 
-    const moveCourseEx = e.target.closest("[data-move-course-ex]");
-    if (moveCourseEx && selectedGeniusCourse) {
-      const exId = moveCourseEx.dataset.moveCourseEx;
-      const dir = parseInt(moveCourseEx.dataset.dir, 10);
-      const list = selectedGeniusCourse.exercises || [];
-      const i = list.findIndex(x => x.id === exId);
-      const target = i + dir;
-      if (i !== -1 && target >= 0 && target < list.length) {
-        [list[i], list[target]] = [list[target], list[i]];
-        saveWorkspaceState();
-        renderGeniusCourses();
+    const rmStepBtn = e.target.closest("[data-remove-step]");
+    if (rmStepBtn) {
+      const sid = rmStepBtn.dataset.removeStep;
+      const idx = draftLessonSteps.findIndex(s => s.id === sid);
+      if (idx !== -1) {
+        draftLessonSteps.splice(idx, 1);
+        renderLessonBuilderSteps();
+        showToast("Step removed.", "success");
       }
       return;
     }
 
-    const rmCourseLesson = e.target.closest("[data-remove-course-lesson]");
-    if (rmCourseLesson && selectedGeniusCourse) {
-      const lId = rmCourseLesson.dataset.removeCourseLesson;
-      selectedGeniusCourse.lessons = (selectedGeniusCourse.lessons || []).filter(l => l.id !== lId);
-      saveWorkspaceState();
-      renderGenius();
-      return;
-    }
-
-    const rmCourseEx = e.target.closest("[data-remove-course-ex]");
-    if (rmCourseEx && selectedGeniusCourse) {
-      const exId = rmCourseEx.dataset.removeCourseEx;
-      selectedGeniusCourse.exercises = (selectedGeniusCourse.exercises || []).filter(x => x.id !== exId);
-      saveWorkspaceState();
-      renderGenius();
-      return;
-    }
-
-    const rmDraftEx = e.target.closest("[data-remove-draft-ex]");
-    if (rmDraftEx) {
-      const idx = parseInt(rmDraftEx.dataset.removeDraftEx, 10);
-      if (!Number.isNaN(idx)) {
-        draftLessonExercises.splice(idx, 1);
-        renderNewLessonExercisesDraft();
+    const moveUpBtn = e.target.closest("[data-move-step-up]");
+    if (moveUpBtn) {
+      const sid = moveUpBtn.dataset.moveStepUp;
+      const idx = draftLessonSteps.findIndex(s => s.id === sid);
+      if (idx > 0) {
+        [draftLessonSteps[idx - 1], draftLessonSteps[idx]] = [draftLessonSteps[idx], draftLessonSteps[idx - 1]];
+        renderLessonBuilderSteps();
       }
       return;
     }
 
-    // Duolingo Audio Speak
+    const moveDownBtn = e.target.closest("[data-move-step-down]");
+    if (moveDownBtn) {
+      const sid = moveDownBtn.dataset.moveStepDown;
+      const idx = draftLessonSteps.findIndex(s => s.id === sid);
+      if (idx !== -1 && idx < draftLessonSteps.length - 1) {
+        [draftLessonSteps[idx], draftLessonSteps[idx + 1]] = [draftLessonSteps[idx + 1], draftLessonSteps[idx]];
+        renderLessonBuilderSteps();
+      }
+      return;
+    }
+
+    const addStepExampleBtn = e.target.closest("[data-step-add-example]");
+    if (addStepExampleBtn) {
+      const sid = addStepExampleBtn.dataset.stepAddExample;
+      const step = draftLessonSteps.find(s => s.id === sid);
+      const sentenceEl = document.getElementById(`stepExSentence-${sid}`);
+      const noteEl = document.getElementById(`stepExNote-${sid}`);
+      const sentence = sentenceEl?.value.trim() || "";
+      if (!sentence) {
+        showToast("Enter an example sentence first.", "error");
+        return;
+      }
+      if (step) {
+        step.examples = step.examples || [];
+        step.examples.push({
+          id: `exm-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          sentence,
+          note: noteEl?.value.trim() || ""
+        });
+        renderLessonBuilderSteps();
+      }
+      return;
+    }
+
+    const dupStepExampleBtn = e.target.closest("[data-step-dup-example]");
+    if (dupStepExampleBtn) {
+      const [sid, rawIdx] = dupStepExampleBtn.dataset.stepDupExample.split(":");
+      const idx = parseInt(rawIdx, 10);
+      const step = draftLessonSteps.find(s => s.id === sid);
+      if (step && Array.isArray(step.examples) && !Number.isNaN(idx) && step.examples[idx]) {
+        const clone = { ...step.examples[idx], id: `exm-${Date.now()}-${Math.random().toString(36).slice(2, 5)}` };
+        step.examples.splice(idx + 1, 0, clone);
+        renderLessonBuilderSteps();
+      }
+      return;
+    }
+
+    const rmStepExampleBtn = e.target.closest("[data-step-remove-example]");
+    if (rmStepExampleBtn) {
+      const [sid, rawIdx] = rmStepExampleBtn.dataset.stepRemoveExample.split(":");
+      const idx = parseInt(rawIdx, 10);
+      const step = draftLessonSteps.find(s => s.id === sid);
+      if (step && Array.isArray(step.examples) && !Number.isNaN(idx)) {
+        step.examples.splice(idx, 1);
+        renderLessonBuilderSteps();
+      }
+      return;
+    }
+
+    const clearStepVideoBtn = e.target.closest("[data-step-clear-video]");
+    if (clearStepVideoBtn) {
+      const sid = clearStepVideoBtn.dataset.stepClearVideo;
+      const step = draftLessonSteps.find(s => s.id === sid);
+      if (step) {
+        step.video = null;
+        step.videoUrlInput = "";
+        step.videoStatus = "";
+        renderLessonBuilderSteps();
+      }
+      return;
+    }
+
+    const stepExTypePill = e.target.closest("[data-step-ex-type]");
+    if (stepExTypePill) {
+      const colonIdx = stepExTypePill.dataset.stepExType.indexOf(":");
+      const sid = stepExTypePill.dataset.stepExType.slice(0, colonIdx);
+      const type = stepExTypePill.dataset.stepExType.slice(colonIdx + 1);
+      const step = draftLessonSteps.find(s => s.id === sid);
+      if (step) {
+        step.activeType = type;
+        const tplHost = document.getElementById(`stepExTemplate-${sid}`);
+        if (tplHost) {
+          tplHost.innerHTML = renderExerciseTemplateInputsHtml(sid, type);
+          const stepEl = tplHost.closest("[data-builder-step-id]");
+          if (stepEl) {
+            stepEl.querySelectorAll("[data-step-ex-type]").forEach(btn => {
+              btn.classList.toggle("is-active", btn.dataset.stepExType === `${sid}:${type}`);
+            });
+          }
+        }
+      }
+      return;
+    }
+
+    const stepMcPickBtn = e.target.closest("[data-step-mc-pick]");
+    if (stepMcPickBtn) {
+      const [sid, letter] = stepMcPickBtn.dataset.stepMcPick.split(":");
+      const hiddenCorrect = document.getElementById(`stepExMcCorrect-${sid}`);
+      if (hiddenCorrect) hiddenCorrect.value = letter;
+      document.querySelectorAll(`[data-step-mc-row^="${sid}:"]`).forEach(row => {
+        row.classList.toggle("is-correct-choice", row.dataset.stepMcRow === `${sid}:${letter}`);
+      });
+      return;
+    }
+
+    const addStepExBtn = e.target.closest("[data-step-add-ex]");
+    if (addStepExBtn) {
+      const sid = addStepExBtn.dataset.stepAddEx;
+      const step = draftLessonSteps.find(s => s.id === sid);
+      if (!step) return;
+      const built = buildExerciseFromStepTemplate(step);
+      if (built.error) {
+        showToast(built.error, "error");
+        return;
+      }
+      step.exercises = step.exercises || [];
+      step.exercises.push(built);
+      renderLessonBuilderSteps();
+      return;
+    }
+
+    const dupStepExBtn = e.target.closest("[data-step-dup-ex]");
+    if (dupStepExBtn) {
+      const [sid, rawIdx] = dupStepExBtn.dataset.stepDupEx.split(":");
+      const idx = parseInt(rawIdx, 10);
+      const step = draftLessonSteps.find(s => s.id === sid);
+      if (step && Array.isArray(step.exercises) && !Number.isNaN(idx) && step.exercises[idx]) {
+        const clone = { ...step.exercises[idx], id: `lex-${Date.now()}-${Math.random().toString(36).slice(2, 5)}` };
+        step.exercises.splice(idx + 1, 0, clone);
+        renderLessonBuilderSteps();
+      }
+      return;
+    }
+
+    const rmStepExBtn = e.target.closest("[data-step-remove-ex]");
+    if (rmStepExBtn) {
+      const [sid, rawIdx] = rmStepExBtn.dataset.stepRemoveEx.split(":");
+      const idx = parseInt(rawIdx, 10);
+      const step = draftLessonSteps.find(s => s.id === sid);
+      if (step && Array.isArray(step.exercises) && !Number.isNaN(idx)) {
+        step.exercises.splice(idx, 1);
+        renderLessonBuilderSteps();
+      }
+      return;
+    }
+
+    // Audio Speak
+    const speakTextBtn = e.target.closest("[data-duo-speak-text]");
+    if (speakTextBtn) {
+      duoSpeakText(speakTextBtn.dataset.duoSpeakText, 1.0);
+      return;
+    }
+
     const speakBtn = e.target.closest("[data-duo-speak]");
     if (speakBtn) {
       const step = playerState.steps[playerState.currentIndex];
@@ -4384,9 +5250,14 @@ function setupEvents() {
     // Player interactions
     if (e.target.closest("#btnCompleteModuleStep")) {
       if (!playerState.stepCompleted) {
+        const curStep = playerState.steps[playerState.currentIndex];
+        const xpAmt = curStep && curStep.kind === "module" ? 50 : 25;
         playerState.stepCompleted = true;
-        awardPlayerXp(50, false, true);
-        playerState.feedback = { ok: true, message: "Module completed! +50 XP earned." };
+        awardPlayerXp(xpAmt, false, true);
+        playerState.feedback = {
+          ok: true,
+          message: `${curStep?.kind === "rules" ? "Rules mastered!" : (curStep?.kind === "examples" ? "Examples reviewed!" : "Module completed!")} +${xpAmt} XP earned.`
+        };
         renderInteractivePlayer();
       }
       return;
@@ -4477,7 +5348,7 @@ function setupEvents() {
       return;
     }
 
-    // Unified Duolingo CHECK button for Multiple Choice, Fill in the Blank & Word Scramble
+    // Unified CHECK button for Multiple Choice, Fill in the Blank & Word Scramble
     if (e.target.closest("#btnDuoCheckStep") && !playerState.stepCompleted) {
       const step = playerState.steps[playerState.currentIndex];
       const type = step?.ex?.type || "";
@@ -4773,8 +5644,12 @@ function setupEvents() {
         level: selectedGeniusLesson?.level || "B1",
         program: selectedGeniusLesson?.program || "English Course",
         duration: selectedGeniusLesson?.duration || "45 min",
-        format: selectedGeniusLesson?.format || "Structured Lesson",
-        notes: selectedGeniusLesson?.notes || "",
+        format: selectedGeniusLesson?.format || "3-Stage Interactive Lesson",
+        notes: "",
+        rulesFormula: selectedGeniusLesson?.rulesFormula || "",
+        rulesText: selectedGeniusLesson?.rulesText || "",
+        examples: selectedGeniusLesson?.examples ? JSON.parse(JSON.stringify(selectedGeniusLesson.examples)) : [],
+        customSteps: selectedGeniusLesson?.customSteps ? JSON.parse(JSON.stringify(selectedGeniusLesson.customSteps)) : null,
         attachment: selectedGeniusLesson?.attachment ? JSON.parse(JSON.stringify(selectedGeniusLesson.attachment)) : null,
         video: selectedGeniusLesson?.video ? JSON.parse(JSON.stringify(selectedGeniusLesson.video)) : null,
         exercises: selectedGeniusLesson?.exercises ? JSON.parse(JSON.stringify(selectedGeniusLesson.exercises)) : [],
@@ -4798,132 +5673,14 @@ function setupEvents() {
     });
   }
 
-  // Course Designer handlers
-  function createNewCourseDraft() {
-    const newCourse = {
-      id: `crs-${Date.now()}`,
-      title: "New Custom Course",
-      level: "B1",
-      program: "General English",
-      theme: "indigo",
-      description: "",
-      lessons: [],
-      exercises: []
-    };
-    APP_STATE.genius_courses = APP_STATE.genius_courses || [];
-    APP_STATE.genius_courses.unshift(newCourse);
-    selectedGeniusCourse = newCourse;
-    saveWorkspaceState();
-    switchGeniusTab("courses");
-    renderGenius();
-    document.getElementById("courseTitleInput")?.focus();
-  }
-
-  const btnGeniusNewCourse = document.getElementById("btnGeniusNewCourse");
-  if (btnGeniusNewCourse) btnGeniusNewCourse.addEventListener("click", createNewCourseDraft);
-  const btnCourseCreateQuick = document.getElementById("btnCourseCreateQuick");
-  if (btnCourseCreateQuick) btnCourseCreateQuick.addEventListener("click", createNewCourseDraft);
-
-  const btnSaveCourse = document.getElementById("btnSaveCourse");
-  if (btnSaveCourse) {
-    btnSaveCourse.addEventListener("click", () => {
-      if (!selectedGeniusCourse) {
-        createNewCourseDraft();
-      }
-      selectedGeniusCourse.title = document.getElementById("courseTitleInput")?.value.trim() || "Untitled Course";
-      selectedGeniusCourse.level = document.getElementById("courseLevelSelect")?.value || "B1";
-      selectedGeniusCourse.program = document.getElementById("courseProgramInput")?.value.trim() || "English";
-      selectedGeniusCourse.description = document.getElementById("courseDescInput")?.value.trim() || "";
-      saveWorkspaceState();
-      renderGenius();
-      showToast(`Course "${selectedGeniusCourse.title}" saved!`, "success");
-    });
-  }
-
-  const btnDeleteCourse = document.getElementById("btnDeleteCourse");
-  if (btnDeleteCourse) {
-    btnDeleteCourse.addEventListener("click", () => {
-      if (!selectedGeniusCourse) return;
-      const title = selectedGeniusCourse.title;
-      APP_STATE.genius_courses = (APP_STATE.genius_courses || []).filter(c => c.id !== selectedGeniusCourse.id);
-      selectedGeniusCourse = APP_STATE.genius_courses[0] || null;
-      saveWorkspaceState();
-      renderGenius();
-      showToast(`Course "${title}" deleted.`, "success");
-    });
-  }
-
-  const btnAddLessonToCourse = document.getElementById("btnAddLessonToCourse");
-  if (btnAddLessonToCourse) {
-    btnAddLessonToCourse.addEventListener("click", () => {
-      if (!selectedGeniusCourse) {
-        showToast("Create or select a course first.", "error");
-        return;
-      }
-      const titleInput = document.getElementById("courseAddLessonTitle");
-      const durInput = document.getElementById("courseAddLessonDuration");
-      const notesInput = document.getElementById("courseAddLessonNotes");
-      const title = titleInput?.value.trim();
-      if (!title) {
-        showToast("Enter a module title to add to this course.", "error");
-        return;
-      }
-      selectedGeniusCourse.lessons = selectedGeniusCourse.lessons || [];
-      selectedGeniusCourse.lessons.push({
-        id: `cl-${Date.now()}`,
-        title,
-        duration: durInput?.value.trim() || "45 min",
-        notes: notesInput?.value.trim() || ""
-      });
-      if (titleInput) titleInput.value = "";
-      if (notesInput) notesInput.value = "";
-      saveWorkspaceState();
-      renderGenius();
-      showToast(`Module "${title}" added to course.`, "success");
-    });
-  }
-
-  const btnAddExToCourse = document.getElementById("btnAddExToCourse");
-  if (btnAddExToCourse) {
-    btnAddExToCourse.addEventListener("click", () => {
-      if (!selectedGeniusCourse) {
-        showToast("Create or select a course first.", "error");
-        return;
-      }
-      const type = document.getElementById("courseAddExType")?.value || "Multiple Choice";
-      const promptInput = document.getElementById("courseAddExPrompt");
-      const answerInput = document.getElementById("courseAddExAnswer");
-      const prompt = promptInput?.value.trim();
-      if (!prompt) {
-        showToast("Enter an activity question or prompt.", "error");
-        return;
-      }
-      selectedGeniusCourse.exercises = selectedGeniusCourse.exercises || [];
-      selectedGeniusCourse.exercises.push({
-        id: `ce-${Date.now()}`,
-        type,
-        prompt,
-        answer: answerInput?.value.trim() || ""
-      });
-      if (promptInput) promptInput.value = "";
-      if (answerInput) answerInput.value = "";
-      saveWorkspaceState();
-      renderGenius();
-      showToast("Interactive activity added to course!", "success");
-    });
-  }
-
+  // Course Library dispatch handler
   const btnSendWholeCourse = document.getElementById("btnSendWholeCourse");
   if (btnSendWholeCourse) {
     btnSendWholeCourse.addEventListener("click", () => {
       if (!selectedGeniusCourse) {
-        showToast("Select or create a course first.", "error");
+        showToast("Select a course from the Course Library first.", "error");
         return;
       }
-      selectedGeniusCourse.title = document.getElementById("courseTitleInput")?.value.trim() || selectedGeniusCourse.title;
-      selectedGeniusCourse.level = document.getElementById("courseLevelSelect")?.value || selectedGeniusCourse.level;
-      selectedGeniusCourse.program = document.getElementById("courseProgramInput")?.value.trim() || selectedGeniusCourse.program;
-      selectedGeniusCourse.description = document.getElementById("courseDescInput")?.value.trim() || selectedGeniusCourse.description;
 
       const learner = document.getElementById("courseSendStudentSelect")?.value || "All Learners";
       const dueDate = document.getElementById("courseSendDueDate")?.value.trim() || "Fri 20 Nov";
@@ -4966,7 +5723,7 @@ function setupEvents() {
     if (titleEl) titleEl.textContent = `${d.kind === "course" ? "Course" : "Lesson"}: ${d.title} (${d.learner})`;
     if (!bodyEl) return;
     const lessonsHtml = (d.lessons || []).length
-      ? `<h4 style="margin:12px 0 6px;">Modules</h4><ul style="padding-left:18px;margin:0;">${d.lessons.map(l => `<li><strong>${escapeHtml(l.title)}</strong> (${escapeHtml(l.duration || "45 min")})${l.notes ? ` — ${escapeHtml(l.notes)}` : ""}</li>`).join("")}</ul>`
+      ? `<h4 style="margin:12px 0 6px;">Modules</h4><ul style="padding-left:18px;margin:0;">${d.lessons.map(l => `<li><strong>${escapeHtml(l.title)}</strong> (${escapeHtml(l.duration || "45 min")})</li>`).join("")}</ul>`
       : "";
     const exHtml = (d.exercises || []).length
       ? `<h4 style="margin:14px 0 6px;">Interactive Activities</h4><ol style="padding-left:18px;margin:0;">${d.exercises.map(ex => `<li><span class="badge-pill sent">${escapeHtml(ex.type)}</span> <strong>${escapeHtml(ex.prompt)}</strong>${ex.answer ? `<div style="color:var(--admin-muted);font-size:12.5px;">Answer/Options: ${escapeHtml(ex.answer)}</div>` : ""}</li>`).join("")}</ol>`
@@ -4979,15 +5736,38 @@ function setupEvents() {
           zoomed: dispatchPreviewState.zoomed
         })
       : "";
+    const hasCustomSteps = Array.isArray(d.customSteps) && d.customSteps.length > 0;
+    const customStepsHtml = hasCustomSteps
+      ? d.customSteps.map((s, idx) => {
+          if (s.kind === "rules" && ((s.rulesFormula || "").trim() || (s.rulesText || "").trim())) {
+            return `<div style="margin-top:12px;"><h4 style="margin:0 0 6px;">Step ${idx + 1} · Rules &amp; Form</h4>${s.rulesFormula ? `<div class="duo-formula-pill">🧩 ${escapeHtml(s.rulesFormula)}</div>` : ""}${s.rulesText ? `<div class="duo-rule-card">${escapeHtml(s.rulesText)}</div>` : ""}</div>`;
+          }
+          if (s.kind === "examples" && ((s.examples || []).length || s.video)) {
+            const exmList = (s.examples || []).map((exm, i) => `<div class="duo-example-item"><div style="display:flex;align-items:flex-start;gap:10px;"><span class="duo-example-num">${i + 1}</span><div><div class="duo-example-sentence">${escapeHtml(exm.sentence)}</div>${exm.note ? `<div class="duo-example-note">${escapeHtml(exm.note)}</div>` : ""}</div></div></div>`).join("");
+            return `<div style="margin-top:12px;"><h4 style="margin:0 0 6px;">Step ${idx + 1} · Examples &amp; Video</h4>${exmList ? `<div class="duo-example-list">${exmList}</div>` : ""}${s.video ? renderLessonVideoHtml(s.video) : ""}</div>`;
+          }
+          if (s.kind === "exercises" && (s.exercises || []).length) {
+            return `<div style="margin-top:12px;"><h4 style="margin:0 0 6px;">Step ${idx + 1} · Interactive Activities</h4><ol style="padding-left:18px;margin:0;">${s.exercises.map(ex => `<li><span class="badge-pill sent">${escapeHtml(ex.type)}</span> <strong>${escapeHtml(ex.prompt)}</strong>${ex.answer ? `<div style="color:var(--admin-muted);font-size:12.5px;">Answer/Options: ${escapeHtml(ex.answer)}</div>` : ""}</li>`).join("")}</ol></div>`;
+          }
+          return "";
+        }).join("")
+      : "";
+    const rulesHtml = !hasCustomSteps && (d.rulesFormula || d.rulesText)
+      ? `<div style="margin-top:12px;"><h4 style="margin:0 0 6px;">Step 1 · Rules &amp; Form</h4>${d.rulesFormula ? `<div class="duo-formula-pill">🧩 ${escapeHtml(d.rulesFormula)}</div>` : ""}${d.rulesText ? `<div class="duo-rule-card">${escapeHtml(d.rulesText)}</div>` : ""}</div>`
+      : "";
+    const examplesHtml = !hasCustomSteps && Array.isArray(d.examples) && d.examples.length
+      ? `<div style="margin-top:12px;"><h4 style="margin:0 0 6px;">Step 2 · Examples</h4><div class="duo-example-list">${d.examples.map((exm, i) => `<div class="duo-example-item"><div style="display:flex;align-items:flex-start;gap:10px;"><span class="duo-example-num">${i + 1}</span><div><div class="duo-example-sentence">${escapeHtml(exm.sentence)}</div>${exm.note ? `<div class="duo-example-note">${escapeHtml(exm.note)}</div>` : ""}</div></div></div>`).join("")}</div></div>`
+      : "";
     bodyEl.innerHTML = `
       <div><strong>Learner:</strong> ${escapeHtml(d.learner)} · <strong>Level:</strong> ${escapeHtml(d.level || "B1")} · <strong>Due:</strong> ${escapeHtml(d.dueDate || "—")}</div>
       ${d.format ? `<div style="color:var(--admin-muted);margin-top:4px;">Format: ${escapeHtml(d.format)}</div>` : ""}
-      ${d.description ? `<p style="margin-top:8px;">${escapeHtml(d.description)}</p>` : ""}
-      ${d.notes ? `<p style="margin-top:8px;white-space:pre-line;">${escapeHtml(d.notes)}</p>` : ""}
-      ${videoHtml}
+      ${customStepsHtml}
+      ${rulesHtml}
+      ${examplesHtml}
+      ${!hasCustomSteps ? videoHtml : ""}
       ${attHtml}
       ${lessonsHtml}
-      ${exHtml}
+      ${!hasCustomSteps ? exHtml : ""}
     `;
   }
 
@@ -5045,19 +5825,40 @@ function setupEvents() {
     });
   }
 
-  function renderDraftVideoPreview() {
-    const previewEl = document.getElementById("newLessonVideoPreview");
-    const clearBtn = document.getElementById("btnClearLessonVideo");
-    if (!previewEl) return;
-    if (!draftLessonVideo) {
-      previewEl.innerHTML = "";
-      previewEl.style.display = "none";
-      if (clearBtn) clearBtn.hidden = true;
-      return;
+  function getOrCreateExamplesStep(targetStepId = null) {
+    if (targetStepId) {
+      const found = draftLessonSteps.find(s => s.id === targetStepId && s.kind === "examples");
+      if (found) return found;
     }
-    if (clearBtn) clearBtn.hidden = false;
-    previewEl.style.display = "block";
-    previewEl.innerHTML = renderLessonVideoHtml(draftLessonVideo);
+    let first = draftLessonSteps.find(s => s.kind === "examples");
+    if (!first) {
+      first = createEmptyBuilderStep("examples");
+      draftLessonSteps.push(first);
+      renderLessonBuilderSteps();
+    }
+    return first;
+  }
+
+  function updateStepVideoUi(step) {
+    if (!step) return;
+    const previewEl = document.querySelector(`[data-step-video-preview="${step.id}"]`);
+    const statusEl = document.querySelector(`[data-step-video-status="${step.id}"]`);
+    const clearBtn = document.querySelector(`[data-step-clear-video="${step.id}"]`);
+    if (statusEl) {
+      statusEl.textContent = step.videoStatus || "";
+      statusEl.style.display = step.videoStatus ? "block" : "none";
+    }
+    if (previewEl) {
+      if (step.video) {
+        previewEl.style.display = "block";
+        previewEl.innerHTML = renderLessonVideoHtml(step.video);
+      } else {
+        previewEl.innerHTML = "";
+        previewEl.style.display = "none";
+      }
+    }
+    if (clearBtn) clearBtn.hidden = !step.video;
+    updateDuoBuilderProgress();
   }
 
   function probeVideoDuration(blobUrl) {
@@ -5070,29 +5871,28 @@ function setupEvents() {
     });
   }
 
-  async function handleLessonVideoFile(file) {
+  async function handleLessonVideoFile(file, targetStepId = null) {
     if (!file || !file.type.startsWith("video/")) {
       showToast("Please select a valid video file (MP4, WebM, MOV).", "error");
       return;
     }
-    const statusEl = document.getElementById("newLessonVideoStatus");
+    const step = getOrCreateExamplesStep(targetStepId);
     const titleEl = document.getElementById("newLessonTitle");
-    const urlInput = document.getElementById("newLessonVideoUrl");
+    const urlInput = document.getElementById(`stepVideoUrl-${step.id}`);
+    step.videoUrlInput = "";
     if (urlInput) urlInput.value = "";
     if (titleEl && !titleEl.value.trim()) {
       titleEl.value = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
     }
-    if (statusEl) {
-      statusEl.style.display = "block";
-      statusEl.textContent = `Uploading "${file.name}" (${formatFileSizeMb(file.size)}) into lesson...`;
-    }
+    step.videoStatus = `Uploading "${file.name}" (${formatFileSizeMb(file.size)}) into lesson...`;
+    updateStepVideoUi(step);
 
     const mediaId = `vid-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     await saveMediaAsset(mediaId, file);
     const blobUrl = resolveMediaValue({ mediaId });
     const durationStr = await probeVideoDuration(blobUrl);
 
-    draftLessonVideo = {
+    step.video = {
       kind: "file",
       mediaId,
       name: file.name,
@@ -5100,86 +5900,38 @@ function setupEvents() {
       sizeStr: formatFileSizeMb(file.size),
       durationStr
     };
-
-    renderDraftVideoPreview();
-    if (statusEl) {
-      statusEl.textContent = `Ready! Video "${file.name}"${durationStr ? ` (${durationStr})` : ""} attached to this lesson.`;
-    }
+    step.videoStatus = `Ready! Video "${file.name}"${durationStr ? ` (${durationStr})` : ""} attached to this step.`;
+    updateStepVideoUi(step);
   }
 
-  function handleLessonVideoUrl(rawUrl) {
+  function handleLessonVideoUrl(rawUrl, targetStepId = null) {
+    const step = getOrCreateExamplesStep(targetStepId);
+    step.videoUrlInput = rawUrl || "";
     const trimmed = String(rawUrl || "").trim();
-    const statusEl = document.getElementById("newLessonVideoStatus");
-    const fileInput = document.getElementById("newLessonVideoInput");
+    const fileInput = document.getElementById(`stepVideoInput-${step.id}`);
     if (!trimmed) {
-      if (draftLessonVideo && draftLessonVideo.kind === "url") {
-        draftLessonVideo = null;
-        if (statusEl) { statusEl.textContent = ""; statusEl.style.display = "none"; }
-        renderDraftVideoPreview();
+      if (step.video && step.video.kind === "url") {
+        step.video = null;
+        step.videoStatus = "";
+        updateStepVideoUi(step);
       }
       return;
     }
     const parsed = parseExternalVideoUrl(trimmed);
     if (!parsed) {
-      if (statusEl) {
-        statusEl.style.display = "block";
-        statusEl.textContent = "Enter a valid http(s) YouTube, Vimeo, or MP4 video URL.";
-      }
+      step.videoStatus = "Enter a valid http(s) YouTube, Vimeo, or MP4 video URL.";
+      updateStepVideoUi(step);
       return;
     }
     if (fileInput) fileInput.value = "";
-    draftLessonVideo = {
+    step.video = {
       kind: "url",
       url: trimmed,
       label: parsed.label,
       name: parsed.label
     };
-    renderDraftVideoPreview();
-    if (statusEl) {
-      statusEl.style.display = "block";
-      statusEl.textContent = `${parsed.label} linked to this lesson.`;
-    }
-  }
-
-  // Insert an existing / imported Library Lesson into the selected Course (preserving faithful material, video & exercises)
-  const btnLinkLessonToCourse = document.getElementById("btnLinkLessonToCourse");
-  if (btnLinkLessonToCourse) {
-    btnLinkLessonToCourse.addEventListener("click", () => {
-      if (!selectedGeniusCourse) {
-        showToast("Create or select a course first.", "error");
-        return;
-      }
-      const lessonId = document.getElementById("courseLinkLessonSelect")?.value;
-      const libLesson = (APP_STATE.genius_lessons || []).find(l => l.id === lessonId);
-      if (!libLesson) {
-        showToast("Select a lesson from the Library first.", "error");
-        return;
-      }
-      selectedGeniusCourse.lessons = selectedGeniusCourse.lessons || [];
-      selectedGeniusCourse.lessons.push({
-        id: `cl-${Date.now()}`,
-        linkedLessonId: libLesson.id,
-        title: libLesson.title,
-        duration: libLesson.duration || "45 min",
-        notes: libLesson.notes || "",
-        attachment: libLesson.attachment ? JSON.parse(JSON.stringify(libLesson.attachment)) : null,
-        video: libLesson.video ? JSON.parse(JSON.stringify(libLesson.video)) : null
-      });
-      if (Array.isArray(libLesson.exercises) && libLesson.exercises.length) {
-        selectedGeniusCourse.exercises = selectedGeniusCourse.exercises || [];
-        libLesson.exercises.forEach((ex, i) => {
-          selectedGeniusCourse.exercises.push({
-            id: `ce-${Date.now()}-${i}`,
-            type: ex.type,
-            prompt: ex.prompt,
-            answer: ex.answer || ""
-          });
-        });
-      }
-      saveWorkspaceState();
-      renderGenius();
-      showToast(`Inserted "${libLesson.title}" (with original material) into course!`, "success");
-    });
+    step.videoStatus = `${parsed.label} linked to this step.`;
+    updateStepVideoUi(step);
   }
 
   // Faithful Lesson Importer (PDF -> high-res page frames, Images -> lossless/crisp pages, HTML -> sandboxed layout, Markdown -> rich blocks, JSON -> native lesson)
@@ -5285,7 +6037,8 @@ function setupEvents() {
     const levelEl = document.getElementById("newLessonLevel");
     const progEl = document.getElementById("newLessonProgram");
     const durEl = document.getElementById("newLessonDuration");
-    const notesEl = document.getElementById("newLessonNotes");
+    const formulaEl = document.getElementById("newLessonRulesFormula");
+    const rulesEl = document.getElementById("newLessonRulesText");
 
     const first = files[0];
     if (titleEl && !titleEl.value.trim()) {
@@ -5391,20 +6144,38 @@ function setupEvents() {
         if (progEl && parsed.program) progEl.value = parsed.program;
         if (durEl && parsed.duration) durEl.value = parsed.duration;
         if (formatEl && parsed.format) formatEl.value = parsed.format;
-        if (notesEl && parsed.notes) notesEl.value = parsed.notes;
-        if (Array.isArray(parsed.exercises)) {
-          draftLessonExercises = parsed.exercises.map((ex, i) => ({
-            id: ex.id || `lex-${Date.now()}-${i}`,
-            type: ex.type || "Multiple Choice",
-            prompt: ex.prompt || "",
-            answer: ex.answer || ""
-          }));
-          renderNewLessonExercisesDraft();
+        if (Array.isArray(parsed.customSteps) && parsed.customSteps.length) {
+          draftLessonSteps = JSON.parse(JSON.stringify(parsed.customSteps));
+        } else {
+          const rulesStep = createEmptyBuilderStep("rules");
+          rulesStep.rulesFormula = parsed.rulesFormula || "";
+          rulesStep.rulesText = parsed.rulesText || "";
+
+          const examplesStep = createEmptyBuilderStep("examples");
+          examplesStep.examples = Array.isArray(parsed.examples)
+            ? parsed.examples.map((exm, i) => ({
+                id: exm.id || `exm-${Date.now()}-${i}`,
+                sentence: exm.sentence || "",
+                note: exm.note || ""
+              })).filter(x => x.sentence)
+            : [];
+          examplesStep.video = parsed.video || null;
+
+          const exercisesStep = createEmptyBuilderStep("exercises");
+          exercisesStep.exercises = Array.isArray(parsed.exercises)
+            ? parsed.exercises.map((ex, i) => ({
+                id: ex.id || `lex-${Date.now()}-${i}`,
+                type: ex.type || "Multiple Choice",
+                prompt: ex.prompt || "",
+                answer: ex.answer || ""
+              }))
+            : [];
+
+          draftLessonSteps = [rulesStep, examplesStep, exercisesStep];
         }
         draftLessonAttachment = parsed.attachment || null;
-        draftLessonVideo = parsed.video || null;
         renderDraftImportPreview();
-        renderDraftVideoPreview();
+        renderLessonBuilderSteps();
         if (statusEl) {
           statusEl.style.display = "block";
           statusEl.textContent = `Structured lesson "${parsed.title || first.name}" imported faithfully!`;
@@ -5477,77 +6248,157 @@ function setupEvents() {
     });
   }
 
-  // Dedicated Video Upload & URL Link handlers inside Create Lesson Modal
-  const newLessonVideoInput = document.getElementById("newLessonVideoInput");
-  if (newLessonVideoInput) {
-    newLessonVideoInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (file) handleLessonVideoFile(file);
-    });
-  }
+  // Interactive Lesson Builder Steps Host: Live sync, Video Drop, Drag-and-Drop Reorder
+  const lessonBuilderStepsHost = document.getElementById("lessonBuilderStepsHost");
+  if (lessonBuilderStepsHost) {
+    let draggedStepId = null;
+    let lastPointerWasControl = false;
 
-  const newLessonVideoUrl = document.getElementById("newLessonVideoUrl");
-  if (newLessonVideoUrl) {
-    newLessonVideoUrl.addEventListener("input", (e) => {
-      handleLessonVideoUrl(e.target.value);
-    });
-  }
-
-  const newLessonVideoDropzone = document.getElementById("newLessonVideoDropzone");
-  if (newLessonVideoDropzone) {
-    ["dragenter", "dragover"].forEach(evt => {
-      newLessonVideoDropzone.addEventListener(evt, (e) => {
-        e.preventDefault();
-        newLessonVideoDropzone.classList.add("is-dragover");
+    const clearDropIndicators = () => {
+      lessonBuilderStepsHost.querySelectorAll("[data-builder-step-id]").forEach(el => {
+        el.classList.remove("is-dragging", "is-drop-before", "is-drop-after");
       });
+    };
+
+    lessonBuilderStepsHost.addEventListener("pointerdown", (e) => {
+      lastPointerWasControl = Boolean(e.target.closest("input, textarea, select, button, a, label, video"));
     });
-    ["dragleave", "drop"].forEach(evt => {
-      newLessonVideoDropzone.addEventListener(evt, (e) => {
+
+    lessonBuilderStepsHost.addEventListener("dragstart", (e) => {
+      if (lastPointerWasControl) {
         e.preventDefault();
-        newLessonVideoDropzone.classList.remove("is-dragover");
-      });
-    });
-    newLessonVideoDropzone.addEventListener("drop", (e) => {
-      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (file) handleLessonVideoFile(file);
-    });
-  }
-
-  const btnClearLessonVideo = document.getElementById("btnClearLessonVideo");
-  if (btnClearLessonVideo) {
-    btnClearLessonVideo.addEventListener("click", () => {
-      draftLessonVideo = null;
-      const vidInput = document.getElementById("newLessonVideoInput");
-      const vidUrl = document.getElementById("newLessonVideoUrl");
-      const vidStatus = document.getElementById("newLessonVideoStatus");
-      if (vidInput) vidInput.value = "";
-      if (vidUrl) vidUrl.value = "";
-      if (vidStatus) { vidStatus.textContent = ""; vidStatus.style.display = "none"; }
-      renderDraftVideoPreview();
-    });
-  }
-
-  // Create Lesson modal: add exercise to draft
-  const btnAddLessonEx = document.getElementById("btnAddLessonEx");
-  if (btnAddLessonEx) {
-    btnAddLessonEx.addEventListener("click", () => {
-      const type = document.getElementById("lessonExType")?.value || "Multiple Choice";
-      const promptEl = document.getElementById("lessonExPrompt");
-      const answerEl = document.getElementById("lessonExAnswer");
-      const prompt = promptEl?.value.trim();
-      if (!prompt) {
-        showToast("Enter an exercise question/prompt first.", "error");
         return;
       }
-      draftLessonExercises.push({
-        id: `lex-${Date.now()}`,
-        type,
-        prompt,
-        answer: answerEl?.value.trim() || ""
+      const card = e.target.closest("[data-builder-step-id]");
+      if (!card) return;
+      draggedStepId = card.dataset.builderStepId;
+      card.classList.add("is-dragging");
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", draggedStepId);
+      }
+    });
+
+    lessonBuilderStepsHost.addEventListener("dragover", (e) => {
+      const dropzone = e.target.closest("[data-step-video-dropzone]");
+      if (dropzone && e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) {
+        e.preventDefault();
+        dropzone.classList.add("is-dragover");
+        return;
+      }
+      if (!draggedStepId) return;
+      const targetCard = e.target.closest("[data-builder-step-id]");
+      if (!targetCard || targetCard.dataset.builderStepId === draggedStepId) return;
+      e.preventDefault();
+      lessonBuilderStepsHost.querySelectorAll("[data-builder-step-id]").forEach(el => {
+        el.classList.remove("is-drop-before", "is-drop-after");
       });
-      if (promptEl) promptEl.value = "";
-      if (answerEl) answerEl.value = "";
-      renderNewLessonExercisesDraft();
+      const rect = targetCard.getBoundingClientRect();
+      const placeAfter = e.clientY > rect.top + rect.height / 2;
+      targetCard.classList.add(placeAfter ? "is-drop-after" : "is-drop-before");
+    });
+
+    lessonBuilderStepsHost.addEventListener("dragleave", (e) => {
+      const dropzone = e.target.closest("[data-step-video-dropzone]");
+      if (dropzone && !dropzone.contains(e.relatedTarget)) {
+        dropzone.classList.remove("is-dragover");
+      }
+    });
+
+    lessonBuilderStepsHost.addEventListener("drop", (e) => {
+      const dropzone = e.target.closest("[data-step-video-dropzone]");
+      if (dropzone && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        e.preventDefault();
+        dropzone.classList.remove("is-dragover");
+        handleLessonVideoFile(e.dataTransfer.files[0], dropzone.dataset.stepVideoDropzone);
+        return;
+      }
+      if (!draggedStepId) return;
+      e.preventDefault();
+      const targetCard = e.target.closest("[data-builder-step-id]");
+      const targetStepId = targetCard?.dataset.builderStepId;
+      if (targetCard && targetStepId && targetStepId !== draggedStepId) {
+        const fromIdx = draftLessonSteps.findIndex(s => s.id === draggedStepId);
+        let toIdx = draftLessonSteps.findIndex(s => s.id === targetStepId);
+        if (fromIdx !== -1 && toIdx !== -1) {
+          const rect = targetCard.getBoundingClientRect();
+          const placeAfter = e.clientY > rect.top + rect.height / 2;
+          const [moved] = draftLessonSteps.splice(fromIdx, 1);
+          toIdx = draftLessonSteps.findIndex(s => s.id === targetStepId);
+          draftLessonSteps.splice(placeAfter ? toIdx + 1 : toIdx, 0, moved);
+          renderLessonBuilderSteps();
+          showToast("Step order updated.", "success");
+        }
+      }
+      draggedStepId = null;
+      clearDropIndicators();
+    });
+
+    lessonBuilderStepsHost.addEventListener("dragend", () => {
+      draggedStepId = null;
+      lastPointerWasControl = false;
+      clearDropIndicators();
+    });
+
+    lessonBuilderStepsHost.addEventListener("input", (e) => {
+      const formulaInput = e.target.closest("[data-step-formula]");
+      if (formulaInput) {
+        const step = draftLessonSteps.find(s => s.id === formulaInput.dataset.stepFormula);
+        if (step) {
+          step.rulesFormula = formulaInput.value;
+          updateDuoBuilderProgress();
+        }
+        return;
+      }
+
+      const rulesInput = e.target.closest("[data-step-rules]");
+      if (rulesInput) {
+        const step = draftLessonSteps.find(s => s.id === rulesInput.dataset.stepRules);
+        if (step) {
+          step.rulesText = rulesInput.value;
+          updateDuoBuilderProgress();
+        }
+        return;
+      }
+
+      const vidUrlInput = e.target.closest("[data-step-video-url]");
+      if (vidUrlInput) {
+        handleLessonVideoUrl(vidUrlInput.value, vidUrlInput.dataset.stepVideoUrl);
+        return;
+      }
+
+      const scrambleInput = e.target.closest("[data-step-scramble-input]");
+      if (scrambleInput) {
+        const sid = scrambleInput.dataset.stepScrambleInput;
+        const preview = document.getElementById(`stepScramblePreview-${sid}`);
+        if (preview) {
+          const words = scrambleInput.value.trim().split(/\s+/).filter(Boolean);
+          preview.innerHTML = words.length
+            ? words.map(w => `<span class="genius-word-chip" style="cursor:default;">${escapeHtml(w)}</span>`).join("")
+            : `<span style="font-size:12px;color:#94a3b8;">Type a sentence above to preview interactive tiles...</span>`;
+        }
+      }
+    });
+
+    lessonBuilderStepsHost.addEventListener("change", (e) => {
+      const vidInput = e.target.closest("[data-step-video-input]");
+      if (vidInput) {
+        const file = vidInput.files && vidInput.files[0];
+        if (file) handleLessonVideoFile(file, vidInput.dataset.stepVideoInput);
+      }
+    });
+  }
+
+  const titleHudInput = document.getElementById("newLessonTitle");
+  if (titleHudInput) {
+    titleHudInput.addEventListener("input", updateDuoBuilderProgress);
+  }
+
+  const btnResetLessonTemplate = document.getElementById("btnResetLessonTemplate");
+  if (btnResetLessonTemplate) {
+    btnResetLessonTemplate.addEventListener("click", () => {
+      resetNewLessonBuilderTemplate();
+      showToast("Empty lesson template reset.", "success");
     });
   }
 
@@ -5639,11 +6490,15 @@ function setupEvents() {
   if (formBookSession) {
     formBookSession.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (isTeacherMode()) return;
       const student = document.getElementById("sessionStudentName").value.trim();
       const prog = document.getElementById("sessionProgram").value.trim();
       const dateVal = document.getElementById("sessionDate").value;
       const time = document.getElementById("sessionTime").value.trim();
-      const teacher = document.getElementById("sessionTeacher").value.trim() || "Chihab";
+      const teacherSel = document.getElementById("sessionTeacher");
+      const selectedOpt = teacherSel?.selectedOptions?.[0];
+      const teacher = selectedOpt?.dataset?.teacherName || teacherSel?.value?.trim() || "Chihab";
+      const teacherEmail = (selectedOpt?.dataset?.teacherEmail || "").trim().toLowerCase();
 
       if (dateVal < TODAY_ISO) {
         showToast("Cannot book sessions on past dates. Booking is disabled for past dates.", "error");
@@ -5656,6 +6511,7 @@ function setupEvents() {
         student: student,
         program: prog,
         teacher: teacher,
+        teacherEmail: teacherEmail,
         status: "Confirmed",
         date: dateVal
       };
@@ -5666,7 +6522,8 @@ function setupEvents() {
       renderCurrentView();
       closeModal("modalBookSession");
       formBookSession.reset();
-      showToast(`Session booked for ${student} on ${dateVal} at ${time}.`, "success");
+      populateSessionTeacherSelects();
+      showToast(`Session booked for ${student} (${teacher}) on ${dateVal} at ${time}.`, "success");
     });
   }
 
@@ -5675,13 +6532,17 @@ function setupEvents() {
   if (formEditSession) {
     formEditSession.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!editingSessionContext) return;
+      if (isTeacherMode() || !editingSessionContext) return;
       const { id } = editingSessionContext;
       const newDate = document.getElementById("editSessionDate").value;
       const newStudent = document.getElementById("editSessionStudent").value.trim();
       const newProg = document.getElementById("editSessionProgram").value.trim();
       const newTime = document.getElementById("editSessionTime").value.trim();
       const newStatus = document.getElementById("editSessionStatus").value;
+      const teacherSel = document.getElementById("editSessionTeacher");
+      const selectedOpt = teacherSel?.selectedOptions?.[0];
+      const newTeacher = selectedOpt?.dataset?.teacherName || teacherSel?.value?.trim() || "Chihab";
+      const newTeacherEmail = (selectedOpt?.dataset?.teacherEmail || "").trim().toLowerCase();
 
       const found = findSessionAndBucket(id);
       if (found) {
@@ -5692,6 +6553,8 @@ function setupEvents() {
         session.time = newTime;
         session.status = newStatus;
         session.date = newDate;
+        session.teacher = newTeacher;
+        session.teacherEmail = newTeacherEmail;
 
         APP_STATE.kronos_week[newDate] = APP_STATE.kronos_week[newDate] || [];
         APP_STATE.kronos_week[newDate].push(session);
@@ -5708,7 +6571,7 @@ function setupEvents() {
   const btnModalDeleteSession = document.getElementById("btnModalDeleteSession");
   if (btnModalDeleteSession) {
     btnModalDeleteSession.addEventListener("click", () => {
-      if (!editingSessionContext) return;
+      if (isTeacherMode() || !editingSessionContext) return;
       const { id } = editingSessionContext;
       const found = findSessionAndBucket(id);
       if (found) {
@@ -5721,17 +6584,31 @@ function setupEvents() {
     });
   }
 
-  // Submit New Lesson (with Format, Notes & Exercises)
+  // Submit New Lesson (Ordered Custom Steps: Rules/Form, Examples/Video, Exercises)
   const formNewLesson = document.getElementById("formNewLesson");
   if (formNewLesson) {
     formNewLesson.addEventListener("submit", (e) => {
       e.preventDefault();
-      const format = document.getElementById("newLessonFormat")?.value || "Structured Lesson + Exercises";
+      const format = document.getElementById("newLessonFormat")?.value || "3-Stage Interactive Lesson";
       const title = document.getElementById("newLessonTitle").value.trim();
       const level = document.getElementById("newLessonLevel").value;
       const prog = document.getElementById("newLessonProgram").value.trim();
       const duration = document.getElementById("newLessonDuration").value.trim();
-      const notes = document.getElementById("newLessonNotes")?.value.trim() || "";
+
+      const customSteps = JSON.parse(JSON.stringify(draftLessonSteps));
+      const firstRules = customSteps.find(s => s.kind === "rules" && ((s.rulesFormula || "").trim() || (s.rulesText || "").trim()));
+      const allExamples = [];
+      let primaryVideo = null;
+      const allExercises = [];
+
+      customSteps.forEach(s => {
+        if (s.kind === "examples") {
+          if (Array.isArray(s.examples)) allExamples.push(...s.examples);
+          if (!primaryVideo && s.video) primaryVideo = s.video;
+        } else if (s.kind === "exercises" && Array.isArray(s.exercises)) {
+          allExercises.push(...s.exercises);
+        }
+      });
 
       const newLesson = {
         id: `les-${Date.now()}`,
@@ -5740,35 +6617,24 @@ function setupEvents() {
         level,
         program: prog,
         duration,
-        notes,
+        notes: "",
+        rulesFormula: firstRules?.rulesFormula?.trim() || "",
+        rulesText: firstRules?.rulesText?.trim() || "",
+        examples: allExamples,
+        customSteps,
         attachment: draftLessonAttachment ? JSON.parse(JSON.stringify(draftLessonAttachment)) : null,
-        video: draftLessonVideo ? JSON.parse(JSON.stringify(draftLessonVideo)) : null,
-        exercises: JSON.parse(JSON.stringify(draftLessonExercises))
+        video: primaryVideo,
+        exercises: allExercises
       };
 
       APP_STATE.genius_lessons.unshift(newLesson);
       selectedGeniusLesson = newLesson;
-      draftLessonExercises = [];
-      draftLessonAttachment = null;
-      draftLessonVideo = null;
-      draftPreviewState = { pageIdx: 0, zoomed: false };
       saveWorkspaceState();
       renderCurrentView();
       closeModal("modalNewLesson");
-      formNewLesson.reset();
-      const statusEl = document.getElementById("newLessonOcrStatus");
-      const vidStatus = document.getElementById("newLessonVideoStatus");
-      if (statusEl) { statusEl.textContent = ""; statusEl.style.display = "none"; }
-      if (vidStatus) { vidStatus.textContent = ""; vidStatus.style.display = "none"; }
-      renderDraftImportPreview();
-      renderDraftVideoPreview();
-      renderNewLessonExercisesDraft();
-      showToast(
-        newLesson.attachment || newLesson.video
-          ? `Lesson "${title}" saved with multimedia content!`
-          : `Lesson "${title}" (${newLesson.exercises.length} exercise(s)) added to library!`,
-        "success"
-      );
+      resetNewLessonBuilderTemplate();
+      launchInteractivePlayer("lesson", newLesson.id, true);
+      showToast(`Lesson "${title}" saved and ready in the Planner!`, "success");
     });
   }
 
@@ -5813,15 +6679,26 @@ function setupEvents() {
   // Sign out button
   if (signOutBtn) {
     signOutBtn.addEventListener("click", async () => {
-      if (supabase) {
-        await supabase.auth.signOut();
+      if (HAS_LOCAL_API) {
+        await fetch("api/auth/logout", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "X-Requested-With": "SPlusWorkspace" }
+        }).catch(() => null);
       }
-      window.location.href = "admin-login.html";
+      if (supabase) {
+        await supabase.auth.signOut().catch(() => null);
+      }
+      window.location.replace("admin-login.html");
     });
   }
+
+  setupTeacherManagementEvents();
+  setupIrisEvents();
 }
 
 function openModal(id) {
+  if (isTeacherMode() && id !== "modalLiveClassroomOverlay") return;
   const el = document.getElementById(id);
   if (el) el.hidden = false;
 }
@@ -5831,19 +6708,1016 @@ function closeModal(id) {
   if (el) el.hidden = true;
 }
 
-// Check Supabase Auth
-async function checkSupabaseAuth() {
-  if (!supabase) return;
-  try {
-    const { data: userRes } = await supabase.auth.getUser();
-    if (userRes && userRes.user) {
-      if (userEmailEl) userEmailEl.textContent = userRes.user.email;
-    } else {
-      if (userEmailEl) userEmailEl.textContent = "admin@splusacademy.com";
+function populateSessionTeacherSelects() {
+  if (isTeacherMode()) return;
+  const options = [
+    { value: "Chihab", name: "Chihab", email: "", label: "Chihab (Lead Teacher)" }
+  ];
+  const seen = new Set(["chihab"]);
+  (backendTeachers || []).forEach((t) => {
+    const email = String(t.email || "").trim().toLowerCase();
+    const name = String(t.fullName || "Teacher").trim();
+    const key = email || name.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    options.push({
+      value: email || name,
+      name,
+      email,
+      label: email ? `${name} (${email})` : name
+    });
+  });
+
+  ["sessionTeacher", "editSessionTeacher"].forEach((selectId) => {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    const prev = sel.value;
+    sel.innerHTML = options.map((opt) => (
+      `<option value="${escapeHtml(opt.value)}" data-teacher-name="${escapeHtml(opt.name)}" data-teacher-email="${escapeHtml(opt.email)}">${escapeHtml(opt.label)}</option>`
+    )).join("");
+    if (prev && options.some((o) => o.value === prev)) {
+      sel.value = prev;
     }
-  } catch (err) {
-    console.log("Supabase session check:", err);
+  });
+}
+
+function renderTeachers() {
+  if (isTeacherMode()) return;
+  const tbody = document.querySelector('[data-tbody="teachers_list"]');
+  if (!tbody) return;
+
+  if (!backendTeachers || backendTeachers.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--admin-muted);padding:24px;">No teacher accounts created yet. Use the form on the right to create a restricted teacher account.</td></tr>`;
+    return;
   }
+
+  tbody.innerHTML = backendTeachers.map((t) => `
+    <tr>
+      <td style="font-weight:650;">${escapeHtml(t.fullName || "Teacher")}</td>
+      <td>${escapeHtml(t.email || "—")}</td>
+      <td>${escapeHtml(t.specialization || "General English")}</td>
+      <td><span class="badge-pill sent">Own schedule only · No Era</span></td>
+      <td><span class="badge-pill confirmed">${escapeHtml(t.status || "Active")}</span></td>
+      <td>
+        <div class="table-actions-cell">
+          <button type="button" class="btn-xs btn-xs-danger" data-action="delete-teacher" data-id="${escapeHtml(t.id)}" data-source="${escapeHtml(t.source || "local")}">Remove</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+async function loadBackendTeachers() {
+  if (currentStaffRole !== "admin") return;
+  const merged = [];
+  const seenEmails = new Set();
+
+  if (supabase && currentSupabaseToken) {
+    try {
+      const resp = await fetch(`${config.url.replace(/\/$/, "")}/functions/v1/admin-users`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: config.publishableKey,
+          Authorization: `Bearer ${currentSupabaseToken}`
+        },
+        body: JSON.stringify({ action: "list-teachers" })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        (data.teachers || []).forEach((t) => {
+          const key = String(t.email || "").toLowerCase();
+          if (key) seenEmails.add(key);
+          merged.push({ ...t, source: "supabase" });
+        });
+      }
+    } catch {
+      // Edge function optional if not deployed yet
+    }
+  }
+
+  if (HAS_LOCAL_API) {
+    try {
+      const resp = await fetch("api/admin/teachers", {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: getStaffRequestHeaders()
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        (data.teachers || []).forEach((t) => {
+          const key = String(t.email || "").toLowerCase();
+          if (key && seenEmails.has(key)) {
+            const existing = merged.find((m) => String(m.email || "").toLowerCase() === key);
+            if (existing) existing.localId = t.id;
+            return;
+          }
+          if (key) seenEmails.add(key);
+          merged.push({ ...t, source: "local", localId: t.id });
+        });
+      }
+    } catch {
+      // Keep available teachers list
+    }
+  }
+
+  backendTeachers = merged;
+  populateSessionTeacherSelects();
+  renderTeachers();
+}
+
+function setupTeacherManagementEvents() {
+  const formCreate = document.getElementById("formCreateTeacher");
+  if (formCreate) {
+    formCreate.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (currentStaffRole !== "admin") {
+        showToast("Only administrators can create teacher accounts.", "error");
+        return;
+      }
+
+      const fullName = document.getElementById("teacherFullName")?.value.trim() || "";
+      const email = document.getElementById("teacherEmail")?.value.trim().toLowerCase() || "";
+      const specialization = document.getElementById("teacherSpecialization")?.value.trim() || "";
+      const password = document.getElementById("teacherPassword")?.value || "";
+      const submitBtn = document.getElementById("btnCreateTeacherSubmit");
+
+      if (fullName.length < 2) {
+        showToast("Enter the teacher's full name (at least 2 characters).", "error");
+        return;
+      }
+      if (password.length < 8) {
+        showToast("Teacher password must be at least 8 characters.", "error");
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        let created = false;
+        let lastError = "";
+
+        if (HAS_LOCAL_API) {
+          const resp = await fetch("api/admin/teachers", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: getStaffRequestHeaders({ "Content-Type": "application/json" }),
+            body: JSON.stringify({ fullName, email, specialization, password })
+          });
+          const payload = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            throw new Error(payload?.error || "Could not create teacher account.");
+          }
+          created = true;
+        }
+
+        if (supabase && currentSupabaseToken) {
+          const edgeResp = await fetch(`${config.url.replace(/\/$/, "")}/functions/v1/admin-users`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              apikey: config.publishableKey,
+              Authorization: `Bearer ${currentSupabaseToken}`
+            },
+            body: JSON.stringify({ action: "create-teacher", fullName, email, specialization, password })
+          }).catch(() => null);
+          if (edgeResp && edgeResp.ok) {
+            created = true;
+          } else if (!created && edgeResp) {
+            const errPayload = await edgeResp.json().catch(() => ({}));
+            lastError = errPayload?.error || "Could not create teacher account.";
+          }
+        }
+
+        if (!created) {
+          throw new Error(lastError || "Teacher creation service is not reachable.");
+        }
+
+        formCreate.reset();
+        await loadBackendTeachers();
+        showToast(`Teacher account created for ${fullName}. Access is limited to their own schedule only.`, "success");
+      } catch (err) {
+        showToast(err.message || "Failed to create teacher account.", "error");
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  }
+
+  document.getElementById("btnRefreshTeachers")?.addEventListener("click", () => {
+    loadBackendTeachers();
+  });
+
+  document.addEventListener("click", async (e) => {
+    const delBtn = e.target.closest('[data-action="delete-teacher"]');
+    if (!delBtn || currentStaffRole !== "admin") return;
+    e.stopPropagation();
+
+    const id = delBtn.dataset.id;
+    const source = delBtn.dataset.source || "local";
+    const matchedTeacher = (backendTeachers || []).find((t) => String(t.id) === String(id));
+    try {
+      if (source === "supabase" && supabase && currentSupabaseToken) {
+        const resp = await fetch(`${config.url.replace(/\/$/, "")}/functions/v1/admin-users`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: config.publishableKey,
+            Authorization: `Bearer ${currentSupabaseToken}`
+          },
+          body: JSON.stringify({ action: "delete-teacher", userId: id })
+        });
+        if (!resp.ok) {
+          const payload = await resp.json().catch(() => ({}));
+          throw new Error(payload?.error || "Could not remove teacher.");
+        }
+        if (HAS_LOCAL_API && matchedTeacher?.localId) {
+          await fetch(`api/admin/teachers/${encodeURIComponent(matchedTeacher.localId)}`, {
+            method: "DELETE",
+            credentials: "same-origin",
+            headers: getStaffRequestHeaders()
+          }).catch(() => null);
+        }
+      } else if (HAS_LOCAL_API) {
+        const resp = await fetch(`api/admin/teachers/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          credentials: "same-origin",
+          headers: getStaffRequestHeaders()
+        });
+        if (!resp.ok) {
+          const payload = await resp.json().catch(() => ({}));
+          throw new Error(payload?.error || "Could not remove teacher.");
+        }
+      }
+      await loadBackendTeachers();
+      showToast("Teacher account removed.", "success");
+    } catch (err) {
+      showToast(err.message || "Could not remove teacher.", "error");
+    }
+  });
+}
+
+function applyTeacherAccessRestrictions(teacherInfo) {
+  // Permanently remove all non-schedule / non-live-classroom / non-Iris panels (including Era invoices, Overview, Customers, etc.)
+  document.querySelectorAll('[data-admin-panel]:not([data-admin-panel="kronos"]):not([data-admin-panel="live_classroom"]):not([data-admin-panel="iris"])').forEach((panel) => {
+    panel.remove();
+  });
+  document.querySelectorAll('[data-nav-target]:not([data-nav-target="kronos"]):not([data-nav-target="live_classroom"]):not([data-nav-target="iris"])').forEach((btn) => {
+    btn.remove();
+  });
+  document.querySelectorAll(".admin-nav-group-title").forEach((el) => el.remove());
+
+  const kronosBtn = document.querySelector('[data-nav-target="kronos"]');
+  if (kronosBtn) {
+    kronosBtn.textContent = "My Schedule";
+    kronosBtn.classList.add("active");
+  }
+
+  const irisSubtitle = document.getElementById("irisSubtitle");
+  if (irisSubtitle) {
+    irisSubtitle.textContent = "Internal S+ Academy support guidelines & troubleshooting. Payment and invoice guides are restricted to administrators.";
+  }
+
+  // Remove invoice, billing, admin-creation, and session-editing controls/modals from DOM
+  [
+    "#modalNewInvoice",
+    "#modalArabicInvoice",
+    "#modalCustomer",
+    "#modalNewLesson",
+    "#modalBookSession",
+    "#modalEditSession",
+    "#modalDispatchPreview",
+    "#modalMaterialLightbox",
+    '[data-toggle-sample]',
+    '[data-modal-open="book_session"]',
+    "#btnApproveTimesheet"
+  ].forEach((selector) => {
+    document.querySelectorAll(selector).forEach((el) => el.remove());
+  });
+
+  // Scrub financial & admin data from in-memory state
+  APP_STATE.era_invoices = [];
+  APP_STATE.customers = [];
+  APP_STATE.booking_requests = [];
+  APP_STATE.student_applications = [];
+  APP_STATE.teacher_applications = [];
+  APP_STATE.newsletter_subscribers = [];
+  APP_STATE.notifications = [];
+
+  document.title = "My Schedule | S+ Academy";
+  if (userEmailEl) {
+    userEmailEl.textContent = `Teacher · ${teacherInfo?.fullName || teacherInfo?.email || "Account"}`;
+  }
+}
+
+// ============================================================
+// IRIS · CUSTOMER SUPPORT MODULE (ADMIN SIDEBAR)
+// ============================================================
+const IRIS_PLANNED_SCOPE = {
+  payment: {
+    audience: "Owner Only",
+    description: "How to handle unconfirmed bookings after payment, refund checks, and invoice or receipt questions (owner-only, with Stripe support planned later).",
+    note: "Below is the operational summary for your review. Once you're ready, we can add the full step-by-step flowcharts and copy-paste replies."
+  },
+  scheduling: {
+    audience: "Owner & Teachers",
+    description: "Helping students reschedule a lesson, handling missed classes, stepping in if a teacher is late, and clearing up time zone mix-ups.",
+    note: "Operational summary is ready below. Full step-by-step flowcharts will be added next."
+  },
+  lessons: {
+    audience: "Owner & Teachers",
+    description: "Helping students find assigned lessons, adjusting difficulty if a lesson feels too hard or easy, and handling teacher change requests.",
+    note: "Operational summary is ready below. Full step-by-step flowcharts will be added later."
+  },
+  technical: {
+    audience: "Owner & Teachers",
+    description: "Quick audio, video, and connection troubleshooting during live classes.",
+    note: "Operational summary is ready below. Full step-by-step flowcharts will be added later."
+  },
+  faq: {
+    audience: "Internal Draft (Unpublished)",
+    description: "20 to 30 short, friendly student questions and answers across Access, Payment, Scheduling, Lessons, and Technical.",
+    note: "Kept private here until you ask to publish it for students."
+  }
+};
+
+function extractIrisPendingGuidelines(overviewMd) {
+  const map = {};
+  const md = String(overviewMd || "");
+  const sectionMatch = md.match(/###\s+5\.\s+Baseline Guidelines[^\n]*\n([\s\S]*?)(?=\n---|$)/i);
+  const block = sectionMatch ? sectionMatch[1] : md;
+  const chunks = block.split(/\n(?=####\s+)/);
+  for (const chunk of chunks) {
+    const trimmed = chunk.trim();
+    if (!trimmed.startsWith("#### ")) continue;
+    const lines = trimmed.split("\n");
+    const headerMatch = lines[0].match(/^####\s+([a-z0-9_-]+)\s*·\s*(.+)$/);
+    if (!headerMatch) continue;
+    const slug = String(headerMatch[1] || "").trim().toLowerCase();
+    const heading = String(headerMatch[2] || "").trim();
+    const bullets = lines
+      .slice(1)
+      .map((l) => l.trim())
+      .filter((l) => l.startsWith("- "))
+      .map((l) => l.replace(/^-\s+/, "").trim());
+    if (slug && bullets.length) {
+      map[slug] = { heading, bullets };
+    }
+  }
+  return map;
+}
+
+function formatIrisInlineText(rawText) {
+  let safe = escapeHtml(String(rawText || ""));
+  safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  safe = safe.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  safe = safe.replace(/\*\*/g, "");
+  safe = safe.replace(/`([^`]+)`/g, "$1");
+  return safe;
+}
+
+function parseMermaidFlow(mermaidCode) {
+  const lines = String(mermaidCode || "").split("\n").map((l) => l.trim()).filter(Boolean);
+  const nodes = new Map();
+  const edges = [];
+
+  function registerNode(rawToken) {
+    const token = String(rawToken || "").trim();
+    if (!token) return null;
+    const squareMatch = token.match(/^([A-Za-z0-9_]+)\[([^\]]+)\]$/);
+    if (squareMatch) {
+      const id = squareMatch[1];
+      const label = squareMatch[2].trim();
+      const lower = label.toLowerCase();
+      let kind = "action";
+      if (lower.startsWith("problem:")) kind = "start";
+      else if (lower.startsWith("outcome:")) kind = "outcome";
+      nodes.set(id, { id, label, kind });
+      return id;
+    }
+    const diamondMatch = token.match(/^([A-Za-z0-9_]+)\{([^}]+)\}$/);
+    if (diamondMatch) {
+      const id = diamondMatch[1];
+      const label = diamondMatch[2].trim();
+      nodes.set(id, { id, label, kind: "decision" });
+      return id;
+    }
+    const plainMatch = token.match(/^([A-Za-z0-9_]+)$/);
+    if (plainMatch) {
+      const id = plainMatch[1];
+      if (!nodes.has(id)) {
+        nodes.set(id, { id, label: id, kind: "action" });
+      }
+      return id;
+    }
+    return null;
+  }
+
+  for (const line of lines) {
+    if (/^flowchart\b/i.test(line) || /^graph\b/i.test(line)) continue;
+    const arrowMatch = line.match(/^(.+?)\s*-->(?:\|([^|]+)\|)?\s*(.+)$/);
+    if (!arrowMatch) continue;
+    const fromId = registerNode(arrowMatch[1]);
+    const edgeLabel = (arrowMatch[2] || "").trim();
+    const toId = registerNode(arrowMatch[3]);
+    if (fromId && toId) {
+      edges.push({ from: fromId, label: edgeLabel, to: toId });
+    }
+  }
+
+  const nodeList = Array.from(nodes.values());
+  const outgoingMap = new Map();
+  edges.forEach((edge) => {
+    if (!outgoingMap.has(edge.from)) outgoingMap.set(edge.from, []);
+    outgoingMap.get(edge.from).push(edge);
+  });
+
+  if (nodeList.length > 0 && nodeList[0].kind === "action") {
+    nodeList[0].kind = "start";
+  }
+  nodeList.forEach((node) => {
+    if (node.kind === "action" && (!outgoingMap.has(node.id) || outgoingMap.get(node.id).length === 0)) {
+      node.kind = "outcome";
+    }
+  });
+
+  return { nodes, nodeList, outgoingMap };
+}
+
+function renderMermaidFlowHtml(mermaidCode, issueTitle) {
+  const { nodes, nodeList, outgoingMap } = parseMermaidFlow(mermaidCode);
+  if (!nodeList.length) {
+    return `<pre>${escapeHtml(mermaidCode)}</pre>`;
+  }
+
+  const nodesHtml = nodeList.map((node) => {
+    const cls = node.kind === "start"
+      ? "is-start"
+      : node.kind === "decision"
+        ? "is-decision"
+        : node.kind === "outcome"
+          ? "is-outcome"
+          : "";
+    const outEdges = outgoingMap.get(node.id) || [];
+    const branchesHtml = outEdges.length ? `
+      <div class="iris-flow-branches">
+        ${outEdges.map((edge) => {
+          const targetLabel = nodes.get(edge.to)?.label || edge.to;
+          const lowerLbl = edge.label.toLowerCase();
+          const badgeClass = lowerLbl === "yes" ? "is-yes" : lowerLbl === "no" ? "is-no" : "is-next";
+          const badgeText = edge.label ? edge.label : "Next";
+          return `
+            <span class="iris-flow-edge">
+              <span class="iris-edge-label ${badgeClass}">${escapeHtml(badgeText)}</span>
+              <span>&rarr; ${escapeHtml(targetLabel)}</span>
+            </span>
+          `;
+        }).join("")}
+      </div>
+    ` : "";
+
+    return `
+      <div class="iris-flow-node ${cls}">
+        <div>${node.kind === "decision" ? "&#9670; " : ""}${escapeHtml(node.label)}</div>
+        ${branchesHtml}
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <div class="iris-flow-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <strong style="font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:#475569;">Decision Flowchart · ${escapeHtml(issueTitle)}</strong>
+        <button type="button" class="btn-xs btn-xs-neutral" data-action="copy-iris-mermaid" data-mermaid="${escapeHtml(mermaidCode)}">Copy Mermaid</button>
+      </div>
+      <div class="iris-flow-list">${nodesHtml}</div>
+      <details class="iris-mermaid-details">
+        <summary style="cursor:pointer;color:#475569;font-weight:600;">View Mermaid diagram code</summary>
+        <pre>${escapeHtml(mermaidCode)}</pre>
+      </details>
+    </div>
+  `;
+}
+
+function renderIrisOverviewHtml(overviewGuide) {
+  const isTeacher = isTeacherMode();
+  const guideCards = (irisGuides || []).filter((g) => g.slug !== "overview");
+  const baselineMap = extractIrisPendingGuidelines(overviewGuide?.contentMd || "");
+
+  const indexCardsHtml = guideCards.map((g) => {
+    const planned = IRIS_PLANNED_SCOPE[g.slug] || {};
+    const baseline = baselineMap[g.slug];
+    let audience = g.audience === "admin_only" ? "Owner Only" : "Owner & Teachers";
+    let scope = planned.description || "Operational support guide.";
+    if (g.slug === "access") {
+      audience = "Owner & Teachers";
+      scope = "Student login failures, password resets, and missing Zoom / live classroom links.";
+    }
+    const statusBadge = g.ready
+      ? `<span class="badge-pill confirmed">Ready</span>`
+      : baseline
+        ? `<span class="badge-pill sent">Guideline Ready</span>`
+        : `<span class="badge-pill pending">Pending</span>`;
+
+    return `
+      <div class="iris-status-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong style="font-size:15px;color:var(--admin-text);">${escapeHtml(g.title)}</strong>
+          ${statusBadge}
+        </div>
+        <div style="font-size:12px;color:#4338ca;font-weight:650;">Audience: ${escapeHtml(audience)}</div>
+        <p style="margin:0;font-size:13px;color:#475569;line-height:1.5;flex:1;">${escapeHtml(scope)}</p>
+        <div style="margin-top:4px;">
+          <button type="button" class="btn-xs ${g.ready ? "btn-xs-primary" : "btn-xs-neutral"}" data-open-iris-slug="${escapeHtml(g.slug)}">
+            ${g.ready ? "Open guide" : "Read guideline"}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  return `
+    <div class="iris-notice-banner">
+      <strong>Iris Critical Rules (Staff-Only):</strong>
+      Iris lives exclusively inside this authenticated staff workspace and must never appear on public or student pages.
+      ${isTeacher
+        ? "Payment, refund, and invoice guides are restricted strictly to the academy Owner (admin) and hidden from teacher accounts."
+        : "Payment, refund, and invoice guides are enforced as Owner-only via server checks and Supabase RLS (teachers and students cannot access them)."}
+    </div>
+
+    <div class="iris-status-grid">
+      <div class="iris-status-card">
+        <strong style="font-size:15px;color:var(--admin-text);">Support Channels &amp; Response Targets</strong>
+        <div style="font-size:13px;color:#334155;line-height:1.55;">
+          <div><strong>Email:</strong> contact.englishcourse94@gmail.com</div>
+          <div><strong>WhatsApp / Phone:</strong> +212 718 613 036</div>
+          <div><strong>Standard SLA:</strong> Reply within <strong>24 hours</strong> (prioritize before/during live classes).</div>
+          <div><strong>Refund reviews:</strong> 3 business days review, 5–10 business days processing.</div>
+        </div>
+      </div>
+
+      <div class="iris-status-card">
+        <strong style="font-size:15px;color:var(--admin-text);">Iris Guide &amp; Flowchart Standards</strong>
+        <div style="font-size:13px;color:#334155;line-height:1.55;">
+          <div>1. Mermaid flowchart (6–12 boxes, diamond Yes/No checks) + plain-text steps.</div>
+          <div>2. Clear role on every step (<strong>Student</strong>, <strong>Teacher</strong>, or <strong>Owner</strong>).</div>
+          <div>3. Reference only existing S+ Academy pages &amp; modules.</div>
+          <div>4. Friendly ready-to-send reply strictly under 80 words matching site policies.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-card" style="padding:18px 20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+        <h3 style="margin:0;font-size:16px;font-weight:750;">Iris Support Guides</h3>
+        <span style="font-size:12.5px;color:var(--admin-muted);">Built one group at a time · Review ready sections first</span>
+      </div>
+      <div class="iris-status-grid" style="margin-bottom:0;">
+        ${indexCardsHtml}
+      </div>
+    </div>
+  `;
+}
+
+function renderIrisGuideIssuesHtml(guide) {
+  const md = String(guide.contentMd || "").trim();
+  const parts = md.split(/\n---\n/);
+  const headerPart = parts[0] || "";
+
+  const metaLines = headerPart
+    .split("\n")
+    .filter((l) => /^\*\*(Scope|Access Level|Support Contact|Target Response Time):\*\*/i.test(l.trim()))
+    .map((l) => `<div>${formatIrisInlineText(l.trim())}</div>`)
+    .join("");
+
+  const sectionChunks = md.split(/\n(?=##\s+\d+\.)/).slice(1);
+  if (!sectionChunks.length) {
+    return `<div class="admin-card"><pre style="white-space:pre-wrap;font-family:inherit;margin:0;">${escapeHtml(md)}</pre></div>`;
+  }
+
+  const issuesHtml = sectionChunks.map((chunk) => {
+    const lines = chunk.trim().split("\n");
+    const heading = (lines[0] || "").replace(/^##\s+/, "").trim();
+
+    const handledLine = lines.find((l) => /^\*\*Handled by:\*\*/i.test(l.trim())) || "";
+    const featuresLine = lines.find((l) => /^\*\*Platform features used:\*\*/i.test(l.trim())) || "";
+
+    const mermaidMatch = chunk.match(/```mermaid\s*\n([\s\S]*?)```/);
+    const mermaidCode = mermaidMatch ? mermaidMatch[1].trim() : "";
+
+    const stepsMatch = chunk.match(/###\s+Plain-Text Steps\s*\n([\s\S]*?)(?=\n###\s+|$)/i);
+    const stepsRaw = stepsMatch ? stepsMatch[1].trim() : "";
+    const stepItems = [];
+    stepsRaw.split("\n").forEach((line) => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      const topMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+      if (topMatch) {
+        stepItems.push({ text: topMatch[1], subs: [] });
+      } else if (trimmed.startsWith("-") && stepItems.length > 0) {
+        stepItems[stepItems.length - 1].subs.push(trimmed.replace(/^-\s+/, ""));
+      } else if (stepItems.length > 0) {
+        stepItems[stepItems.length - 1].text += " " + trimmed;
+      }
+    });
+
+    const stepsHtml = stepItems.map((item) => {
+      const subsHtml = item.subs.length
+        ? `<ul style="margin:6px 0 4px;padding-left:18px;">${item.subs.map((s) => `<li>${formatIrisInlineText(s)}</li>`).join("")}</ul>`
+        : "";
+      return `<li>${formatIrisInlineText(item.text)}${subsHtml}</li>`;
+    }).join("");
+
+    const replyMatch = chunk.match(/###\s+Ready-to-Send Reply[^\n]*\n([\s\S]*?)(?=\n---|\n##\s+|$)/i);
+    const replyRaw = replyMatch ? replyMatch[1].trim() : "";
+    const wordCountMatch = replyRaw.match(/\*\((\d+\s*words)\)\*/i);
+    const wordCountLabel = wordCountMatch ? wordCountMatch[1] : "";
+    const replyLines = replyRaw
+      .split("\n")
+      .filter((l) => !/^\*\(\d+\s*words\)\*$/i.test(l.trim()))
+      .map((l) => l.replace(/^>\s?/, ""));
+    const replyPlainText = replyLines
+      .join("\n")
+      .replace(/\*\*/g, "")
+      .replace(/`/g, "")
+      .trim();
+
+    return `
+      <article class="iris-issue-card">
+        <div class="iris-issue-header">
+          <div>
+            <h3 class="iris-issue-title">${escapeHtml(heading)}</h3>
+            <div class="iris-meta-row">
+              ${handledLine ? `<span class="iris-meta-pill">${formatIrisInlineText(handledLine)}</span>` : ""}
+              ${featuresLine ? `<span class="iris-meta-pill">${formatIrisInlineText(featuresLine)}</span>` : ""}
+            </div>
+          </div>
+        </div>
+
+        ${mermaidCode ? renderMermaidFlowHtml(mermaidCode, heading) : ""}
+
+        <div class="iris-columns-2">
+          <div class="iris-steps-box">
+            <h4>Plain-Text Steps</h4>
+            <ol>${stepsHtml}</ol>
+          </div>
+
+          <div class="iris-reply-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <h4 style="margin:0;">Ready-to-Send Reply ${wordCountLabel ? `<span style="font-weight:500;color:#64748b;">(${escapeHtml(wordCountLabel)})</span>` : ""}</h4>
+              <button type="button" class="btn-xs btn-xs-primary" data-action="copy-iris-reply" data-reply="${escapeHtml(replyPlainText)}">Copy Reply</button>
+            </div>
+            <blockquote class="iris-reply-quote">${formatIrisInlineText(replyPlainText)}</blockquote>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  return `
+    ${metaLines ? `<div class="iris-notice-banner">${metaLines}</div>` : ""}
+    ${issuesHtml}
+  `;
+}
+
+function renderIrisView() {
+  const tabsEl = document.getElementById("irisGuideTabs");
+  const mountEl = document.getElementById("irisContentMount");
+  if (!tabsEl || !mountEl) return;
+
+  const visibleGuides = (irisGuides || []).filter((g) => {
+    if (isTeacherMode() && (g.audience === "admin_only" || g.category === "payment")) {
+      return false;
+    }
+    return true;
+  });
+
+  if (!visibleGuides.length) {
+    tabsEl.innerHTML = "";
+    mountEl.innerHTML = `<div class="admin-card" style="color:var(--admin-muted);">Iris guides are not loaded yet. Click Refresh to reload.</div>`;
+    return;
+  }
+
+  if (!visibleGuides.some((g) => g.slug === activeIrisSlug)) {
+    activeIrisSlug = visibleGuides[0].slug;
+  }
+
+  tabsEl.innerHTML = visibleGuides.map((g) => {
+    const isActive = g.slug === activeIrisSlug;
+    let badgeHtml = "";
+    if (g.slug !== "overview") {
+      badgeHtml = g.ready
+        ? `<span class="iris-tab-badge">Ready</span>`
+        : `<span class="iris-tab-badge is-pending">Pending</span>`;
+    }
+    return `
+      <button type="button" class="iris-tab-btn${isActive ? " active" : ""}" role="tab" aria-selected="${isActive ? "true" : "false"}" data-iris-tab="${escapeHtml(g.slug)}">
+        <span>${escapeHtml(g.title)}</span>
+        ${badgeHtml}
+      </button>
+    `;
+  }).join("");
+
+  const selectedGuide = visibleGuides.find((g) => g.slug === activeIrisSlug) || visibleGuides[0];
+  if (selectedGuide.slug === "overview") {
+    mountEl.innerHTML = renderIrisOverviewHtml(selectedGuide);
+    return;
+  }
+
+  if (!selectedGuide.ready) {
+    const planned = IRIS_PLANNED_SCOPE[selectedGuide.slug] || {};
+    const overviewGuide = visibleGuides.find((g) => g.slug === "overview");
+    const baselineMap = extractIrisPendingGuidelines(overviewGuide?.contentMd || "");
+    const baseline = baselineMap[selectedGuide.slug];
+    const bulletsHtml = baseline && baseline.bullets.length
+      ? `
+        <div class="iris-steps-box" style="margin-top:14px;">
+          <h4>${escapeHtml(baseline.heading || `${selectedGuide.title} · Operational Guideline`)}</h4>
+          <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.6;color:#334155;">
+            ${baseline.bullets.map((b) => `<li style="margin-bottom:8px;">${formatIrisInlineText(b)}</li>`).join("")}
+          </ul>
+        </div>
+      `
+      : "";
+    mountEl.innerHTML = `
+      <div class="iris-issue-card">
+        <div class="iris-issue-header">
+          <div>
+            <h3 class="iris-issue-title">Iris · ${escapeHtml(selectedGuide.title)}</h3>
+            <div class="iris-meta-row">
+              <span class="iris-meta-pill"><strong>Audience:</strong> ${escapeHtml(planned.audience || "Staff")}</span>
+              <span class="iris-meta-pill"><strong>Status:</strong> ${baseline ? "Guideline ready · Flowcharts pending" : "Pending review"}</span>
+            </div>
+          </div>
+        </div>
+        <p style="margin:0 0 8px;font-size:14px;color:#334155;line-height:1.55;">${escapeHtml(planned.description || "This Iris support group is scheduled in the build order.")}</p>
+        <p style="margin:0;font-size:13px;color:#64748b;">${escapeHtml(planned.note || "Pending confirmation to draft full flowcharts.")}</p>
+        ${bulletsHtml}
+      </div>
+    `;
+    return;
+  }
+
+  mountEl.innerHTML = renderIrisGuideIssuesHtml(selectedGuide);
+}
+
+async function loadIrisGuides() {
+  if (!currentStaffRole) return;
+  let loaded = [];
+
+  if (HAS_LOCAL_API) {
+    try {
+      const resp = await fetch("api/iris/guides", {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: getStaffRequestHeaders()
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (Array.isArray(data?.guides)) {
+          loaded = data.guides;
+        }
+      }
+    } catch {
+      // Fallback below if running static without local API
+    }
+  }
+
+  if (!loaded.length && supabase && currentSupabaseToken) {
+    try {
+      const { data: rows } = await supabase
+        .from("iris_guides")
+        .select("slug, title, category, audience, content_md")
+        .order("sort_order", { ascending: true });
+      if (Array.isArray(rows) && rows.length > 0) {
+        loaded = rows.map((r) => ({
+          slug: r.slug,
+          title: r.title,
+          category: r.category,
+          audience: r.audience,
+          ready: Boolean(r.content_md && String(r.content_md).trim().length > 0),
+          contentMd: r.content_md || ""
+        }));
+      }
+    } catch {
+      // Table optional if migration hasn't been applied yet
+    }
+  }
+
+  if (isTeacherMode()) {
+    loaded = loaded.filter((g) => g.audience !== "admin_only" && g.category !== "payment");
+  }
+
+  irisGuides = loaded;
+  renderIrisView();
+}
+
+function setupIrisEvents() {
+  const refreshBtn = document.getElementById("btnRefreshIris");
+  if (refreshBtn) {
+    refreshBtn.addEventListener("click", async () => {
+      await loadIrisGuides();
+      showToast("Iris support guides refreshed.", "success");
+    });
+  }
+
+  const irisPanel = document.querySelector('[data-admin-panel="iris"]');
+  if (irisPanel) {
+    irisPanel.addEventListener("click", async (e) => {
+      const tabBtn = e.target.closest("[data-iris-tab]");
+      if (tabBtn) {
+        activeIrisSlug = tabBtn.dataset.irisTab || "overview";
+        renderIrisView();
+        return;
+      }
+
+      const openSlugBtn = e.target.closest("[data-open-iris-slug]");
+      if (openSlugBtn) {
+        activeIrisSlug = openSlugBtn.dataset.openIrisSlug || "overview";
+        renderIrisView();
+        return;
+      }
+
+      const copyReplyBtn = e.target.closest('[data-action="copy-iris-reply"]');
+      if (copyReplyBtn) {
+        const text = copyReplyBtn.dataset.reply || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("Ready-to-send reply copied to clipboard.", "success");
+        } catch {
+          showToast("Could not access clipboard. Please copy manually.", "error");
+        }
+        return;
+      }
+
+      const copyMermaidBtn = e.target.closest('[data-action="copy-iris-mermaid"]');
+      if (copyMermaidBtn) {
+        const code = copyMermaidBtn.dataset.mermaid || "";
+        try {
+          await navigator.clipboard.writeText(code);
+          showToast("Mermaid diagram syntax copied.", "success");
+        } catch {
+          showToast("Could not access clipboard. Please copy manually.", "error");
+        }
+      }
+    });
+  }
+}
+
+async function loadTeacherScopedSchedule(supabaseUserId = null) {
+  let scoped = {};
+
+  if (HAS_LOCAL_API) {
+    try {
+      const resp = await fetch("api/teacher/schedule", {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: getStaffRequestHeaders()
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data?.teacher) {
+          currentStaffUser = { ...currentStaffUser, ...data.teacher };
+        }
+        if (data?.kronos_week && typeof data.kronos_week === "object") {
+          scoped = data.kronos_week;
+        }
+      }
+    } catch {
+      // Continue to Supabase query if configured
+    }
+  }
+
+  if (supabase && supabaseUserId) {
+    try {
+      const { data: rows } = await supabase
+        .from("class_sessions")
+        .select("id, starts_at, ends_at, meeting_label, status, class_slots(title)")
+        .eq("teacher_id", supabaseUserId)
+        .order("starts_at", { ascending: true });
+
+      if (Array.isArray(rows)) {
+        rows.forEach((row) => {
+          const start = row.starts_at ? new Date(row.starts_at) : null;
+          if (!start || Number.isNaN(start.getTime())) return;
+          const dateISO = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, "0")}-${String(start.getDate()).padStart(2, "0")}`;
+          const timeStr = `${String(start.getHours()).padStart(2, "0")}:${String(start.getMinutes()).padStart(2, "0")}`;
+          scoped[dateISO] = scoped[dateISO] || [];
+          if (!scoped[dateISO].some((s) => s.id === row.id)) {
+            scoped[dateISO].push({
+              id: row.id,
+              time: timeStr,
+              student: row.meeting_label || "Class Session",
+              program: row.class_slots?.title || "English Class",
+              teacher: currentStaffUser?.fullName || "Teacher",
+              teacherEmail: currentStaffUser?.email || "",
+              status: row.status === "scheduled" ? "Confirmed" : String(row.status || "Confirmed"),
+              date: dateISO
+            });
+          }
+        });
+      }
+    } catch {
+      // Ignore if class_sessions query is unavailable
+    }
+  }
+
+  teacherScopedKronos = scoped;
+}
+
+function revealWorkspaceShell() {
+  document.body.classList.remove("admin-auth-pending");
+  const gate = document.getElementById("adminAuthGate");
+  if (gate) gate.remove();
+}
+
+// Verify Backend Auth & Role before revealing any panel
+async function verifyBackendAccess() {
+  let resolvedRole = null;
+  let resolvedUser = null;
+  let supabaseUserId = null;
+
+  if (supabase) {
+    try {
+      const { data: sessData } = await supabase.auth.getSession();
+      const session = sessData?.session || null;
+      if (session?.access_token) {
+        const { data: userRes } = await supabase.auth.getUser();
+        const user = userRes?.user || null;
+        if (user) {
+          const { data: roleRows } = await supabase
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", user.id);
+          const roleSet = new Set((roleRows || []).map((r) => r.role));
+          if (roleSet.has("admin")) {
+            resolvedRole = "admin";
+          } else if (roleSet.has("teacher")) {
+            resolvedRole = "teacher";
+          } else {
+            await supabase.auth.signOut().catch(() => null);
+          }
+
+          if (resolvedRole) {
+            currentSupabaseToken = session.access_token;
+            supabaseUserId = user.id;
+            resolvedUser = {
+              id: user.id,
+              email: String(user.email || "").toLowerCase(),
+              fullName: String(user.user_metadata?.full_name || user.email || ""),
+              specialization: String(user.user_metadata?.specialization || "")
+            };
+          }
+        }
+      }
+    } catch (err) {
+      console.log("Supabase session check:", err);
+    }
+  }
+
+  if (!resolvedRole && HAS_LOCAL_API) {
+    try {
+      const resp = await fetch("api/auth/session", {
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data?.authenticated && (data.role === "admin" || data.role === "teacher")) {
+          resolvedRole = data.role;
+          resolvedUser = data.user || null;
+        }
+      }
+    } catch {
+      // Handled by redirect below
+    }
+  }
+
+  if (!resolvedRole) {
+    window.location.replace("admin-login.html");
+    return false;
+  }
+
+  currentStaffRole = resolvedRole;
+  currentStaffUser = resolvedUser;
+
+  if (resolvedRole === "teacher") {
+    applyTeacherAccessRestrictions(resolvedUser);
+    await loadTeacherScopedSchedule(supabaseUserId);
+    await loadIrisGuides();
+    switchView("kronos");
+    revealWorkspaceShell();
+    return true;
+  }
+
+  if (userEmailEl) {
+    userEmailEl.textContent = resolvedUser?.email || "admin@splusacademy.com";
+  }
+  await syncAdminScheduleToServer();
+  await loadBackendTeachers();
+  await loadIrisGuides();
+  switchView(APP_STATE.active_nav || "overview");
+  revealWorkspaceShell();
+  return true;
 }
 
 // ============================================================
@@ -5898,6 +7772,13 @@ function acquireAdminLiveMediaSync() {
   });
 }
 
+function getLiveHostDisplayName() {
+  if (isTeacherMode()) {
+    return `${currentStaffUser?.fullName || "Teacher"} (Teacher)`;
+  }
+  return currentStaffUser?.fullName ? `${currentStaffUser.fullName}` : "Chihab (Teacher)";
+}
+
 async function openIntegratedLiveClassroom(opts = {}) {
   // Capture permissions synchronously inside click handler before any await
   const initialMediaPromise = acquireAdminLiveMediaSync();
@@ -5909,16 +7790,19 @@ async function openIntegratedLiveClassroom(opts = {}) {
   const lesson = opts.lesson || null;
   const waitingRoomEnabled = Boolean(opts.waitingRoomEnabled);
 
+  const resolvedHostName = getLiveHostDisplayName();
+
   if (!window.location.hostname.endsWith(".github.io")) {
     try {
       await fetch("api/live-rooms", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        headers: getStaffRequestHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({
           code,
           title,
           program,
-          hostName: "Chihab (Teacher)",
+          hostName: resolvedHostName,
           lesson,
           waitingRoomEnabled
         })
@@ -5942,7 +7826,7 @@ async function openIntegratedLiveClassroom(opts = {}) {
     const directUrl = new URL("live-classroom.html", window.location.href);
     directUrl.searchParams.set("room", rCode);
     directUrl.searchParams.set("role", "host");
-    directUrl.searchParams.set("name", "Chihab (Teacher)");
+    directUrl.searchParams.set("name", resolvedHostName);
     if (rTitle) directUrl.searchParams.set("title", rTitle);
     if (lesson?.id) directUrl.searchParams.set("lessonId", lesson.id);
     directBtn.href = directUrl.toString();
@@ -5958,7 +7842,9 @@ async function openIntegratedLiveClassroom(opts = {}) {
       await window.SPlusLiveClassroom.mount(mountEl, {
         room: code,
         role: "host",
-        name: "Chihab (Teacher)",
+        isStaffHost: true,
+        staffToken: currentSupabaseToken || "",
+        name: resolvedHostName,
         title,
         lessonId: lesson?.id || "",
         lesson,
@@ -6005,7 +7891,11 @@ async function renderLiveClassroomView() {
   try {
     let rooms = [];
     if (!window.location.hostname.endsWith(".github.io")) {
-      const resp = await fetch("api/live-rooms");
+      const resp = await fetch("api/live-rooms", {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: getStaffRequestHeaders()
+      });
       if (resp.ok) {
         const data = await resp.json();
         rooms = Array.isArray(data.rooms) ? data.rooms : [];
@@ -6014,6 +7904,11 @@ async function renderLiveClassroomView() {
       }
     } else {
       rooms = (await window.SPlusLiveClassroom?.fetchLobbyRooms?.()) || [];
+    }
+
+    if (isTeacherMode() && currentStaffUser?.email) {
+      const myEmail = String(currentStaffUser.email).trim().toLowerCase();
+      rooms = rooms.filter((r) => !r.hostEmail || String(r.hostEmail).trim().toLowerCase() === myEmail);
     }
 
     if (rooms.length === 0) {
@@ -6110,7 +8005,7 @@ function setupLiveClassroomEvents() {
         const directUrl = new URL("live-classroom.html", window.location.href);
         directUrl.searchParams.set("room", event.data.roomCode);
         directUrl.searchParams.set("role", "host");
-        directUrl.searchParams.set("name", "Chihab (Teacher)");
+        directUrl.searchParams.set("name", getLiveHostDisplayName());
         if (event.data.roomTitle) directUrl.searchParams.set("title", event.data.roomTitle);
         directBtn.href = directUrl.toString();
       }
@@ -6163,12 +8058,20 @@ function setupLiveClassroomEvents() {
       const code = endRoomBtn.dataset.liveRoomEnd;
       try {
         if (!window.location.hostname.endsWith(".github.io")) {
-          await fetch(`api/live-rooms/${encodeURIComponent(code)}`, { method: "DELETE" });
+          const resp = await fetch(`api/live-rooms/${encodeURIComponent(code)}`, {
+            method: "DELETE",
+            credentials: "same-origin",
+            headers: getStaffRequestHeaders()
+          });
+          if (!resp.ok) {
+            const payload = await resp.json().catch(() => ({}));
+            throw new Error(payload?.error || "Could not end classroom.");
+          }
         }
         showToast(`Classroom ${code} ended.`, "success");
         renderLiveClassroomView();
-      } catch {
-        showToast("Could not end classroom.", "error");
+      } catch (err) {
+        showToast(err.message || "Could not end classroom.", "error");
       }
     }
   });
@@ -6186,12 +8089,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   } catch (err) {
     console.error("Workspace setup error:", err);
   }
-  renderCurrentView();
-  checkSupabaseAuth();
+
+  const allowed = await verifyBackendAccess();
+  if (!allowed) return;
+
   setTimeout(scrollKronosToToday, 100);
-  await hydrateAllMediaAssets();
-  renderGenius();
-  if (activeGeniusTab === "player" && playerState.steps.length) {
-    renderInteractivePlayer();
+  if (!isTeacherMode()) {
+    await hydrateAllMediaAssets();
+    renderGenius();
+    if (activeGeniusTab === "player" && playerState.steps.length) {
+      renderInteractivePlayer();
+    }
   }
 });

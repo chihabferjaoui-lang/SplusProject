@@ -184,13 +184,13 @@
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
+      grid-template-columns: 1fr 1.04fr;
       align-items: center;
-      gap: 56px;
+      gap: 44px;
     }
 
     body.rtl .hero-grid {
-      grid-template-columns: 0.92fr 1.08fr;
+      grid-template-columns: 1.04fr 1fr;
     }
 
     .eyebrow {
@@ -243,6 +243,102 @@
       border-radius: 26px;
       box-shadow: var(--shadow);
       object-fit: cover;
+    }
+
+    .hero-video-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #d9deea;
+      border-radius: 26px;
+      padding: 12px;
+      box-shadow: 0 22px 46px rgba(15, 18, 48, 0.14);
+    }
+
+    .hero-video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #090d2a;
+    }
+
+    .hero-video-wrap video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      background: #090d2a;
+    }
+
+    .hero-video-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, rgba(9, 13, 42, 0.10) 0%, rgba(9, 13, 42, 0.45) 100%);
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      transition: opacity 0.22s ease, background 0.22s ease;
+    }
+
+    .hero-video-overlay:hover,
+    .hero-video-overlay:focus-visible {
+      background: linear-gradient(180deg, rgba(9, 13, 42, 0.18) 0%, rgba(9, 13, 42, 0.56) 100%);
+    }
+
+    .hero-video-overlay[hidden] {
+      display: none;
+    }
+
+    .hero-video-playbtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 14px 32px rgba(9, 13, 42, 0.34);
+      transition: transform 0.2s ease;
+    }
+
+    .hero-video-overlay:hover .hero-video-playbtn {
+      transform: scale(1.04);
+    }
+
+    .hero-video-playicon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--primary-2), var(--accent));
+      color: #ffffff;
+      flex: 0 0 auto;
+    }
+
+    .hero-video-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 10px 4px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .hero-video-caption strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    video::cue {
+      background-color: rgba(0, 0, 0, 0.86);
+      color: #ffffff;
+      text-shadow: none;
     }
 
     section {
@@ -951,41 +1047,8 @@
       }
     }
 
-    .lc-home-overlay[hidden] {
-      display: none !important;
-    }
-
-    .lc-home-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 120;
-      background: rgba(9, 13, 42, 0.9);
-      backdrop-filter: blur(8px);
-      display: flex;
-      flex-direction: column;
-    }
-
-    .lc-home-overlay-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 18px;
-      background: #0f172a;
-      color: #ffffff;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      flex-wrap: wrap;
-    }
-
-    .lc-home-overlay-mount {
-      flex: 1 1 auto;
-      min-height: 0;
-      width: 100%;
-      overflow: auto;
-    }
   </style>
   <link rel="stylesheet" href="css/blog-section.css">
-  <link rel="stylesheet" href="css/live-classroom.css?v=20261130a">
 </head>
 <body>
   <header class="topbar">
@@ -1029,13 +1092,43 @@
           <p class="sublead" data-i18n="hero.subtext">All programs are delivered live via Zoom, ensuring structured, interactive, and professional learning from anywhere.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="booking.html" data-i18n="hero.ctaPrimary">Apply Now</a>
-            <button type="button" class="btn btn-outline" id="btnZoomIntegration" data-zoom-integration data-i18n="hero.zoomBtn">Live Zoom Classroom</button>
             <a class="btn btn-outline" href="#programs" data-i18n="hero.ctaSecondary">Explore Programs</a>
             <a class="btn btn-outline" href="student-login.html" data-i18n="nav.studentLogin">Student Login</a>
           </div>
         </div>
         <div class="hero-media">
-          <img src="https://images.unsplash.com/photo-1571260899304-425eee4c7efc?auto=format&fit=crop&w=1200&q=80" alt="Students and teacher in an online English class" />
+          <div class="hero-video-card">
+            <div class="hero-video-wrap">
+              <video
+                id="heroLaunchVideo"
+                controls
+                playsinline
+                preload="metadata"
+                poster="assets/splus-academy-poster.jpg?v=20261202d"
+                aria-label="S+ English Academy interactive modules launch video"
+              >
+                <source src="assets/splus-academy-intro.mp4?v=20261202d" type="video/mp4" />
+                <track kind="captions" src="assets/splus-academy-captions.vtt?v=20261202d" srclang="en" label="English" default />
+              </video>
+              <button
+                type="button"
+                id="heroVideoOverlay"
+                class="hero-video-overlay"
+                aria-label="Play S+ Academy launch video"
+              >
+                <span class="hero-video-playbtn">
+                  <span class="hero-video-playicon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5l9.5 5.5L4 13.5V2.5z"/></svg>
+                  </span>
+                  <span data-i18n="hero.watchFilm">Watch Academy Intro (0:58)</span>
+                </span>
+              </button>
+            </div>
+            <div class="hero-video-caption">
+              <strong data-i18n="hero.videoCaption">Inside S+ Academy · Interactive Modules &amp; Live Coaching</strong>
+              <span data-i18n="hero.videoQuality">1080p HD</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1520,24 +1613,12 @@
     </a>
   </div>
 
-  <div id="homeLiveOverlay" class="lc-home-overlay" hidden>
-    <div class="lc-home-overlay-bar">
-      <strong>S+ Live Zoom Classroom</strong>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span id="homeLiveMediaStatus" style="font-size:13px;color:#cbd5e1;"></span>
-        <a href="live-classroom.html?room=SPLUS-LIVE&role=host" target="_blank" rel="noopener noreferrer" class="btn btn-outline" id="btnHomeLiveOpenDirect" style="padding:6px 12px;font-size:13px;border-color:rgba(255,255,255,0.35);color:#fff;">↗ Open Dedicated Tab</a>
-        <button type="button" class="btn btn-outline" id="btnCloseHomeLiveOverlay" style="padding:6px 12px;font-size:13px;border-color:rgba(255,255,255,0.35);color:#fff;">Close</button>
-      </div>
-    </div>
-    <div id="homeLiveMount" class="lc-home-overlay-mount lc-mount-host" aria-label="S+ Live Zoom Classroom"></div>
-  </div>
-
   <script>
     const translations = {
       en: {
         brandName: 'S+ Academy',
         nav: { home: 'Home', about: 'About', programs: 'Programs', blog: 'Blog', book: 'Book a Class', apply: 'Apply', studentLogin: 'Student Login', adminLogin: 'Admin Login', payments: 'Payments', test: 'Test Your Level' },
-        hero: { eyebrow: 'Elite Online English Academy', title: 'Master English with Authority & Confidence', text: 'An elite online English academy for ambitious students and professionals seeking fluency, confidence, and career advancement.', subtext: 'All programs are delivered live via Zoom, ensuring structured, interactive, and professional learning from anywhere.', ctaPrimary: 'Apply Now', ctaSecondary: 'Explore Programs', zoomBtn: 'Live Zoom Classroom' },
+        hero: { eyebrow: 'Elite Online English Academy', title: 'Master English with Authority & Confidence', text: 'An elite online English academy for ambitious students and professionals seeking fluency, confidence, and career advancement.', subtext: 'All programs are delivered live via Zoom, ensuring structured, interactive, and professional learning from anywhere.', ctaPrimary: 'Apply Now', ctaSecondary: 'Explore Programs', watchFilm: 'Watch Academy Intro (0:58)', videoCaption: 'Inside S+ Academy · Interactive Modules & Live Coaching', videoQuality: '1080p HD' },
         about: { eyebrow: 'About Our Academy', title: 'About S+ Academy', text: 'S+ Academy is a results-focused English academy designed for ambitious students and professionals who demand excellence.', b1: 'A results-focused English academy', b2: 'Designed for ambitious students & professionals', b3: 'Focused on fluency, confidence, and career advancement', b4: 'Delivering structured, interactive live sessions via Zoom', highlight: 'Comparable to a top-tier international online language academy.' },
         programs: {
           eyebrow: 'Premium Offerings', title: 'Premium Programs', text: 'Choose the program that aligns with your goals and embark on a transformative English learning journey.',
@@ -1635,7 +1716,7 @@
       fr: {
         brandName: 'S+ Academy',
         nav: { home: 'Accueil', about: 'À propos', programs: 'Programmes', blog: 'Blog', book: 'Réserver un cours', apply: 'Postuler', studentLogin: 'Connexion étudiant', adminLogin: 'Connexion administrateur', payments: 'Paiements', test: 'Tester votre niveau' },
-        hero: { eyebrow: 'Académie d’anglais en ligne premium', title: 'Maîtrisez l’anglais avec confiance et autorité', text: 'Une académie d’anglais en ligne premium pour les étudiants ambitieux et les professionnels souhaitant améliorer leur aisance, leur confiance et leur évolution de carrière.', subtext: 'Tous nos cours sont dispensés en direct via Zoom, garantissant un apprentissage structuré, interactif et professionnel depuis n’importe où.', ctaPrimary: 'S’inscrire maintenant', ctaSecondary: 'Découvrir les programmes', zoomBtn: 'Classe en direct Zoom' },
+        hero: { eyebrow: 'Académie d’anglais en ligne premium', title: 'Maîtrisez l’anglais avec confiance et autorité', text: 'Une académie d’anglais en ligne premium pour les étudiants ambitieux et les professionnels souhaitant améliorer leur aisance, leur confiance et leur évolution de carrière.', subtext: 'Tous nos cours sont dispensés en direct via Zoom, garantissant un apprentissage structuré, interactif et professionnel depuis n’importe où.', ctaPrimary: 'S’inscrire maintenant', ctaSecondary: 'Découvrir les programmes', watchFilm: 'Voir la présentation (0:58)', videoCaption: 'Découvrir S+ Academy · Modules interactifs et coaching', videoQuality: '1080p HD' },
         about: { eyebrow: 'À propos de notre académie', title: 'À propos de S+ Academy', text: 'S+ Academy est une académie d’anglais axée sur les résultats, conçue pour les étudiants ambitieux et les professionnels en quête d’excellence.', b1: 'Une académie d’anglais orientée résultats', b2: 'Conçue pour les étudiants ambitieux et les professionnels', b3: 'Axée sur l’aisance, la confiance et l’évolution de carrière', b4: 'Cours en direct via Zoom, structurés et interactifs', highlight: 'Comparable à une académie internationale de langue en ligne haut de gamme.' },
         programs: {
           eyebrow: 'Offres premium', title: 'Programmes Premium', text: 'Choisissez le programme qui correspond à vos objectifs et commencez une véritable transformation en anglais.',
@@ -1733,7 +1814,7 @@
       es: {
         brandName: 'S+ Academy',
         nav: { home: 'Inicio', about: 'Sobre nosotros', programs: 'Programas', blog: 'Blog', book: 'Reservar clase', apply: 'Aplicar', studentLogin: 'Acceso de estudiante', adminLogin: 'Acceso de administrador', payments: 'Pagos', test: 'Prueba tu nivel' },
-        hero: { eyebrow: 'Academia de inglés online premium', title: 'Domina el inglés con confianza y autoridad', text: 'Una academia de inglés online de alto nivel para estudiantes ambiciosos y profesionales que buscan fluidez, confianza y crecimiento profesional.', subtext: 'Todos los programas se imparten en directo a través de Zoom, con una experiencia estructurada, interactiva y profesional desde cualquier lugar.', ctaPrimary: 'Inscribirse ahora', ctaSecondary: 'Explorar programas', zoomBtn: 'Aula en vivo Zoom' },
+        hero: { eyebrow: 'Academia de inglés online premium', title: 'Domina el inglés con confianza y autoridad', text: 'Una academia de inglés online de alto nivel para estudiantes ambiciosos y profesionales que buscan fluidez, confianza y crecimiento profesional.', subtext: 'Todos los programas se imparten en directo a través de Zoom, con una experiencia estructurada, interactiva y profesional desde cualquier lugar.', ctaPrimary: 'Inscribirse ahora', ctaSecondary: 'Explorar programas', watchFilm: 'Ver video de presentación (0:58)', videoCaption: 'Dentro de S+ Academy · Módulos interactivos y coaching', videoQuality: '1080p HD' },
         about: { eyebrow: 'Sobre nuestra academia', title: 'Sobre S+ Academy', text: 'S+ Academy es una academia de inglés enfocada en resultados, diseñada para estudiantes ambiciosos y profesionales que buscan excelencia.', b1: 'Una academia de inglés orientada a resultados', b2: 'Diseñada para estudiantes ambiciosos y profesionales', b3: 'Enfocada en fluidez, confianza y crecimiento profesional', b4: 'Sesiones en vivo por Zoom, estructuradas e interactivas', highlight: 'Comparable a una academia internacional de idiomas en línea de primer nivel.' },
         programs: {
           eyebrow: 'Ofertas premium', title: 'Programas Premium', text: 'Elige el programa que mejor se adapte a tus objetivos y comienza una transformación real en inglés.',
@@ -1831,7 +1912,7 @@
       pt: {
         brandName: 'S+ Academy',
         nav: { home: 'Início', about: 'Sobre', programs: 'Programas', blog: 'Blog', book: 'Reservar aula', apply: 'Candidatar-se', studentLogin: 'Acesso do aluno', adminLogin: 'Acesso do administrador', payments: 'Pagamentos', test: 'Teste seu nível' },
-        hero: { eyebrow: 'Academia premium de inglês online', title: 'Domine o inglês com confiança e autoridade', text: 'Uma academia premium de inglês online para estudantes ambiciosos e profissionais que desejam melhorar sua fluência, confiança e crescimento profissional.', subtext: 'Todos os programas são realizados ao vivo via Zoom, garantindo um aprendizado estruturado, interativo e profissional de qualquer lugar.', ctaPrimary: 'Inscreva-se agora', ctaSecondary: 'Explorar programas', zoomBtn: 'Sala ao vivo Zoom' },
+        hero: { eyebrow: 'Academia premium de inglês online', title: 'Domine o inglês com confiança e autoridade', text: 'Uma academia premium de inglês online para estudantes ambiciosos e profissionais que desejam melhorar sua fluência, confiança e crescimento profissional.', subtext: 'Todos os programas são realizados ao vivo via Zoom, garantindo um aprendizado estruturado, interativo e profissional de qualquer lugar.', ctaPrimary: 'Inscreva-se agora', ctaSecondary: 'Explorar programas', watchFilm: 'Assistir apresentação (0:58)', videoCaption: 'Por dentro da S+ Academy · Módulos interativos e aulas ao vivo', videoQuality: '1080p HD' },
         about: { eyebrow: 'Sobre nossa academia', title: 'Sobre a S+ Academy', text: 'A S+ Academy é uma academia de inglês orientada para resultados, criada para estudantes ambiciosos e profissionais que buscam excelência.', b1: 'Uma academia de inglês orientada a resultados', b2: 'Feita para estudantes ambiciosos e profissionais', b3: 'Foco em fluência, confiança e crescimento profissional', b4: 'Aulas ao vivo via Zoom, estruturadas e interativas', highlight: 'Comparável a uma academia internacional de idiomas online de alto nível.' },
         programs: {
           eyebrow: 'Ofertas premium', title: 'Programas Premium', text: 'Escolha o programa que melhor se adapta aos seus objetivos e comece uma verdadeira transformação no inglês.',
@@ -1929,7 +2010,7 @@
       zh: {
         brandName: 'S+ Academy',
         nav: { home: '首页', about: '关于我们', programs: '课程', blog: '博客', book: '预约课程', apply: '申请', studentLogin: '学生登录', adminLogin: '管理员登录', payments: '支付', test: '测试水平' },
-        hero: { eyebrow: '高端在线英语学院', title: '自信而高效地掌握英语', text: '我们是一所高端在线英语学院，专为有抱负的学生和专业人士打造，帮助他们提升英语流利度、自信心，并推动职业发展。', subtext: '我们的所有课程都通过 Zoom 直播进行，确保您无论身在何处都能获得结构化、互动化且专业的学习体验。', ctaPrimary: '立即申请', ctaSecondary: '探索课程', zoomBtn: 'Zoom 直播课堂' },
+        hero: { eyebrow: '高端在线英语学院', title: '自信而高效地掌握英语', text: '我们是一所高端在线英语学院，专为有抱负的学生和专业人士打造，帮助他们提升英语流利度、自信心，并推动职业发展。', subtext: '我们的所有课程都通过 Zoom 直播进行，确保您无论身在何处都能获得结构化、互动化且专业的学习体验。', ctaPrimary: '立即申请', ctaSecondary: '探索课程', watchFilm: '观看学院介绍视频 (0:58)', videoCaption: '走进 S+ Academy · 互动学习模块与真人直播辅导', videoQuality: '1080p 高清' },
         about: { eyebrow: '关于我们的学院', title: '关于 S+ 英语学院', text: 'S+ 英语学院是一所以成果为导向的在线英语学院，专为有抱负的学生和专业人士打造，帮助他们提升英语能力，实现职业发展。', b1: '以成果为导向的英语学院', b2: '专为有抱负的学生和专业人士设计', b3: '专注提升英语流利度、自信心与职业发展', b4: '通过 Zoom 提供结构化、互动式直播课程', highlight: '可与国际顶级在线语言学院媲美。' },
         programs: {
           eyebrow: '精品课程', title: '高级课程', text: '选择符合您目标的课程，开启您的英语提升之旅。',
@@ -2027,7 +2108,7 @@
       ar: {
         brandName: 'أكاديمية +S',
         nav: { home: 'الرئيسية', about: 'من نحن', programs: 'البرامج', blog: 'المدونة', book: 'احجز درسًا', apply: 'التقديم', studentLogin: 'تسجيل دخول الطالب', adminLogin: 'تسجيل دخول المسؤول', payments: 'المدفوعات', test: 'اختبر مستواك' },
-        hero: { eyebrow: 'أكاديمية إنجليزية راقية عبر الإنترنت', title: 'أتقن اللغة الإنجليزية بثقة وإتقان', text: 'أكاديمية إنجليزية راقية عبر الإنترنت للطلاب الطموحين والمهنيين الذين يسعون إلى الطلاقة والثقة والتقدم المهني.', subtext: 'جميع برامجنا تُقدَّم مباشرة عبر Zoom، بما يضمن تعليمًا منظمًا وتفاعليًا واحترافيًا من أي مكان.', ctaPrimary: 'سجل الآن', ctaSecondary: 'استكشف البرامج', zoomBtn: 'الفصل المباشر عبر Zoom' },
+        hero: { eyebrow: 'أكاديمية إنجليزية راقية عبر الإنترنت', title: 'أتقن اللغة الإنجليزية بثقة وإتقان', text: 'أكاديمية إنجليزية راقية عبر الإنترنت للطلاب الطموحين والمهنيين الذين يسعون إلى الطلاقة والثقة والتقدم المهني.', subtext: 'جميع برامجنا تُقدَّم مباشرة عبر Zoom، بما يضمن تعليمًا منظمًا وتفاعليًا واحترافيًا من أي مكان.', ctaPrimary: 'سجل الآن', ctaSecondary: 'استكشف البرامج', watchFilm: 'شاهد الفيديو التعريفي (0:58)', videoCaption: 'داخل أكاديمية +S · وحدات تفاعلية وتدريب مباشر', videoQuality: '1080p HD' },
         about: { eyebrow: 'عن أكاديميتنا', title: 'عن أكاديمية +S', text: 'نحن لا نعلّم الكلمات فحسب، بل نعيد صياغة علاقتك باللغة. نؤمن أن الطلاقة ليست رفاهًا، بل ضرورة، وأن الثقة تُكتسب بالتدريب والممارسة.', b1: 'أكاديمية إنجليزية تركّز على النتائج', b2: 'مصممة للطلاب الطموحين والمهنيين', b3: 'تركيز على الطلاقة والثقة والتقدم الوظيفي', b4: 'جلسات مباشرة منظمة وتفاعلية عبر Zoom', highlight: 'تُضاهي أرقى الأكاديميات الدولية لتعليم اللغات عبر الإنترنت.' },
         programs: {
           eyebrow: 'البرامج المتميزة', title: 'برامجنا المتميزة', text: 'اختر البرنامج الذي ينسجم مع أهدافك وابدأ رحلتك التحولية لإتقان اللغة الإنجليزية.',
@@ -2302,103 +2383,22 @@
     document.getElementById('languageSelect').value = savedLang;
     applyTranslations(savedLang);
 
-    (function initZoomIntegrationButton() {
-      const zoomBtn = document.getElementById('btnZoomIntegration') || document.querySelector('[data-zoom-integration]');
-      const overlay = document.getElementById('homeLiveOverlay');
-      const mountEl = document.getElementById('homeLiveMount');
-      const statusEl = document.getElementById('homeLiveMediaStatus');
-      const directBtn = document.getElementById('btnHomeLiveOpenDirect');
-      const closeBtn = document.getElementById('btnCloseHomeLiveOverlay');
-      if (!zoomBtn) return;
-
-      const closeOverlay = () => {
-        window.SPlusLiveClassroom?.unmount?.();
-        if (overlay) overlay.hidden = true;
-      };
-      closeBtn?.addEventListener('click', closeOverlay);
-
-      const syncDirectLink = (roomCode, role) => {
-        if (!directBtn || !window.location.origin || window.location.origin === 'null') return;
-        const u = new URL('/', window.location.origin);
-        u.searchParams.set('classroom', '1');
-        u.searchParams.set('room', roomCode || 'SPLUS-LIVE');
-        u.searchParams.set('role', role === 'student' ? 'student' : 'host');
-        directBtn.href = u.toString();
-      };
-
-      const launchOverlay = async (opts = {}) => {
-        const roomCode = opts.room || 'SPLUS-LIVE';
-        const role = opts.role === 'student' ? 'student' : 'host';
-        syncDirectLink(roomCode, role);
-        let grantedStream = opts.initialStream || null;
-
-        if (overlay && mountEl && window.SPlusLiveClassroom?.mount) {
-          overlay.hidden = false;
-          try {
-            await window.SPlusLiveClassroom.mount(mountEl, {
-              room: roomCode,
-              role,
-              name: opts.name || (role === 'host' ? 'Teacher / Host' : 'Student'),
-              initialStream: grantedStream,
-              onClose: closeOverlay,
-              onRoomChange: ({ roomCode: nextCode }) => syncDirectLink(nextCode, role)
-            });
-          } catch {
-            if (grantedStream) {
-              grantedStream.getTracks().forEach(t => t.stop());
-            }
-            window.location.href = `live-classroom.html?room=${encodeURIComponent(roomCode)}&role=${role}`;
-          }
-        } else {
-          if (grantedStream) {
-            grantedStream.getTracks().forEach(t => t.stop());
-          }
-          window.location.href = `live-classroom.html?room=${encodeURIComponent(roomCode)}&role=${role}`;
-        }
-      };
-
-      zoomBtn.addEventListener('click', async () => {
-        let grantedStream = null;
-        let mediaError = null;
-
-        if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
-          try {
-            grantedStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-          } catch (err) {
-            mediaError = err;
-          }
-        } else {
-          mediaError = {
-            name: !window.isSecureContext || window.location.protocol === 'file:' ? 'InsecureContext' : 'NotSupportedError'
-          };
-        }
-
-        if (statusEl) {
-          statusEl.textContent = grantedStream
-            ? 'Camera & microphone allowed'
-            : `${mediaError?.name || 'MediaError'}: check camera & microphone permissions`;
-        }
-
-        launchOverlay({ room: 'SPLUS-LIVE', role: 'host', initialStream: grantedStream });
+    const heroVideo = document.getElementById('heroLaunchVideo');
+    const heroVideoOverlay = document.getElementById('heroVideoOverlay');
+    if (heroVideo && heroVideoOverlay) {
+      heroVideoOverlay.addEventListener('click', () => {
+        heroVideoOverlay.hidden = true;
+        heroVideo.play().catch(() => {});
       });
-
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('classroom') === '1') {
-        const startClassroom = () => launchOverlay({
-          room: params.get('room') || 'SPLUS-LIVE',
-          role: params.get('role') === 'student' ? 'student' : 'host',
-          name: params.get('name') || ''
-        });
-        if (window.SPlusLiveClassroom?.mount) {
-          startClassroom();
-        } else {
-          window.addEventListener('DOMContentLoaded', startClassroom, { once: true });
-        }
-      }
-    })();
+      heroVideo.addEventListener('play', () => {
+        heroVideoOverlay.hidden = true;
+      });
+      heroVideo.addEventListener('ended', () => {
+        heroVideoOverlay.hidden = false;
+      });
+    }
   </script>
 
-  <script src="js/live-classroom.js?v=20261130a" defer></script>
   <script type="module" src="js/newsletter.js"></script>
   <script src="js/blog.js" defer></script>
 </body>

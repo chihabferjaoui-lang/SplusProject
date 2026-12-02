@@ -438,6 +438,7 @@
         <a href="index.html#programs">Programs</a>
         <a href="booking.html" class="active">Book a Class</a>
         <a href="apply.html">Apply</a>
+        <a href="student-login.html">Student Login</a>
         <a href="test.html">Test Your Level</a>
       </nav>
       <a class="btn btn-primary" href="test.html">Test Your Level</a>
@@ -545,8 +546,10 @@
     </div>
   </footer>
 
+  <script src="js/supabase-config.js"></script>
   <script type="module">
-    import { submitPublicRequest } from "./js/public-submissions.js";
+    import { submitPublicRequest } from "./js/public-submissions.js?v=20261201a";
+    import { backendConfigured, getSignedInUser, getSupabaseClient } from "./js/supabase-client.js";
 
     const state = {
       program: null,
@@ -560,7 +563,8 @@
       name: null,
       email: null,
       phone: null,
-      reference: null
+      reference: null,
+      signedInUser: null
     };
 
     const programs = [
@@ -602,8 +606,8 @@
     function optionButtons(items) {
       return `<div class="option-grid">${items.map((item, idx) => `
         <button class="choice-btn" data-choice="${idx}">
-          <span>${item.label || item.name || item}</span>
-          ${(item.small || item.text || item.mad) ? `<small>${item.small || item.text || `${item.mad}${item.usd ? ` • ${item.usd}` : ''}`}</small>` : ''}
+          <span>${escapeHTML(item.label || item.name || item)}</span>
+          ${(item.small || item.text || item.mad) ? `<small>${escapeHTML(item.small || item.text || `${item.mad}${item.usd ? ` • ${item.usd}` : ''}`)}</small>` : ''}
         </button>`).join('')}</div>`;
     }
 
@@ -758,14 +762,111 @@ body{font-family:Arial,sans-serif;background:#f5f6fb;margin:0;padding:30px;color
       resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function startFlow() {
+    async function startFlow() {
       messages.innerHTML = '';
       interactiveArea.innerHTML = '';
       resultArea.innerHTML = '';
-      Object.assign(state, { program: null, priceMAD: null, priceUSD: null, date: null, dateISO: null, time: null, time24: null, name: null, email: null, phone: null, reference: null });
+      Object.assign(state, {
+        program: null,
+        priceMAD: null,
+        priceUSD: null,
+        date: null,
+        dateISO: null,
+        time: null,
+        time24: null,
+        name: null,
+        email: null,
+        phone: null,
+        reference: null,
+        signedInUser: null
+      });
       state.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Casablanca';
 
-      bot('Welcome to S+ Academy. I am here to help you find the right session. Let’s begin by choosing the program that best matches your goal.');
+      let verifiedUser = null;
+      if (backendConfigured) {
+        try {
+          const supabase = getSupabaseClient();
+          const user = await getSignedInUser(supabase);
+          if (user && user.email_confirmed_at) {
+            verifiedUser = user;
+          }
+        } catch {
+          verifiedUser = null;
+        }
+      }
+
+      if (verifiedUser) {
+        state.signedInUser = verifiedUser;
+        state.email = verifiedUser.email || null;
+        state.name = verifiedUser.user_metadata?.full_name || null;
+        bot(`Welcome back${state.name ? `, ${state.name}` : ''}! You are signed in with your verified account (${verifiedUser.email}). You can book directly from your student profile or right here.`);
+        setInteractive(`
+          <div class="picker-card">
+            <h4>Ready to book your class</h4>
+            <p class="helper-text" style="margin-top:0;">Choose whether to open booking inside your student profile or continue with the assistant below.</p>
+            <div class="action-row" style="margin-top:14px;">
+              <a class="btn btn-primary" href="student.html?book=1#book-class">Book in My Student Profile</a>
+              <button type="button" class="btn btn-outline" id="btnContinueVerifiedBooking">Continue Here</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('btnContinueVerifiedBooking').addEventListener('click', () => {
+          user('Continue booking here');
+          chooseProgram();
+        });
+        return;
+      }
+
+      bot('Welcome to S+ Academy! Before we book your class, do you already have an S+ Academy student account?');
+      setInteractive(`
+        <div class="option-grid">
+          <button type="button" class="choice-btn" id="btnHasAccountYes">
+            <span>Yes, I already have an account</span>
+            <small>Log in to book your session from your student profile</small>
+          </button>
+          <button type="button" class="choice-btn" id="btnHasAccountNo">
+            <span>No, I don’t have an account</span>
+            <small>Create a real account, verify your email code, and log in</small>
+          </button>
+        </div>
+      `);
+
+      document.getElementById('btnHasAccountYes').addEventListener('click', () => {
+        user('Yes, I have an account');
+        bot('Great! Sign in to your verified student account and we will take you straight to the booking section in your student profile.');
+        setInteractive(`
+          <div class="picker-card">
+            <h4>Sign in to book your class</h4>
+            <p class="helper-text" style="margin-top:0;">Once you log in, you can submit and track your class bookings directly from your student profile.</p>
+            <div class="action-row" style="margin-top:14px;">
+              <a class="btn btn-primary" href="student-login.html?next=booking">Sign In &amp; Open Student Booking</a>
+              <button type="button" class="btn btn-outline" id="btnAccountBackStart">Back</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('btnAccountBackStart').addEventListener('click', startFlow);
+      });
+
+      document.getElementById('btnHasAccountNo').addEventListener('click', () => {
+        user('No, I don’t have an account');
+        bot('To book a class, please create an S+ Academy student account using a real email address. We will send a verification code to confirm your email, and once you log in you can book your class directly from your student profile.');
+        setInteractive(`
+          <div class="picker-card">
+            <h4>Create your student account &amp; log in</h4>
+            <p class="helper-text" style="margin-top:0;">1. Enter your name, real email, and password.<br>2. Enter the verification code sent to your inbox.<br>3. Log in and book your session inside your student profile.</p>
+            <div class="action-row" style="margin-top:14px;">
+              <a class="btn btn-primary" href="student-login.html?mode=signup&next=booking">Create Account &amp; Verify Email</a>
+              <a class="btn btn-outline" href="student-login.html?next=booking">Already created? Sign In</a>
+              <button type="button" class="btn btn-outline" id="btnNoAccountBackStart">Back</button>
+            </div>
+          </div>
+        `);
+        document.getElementById('btnNoAccountBackStart').addEventListener('click', startFlow);
+      });
+    }
+
+    function chooseProgram() {
+      bot('Let’s choose the program that best matches your goal.');
       setInteractive(optionButtons(programs));
       interactiveArea.querySelectorAll('[data-choice]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -832,17 +933,21 @@ body{font-family:Arial,sans-serif;background:#f5f6fb;margin:0;padding:30px;color
       bot('Please review your booking details below. If everything looks correct, confirm to continue.');
       setInteractive(`
         <div class="summary">
-          <div><strong>Program:</strong> ${state.program}</div>
-          <div><strong>Price:</strong> ${state.priceMAD} ${state.priceUSD ? `(${state.priceUSD})` : ''}</div>
-          <div><strong>Date:</strong> ${state.date}</div>
-          <div><strong>Time:</strong> ${state.time}</div>
+          <div><strong>Program:</strong> ${escapeHTML(state.program)}</div>
+          <div><strong>Price:</strong> ${escapeHTML(state.priceMAD)} ${state.priceUSD ? `(${escapeHTML(state.priceUSD)})` : ''}</div>
+          <div><strong>Date:</strong> ${escapeHTML(state.date)}</div>
+          <div><strong>Time:</strong> ${escapeHTML(state.time)}</div>
         </div>
         <div style="height:14px"></div>
         ${actionButtons()}
       `);
       document.getElementById('confirmBtn').addEventListener('click', () => {
         user('Confirm');
-        collectName();
+        if (state.name && state.email) {
+          collectPhone();
+        } else {
+          collectName();
+        }
       });
       document.getElementById('restartBtn').addEventListener('click', () => {
         user('Start Over');
@@ -854,7 +959,7 @@ body{font-family:Arial,sans-serif;background:#f5f6fb;margin:0;padding:30px;color
       bot('To generate your PDF confirmation, please enter your full name.');
       setInteractive(`
         <div class="label">Full name</div>
-        <input class="inline-input" id="nameInput" placeholder="Your full name" />
+        <input class="inline-input" id="nameInput" placeholder="Your full name" value="${escapeHTML(state.name || '')}" />
         <div style="height:14px"></div>
         <button class="btn btn-primary" id="nameNext">Continue</button>
       `);
@@ -863,15 +968,19 @@ body{font-family:Arial,sans-serif;background:#f5f6fb;margin:0;padding:30px;color
         if (!value) return alert('Please enter your full name.');
         state.name = value;
         user(value);
-        collectEmail();
+        if (state.email) {
+          collectPhone();
+        } else {
+          collectEmail();
+        }
       });
     }
 
     function collectEmail() {
-      bot('Please enter your email address.');
+      bot('Please enter your verified account email address.');
       setInteractive(`
         <div class="label">Email address</div>
-        <input class="inline-input" id="emailInput" type="email" placeholder="name@example.com" />
+        <input class="inline-input" id="emailInput" type="email" placeholder="name@example.com" value="${escapeHTML(state.email || '')}" />
         <div style="height:14px"></div>
         <button class="btn btn-primary" id="emailNext">Continue</button>
       `);

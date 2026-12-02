@@ -25,7 +25,7 @@
         <div class="lc-room-pill">
           <span>Room</span>
           <strong id="grRoomCodeBadge">SPLUS-LIVE</strong>
-          <button type="button" class="lc-icon-chip" id="btnCopyPrejoinLink" title="Copy Student Invite Link">Copy Invite</button>
+          <button type="button" class="lc-icon-chip" id="btnCopyPrejoinLink" title="Copy Student Invite Link" hidden>Copy Invite</button>
         </div>
       </div>
 
@@ -78,22 +78,22 @@
 
           <label class="lc-field">
             <span>Your display name</span>
-            <input type="text" id="inputDisplayName" class="lc-input" placeholder="e.g. Chihab (Teacher) or Sara B." maxlength="60">
+            <input type="text" id="inputDisplayName" class="lc-input" placeholder="e.g. Sara B." maxlength="60">
           </label>
 
-          <label class="lc-field">
+          <label class="lc-field" id="selectRoleWrap" hidden>
             <span>Join as</span>
             <select id="selectRole" class="lc-select">
-              <option value="host">Teacher / Host (Full Classroom Controls)</option>
-              <option value="student">Student / Learner</option>
+              <option value="student" selected>Student / Learner</option>
+              <option value="host" id="roleOptionHost" hidden>Teacher / Host (Full Classroom Controls)</option>
             </select>
           </label>
 
           <div class="lc-field" id="grCustomCodeWrap">
             <label for="inputRoomCode">Room code</label>
             <div class="lc-code-row">
-              <input type="text" id="inputRoomCode" class="lc-input" placeholder="SPLUS-LIVE" maxlength="24">
-              <button type="button" class="lc-btn-ghost lc-btn-randomize" id="btnRandomizeRoomCode" title="Generate new random room code">🎲 Randomize</button>
+              <input type="text" id="inputRoomCode" class="lc-input" placeholder="Enter code from your teacher" maxlength="24">
+              <button type="button" class="lc-btn-ghost lc-btn-randomize" id="btnRandomizeRoomCode" title="Generate new random room code" hidden>🎲 Randomize</button>
             </div>
           </div>
 
@@ -414,6 +414,6 @@
   <div id="lcToast" class="lc-toast" role="status" aria-live="polite" hidden></div>
 
   <script src="js/supabase-config.js"></script>
-  <script src="js/live-classroom.js?v=20261130b"></script>
+  <script src="js/live-classroom.js?v=20261202"></script>
 </body>
 </html>

@@ -60,14 +60,25 @@ export async function getSignedInUser(supabase) {
   return data.user;
 }
 
-export async function hasAdminRole(supabase, userId) {
+export async function getUserRoles(supabase, userId) {
   const { data, error } = await supabase
     .from("user_roles")
     .select("role")
-    .eq("user_id", userId)
-    .eq("role", "admin")
-    .maybeSingle();
+    .eq("user_id", userId);
 
   if (error) throw error;
-  return Boolean(data);
+  return Array.isArray(data) ? data.map((row) => row.role) : [];
 }
+
+export async function getStaffRole(supabase, userId) {
+  const roles = await getUserRoles(supabase, userId);
+  if (roles.includes("admin")) return "admin";
+  if (roles.includes("teacher")) return "teacher";
+  return null;
+}
+
+export async function hasAdminRole(supabase, userId) {
+  const roles = await getUserRoles(supabase, userId);
+  return roles.includes("admin");
+}
+

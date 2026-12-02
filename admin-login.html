@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Authorized S+ Academy administrator sign-in.">
-  <title>Admin Login | S+ Academy</title>
+  <meta name="description" content="Authorized S+ Academy staff and teacher sign-in.">
+  <title>Staff &amp; Teacher Login | S+ Academy</title>
   <link rel="stylesheet" href="css/portal.css">
 </head>
 <body data-login-role="admin">
@@ -22,35 +22,53 @@
 
   <main class="portal-shell">
     <section class="portal-card auth-card" aria-labelledby="admin-login-title">
-      <p class="portal-note">S+ Academy administrator account</p>
-      <h1 class="portal-heading" id="admin-login-title">Administrator login</h1>
-      <p class="portal-subtitle">Sign in with the administrator account assigned by the academy owner.</p>
+      <p class="portal-note">S+ Academy Staff &amp; Teacher Workspace</p>
+      <h1 class="portal-heading" id="admin-login-title">Staff &amp; Teacher Sign-In</h1>
+      <p class="portal-subtitle">Sign in only. Teacher accounts are created exclusively by the administrator inside the backend.</p>
       <div class="portal-message" data-auth-message role="status" aria-live="polite">Connecting to the secure account service…</div>
+
+      <section data-admin-claim hidden style="margin-bottom: 18px; padding: 14px 16px; border: 1px solid #c7d2fe; background: #eef2ff; border-radius: 12px;">
+        <h2 style="margin: 0 0 6px; font-size: 16px; color: #1e1b4b;">Owner Administrator Access Setup</h2>
+        <p class="portal-note" style="margin: 0 0 12px;">One-time setup for the academy owner to sign into the backend. Teachers cannot use this form and cannot create accounts on the front end.</p>
+        <form class="auth-form" data-claim-form>
+          <label>Owner full name
+            <input name="fullName" type="text" autocomplete="name" minlength="2" maxlength="120" placeholder="e.g. Chihab" required>
+          </label>
+          <label>Administrator email
+            <input name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@yourdomain.com" required>
+          </label>
+          <label>Create administrator password (min. 8 characters)
+            <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+          </label>
+          <button type="submit">Claim owner administrator account</button>
+        </form>
+      </section>
+
       <form class="auth-form" data-login-form>
-        <label>Administrator email
+        <label>Staff or teacher email
           <input name="email" type="email" autocomplete="username" maxlength="254" required>
         </label>
         <label>Password
           <input name="password" type="password" autocomplete="current-password" required>
         </label>
-        <button type="submit" disabled>Sign in to admin workspace</button>
+        <button type="submit" disabled>Sign in to workspace</button>
         <button type="button" class="portal-link-button" data-show-reset>Forgot your password?</button>
       </form>
       <form class="auth-form" data-reset-form hidden>
-        <h2>Reset your administrator password</h2>
-        <p class="portal-note">We’ll email a secure reset link to the registered administrator address.</p>
-        <label>Administrator email
+        <h2>Reset your password</h2>
+        <p class="portal-note">Administrators can request a reset email; teachers should contact the academy administrator to update credentials.</p>
+        <label>Account email
           <input name="email" type="email" autocomplete="username" maxlength="254" required>
         </label>
         <div data-reset-captcha></div>
         <button type="submit" disabled>Send password reset email</button>
         <button type="button" class="portal-link-button" data-cancel-reset>Back to sign in</button>
       </form>
-      <p class="portal-note">Admin access is checked against the protected database role; creating a student account cannot grant it.</p>
+      <p class="portal-note">Teachers cannot register or create accounts from the front end. Only the administrator can create teacher accounts inside the backend workspace.</p>
     </section>
   </main>
 
   <script src="js/supabase-config.js"></script>
-  <script type="module" src="js/login.js"></script>
+  <script type="module" src="js/login.js?v=20261201a"></script>
 </body>
 </html>
