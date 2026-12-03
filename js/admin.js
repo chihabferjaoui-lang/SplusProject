@@ -872,6 +872,9 @@ let currentStaffRole = null; // "admin" | "teacher" | null
 let currentStaffUser = null;
 let currentSupabaseToken = "";
 let backendTeachers = [];
+let backendStudents = [];
+let backendFluencyGrades = [];
+let fluencyStudentRoster = [];
 let teacherScopedKronos = null;
 let irisGuides = [];
 let activeIrisSlug = "overview";
@@ -1170,7 +1173,7 @@ function renderPaginationBar(tableKey, totalItems) {
 function switchView(targetView) {
   if (!currentStaffRole) return;
   const effectiveView = isTeacherMode()
-    ? (targetView === "iris" || targetView === "live_classroom" ? targetView : "kronos")
+    ? (targetView === "iris" || targetView === "live_classroom" || targetView === "fluency_grading" ? targetView : "kronos")
     : targetView;
   if (!isTeacherMode()) {
     APP_STATE.active_nav = effectiveView;
@@ -1193,6 +1196,7 @@ function renderCurrentView() {
   if (isTeacherMode()) {
     renderKronos();
     renderLiveClassroomView();
+    renderFluencyGradingView();
     renderIrisView();
     return;
   }
@@ -1201,6 +1205,7 @@ function renderCurrentView() {
   renderKronos();
   renderGenius();
   renderLiveClassroomView();
+  renderFluencyGradingView();
   renderEra();
   renderCustomers();
   renderNotifications();
@@ -1383,6 +1388,7 @@ function renderKronos() {
               ${teacherBadge}
               <div class="kronos-card-actions">
                 <button type="button" class="btn-xs btn-xs-primary" data-action="launch-session-live" data-title="${escapeHtml(`${item.program} · ${item.student}`)}" data-program="${escapeHtml(item.program)}" data-code="SPLUS-${escapeHtml(String(item.id || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(-5) || 'LIVE')}">🎥 Live</button>
+                <button type="button" class="btn-xs btn-xs-neutral" data-action="grade-session-fluency" data-student="${escapeHtml(item.student || "")}" data-email="${escapeHtml(item.email || "")}" data-session="${escapeHtml(`${item.program || "English Class"} · ${item.time || ""}`)}">🎯 Grade Fluency</button>
                 ${(!teacherOnly && isPending) ? `<button type="button" class="btn-xs btn-xs-success" data-action="approve-session" data-id="${escapeHtml(item.id)}">Approve</button>` : ''}
                 ${!teacherOnly ? `<button type="button" class="btn-xs btn-xs-danger" data-action="delete-session" data-id="${escapeHtml(item.id)}">Delete</button>` : ''}
               </div>
@@ -3836,16 +3842,17 @@ function renderCustomers() {
 
   tbody.innerHTML = paginated.map(c => `
     <tr>
-      <td style="font-weight:650;color:var(--admin-primary);">${c.custNo}</td>
-      <td style="font-weight:600;">${c.name}</td>
-      <td>${c.email}</td>
-      <td>${c.phone || "—"}</td>
-      <td>${c.city || "—"}</td>
-      <td><span class="badge-pill ${(c.status||"").toLowerCase() === "active" ? "confirmed" : "overdue"}">${c.status || "Active"}</span></td>
+      <td style="font-weight:650;color:var(--admin-primary);">${escapeHtml(c.custNo)}</td>
+      <td style="font-weight:600;">${escapeHtml(c.name)}</td>
+      <td>${escapeHtml(c.email)}</td>
+      <td>${escapeHtml(c.phone || "—")}</td>
+      <td>${escapeHtml(c.city || "—")}</td>
+      <td><span class="badge-pill ${(c.status||"").toLowerCase() === "active" ? "confirmed" : "overdue"}">${escapeHtml(c.status || "Active")}</span></td>
       <td>
         <div class="table-actions-cell">
-          <button type="button" class="btn-xs btn-xs-primary" data-action="edit-customer" data-custno="${c.custNo}">Edit</button>
-          <button type="button" class="btn-xs btn-xs-danger" data-action="delete-customer" data-custno="${c.custNo}">Delete</button>
+          <button type="button" class="btn-xs btn-xs-neutral" data-action="prefill-student-login" data-name="${escapeHtml(c.name || "")}" data-email="${escapeHtml(c.email || "")}" data-phone="${escapeHtml(c.phone || "")}">Set Login</button>
+          <button type="button" class="btn-xs btn-xs-primary" data-action="edit-customer" data-custno="${escapeHtml(c.custNo)}">Edit</button>
+          <button type="button" class="btn-xs btn-xs-danger" data-action="delete-customer" data-custno="${escapeHtml(c.custNo)}">Delete</button>
         </div>
       </td>
     </tr>
@@ -6694,6 +6701,8 @@ function setupEvents() {
   }
 
   setupTeacherManagementEvents();
+  setupStudentManagementEvents();
+  setupFluencyGradingEvents();
   setupIrisEvents();
 }
 
@@ -6956,12 +6965,447 @@ function setupTeacherManagementEvents() {
   });
 }
 
+function renderBackendStudents() {
+  if (isTeacherMode()) return;
+  const tbody = document.querySelector('[data-tbody="students_list"]');
+  if (!tbody) return;
+
+  if (!backendStudents || backendStudents.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--admin-muted);padding:24px;">No student portal login accounts created yet. Students can self-register at Student Login or you can create one on the right.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = backendStudents.map((s) => `
+    <tr>
+      <td style="font-weight:650;">${escapeHtml(s.fullName || "Student")}</td>
+      <td>${escapeHtml(s.email || "—")}</td>
+      <td><span class="badge-pill confirmed">${escapeHtml(s.status || "Active")}</span></td>
+      <td>
+        <div class="table-actions-cell">
+          <button type="button" class="btn-xs btn-xs-neutral" data-action="prefill-student-reset" data-name="${escapeHtml(s.fullName || "")}" data-email="${escapeHtml(s.email || "")}" data-phone="${escapeHtml(s.phone || "")}">Reset Password</button>
+          <button type="button" class="btn-xs btn-xs-danger" data-action="delete-student" data-id="${escapeHtml(s.id)}">Remove</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+async function loadBackendStudents() {
+  if (currentStaffRole !== "admin" || !HAS_LOCAL_API) return;
+  try {
+    const resp = await fetch("api/admin/students", {
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: getStaffRequestHeaders()
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      backendStudents = Array.isArray(data.students) ? data.students : [];
+    }
+  } catch {
+    // Keep available list if request fails
+  }
+  renderBackendStudents();
+}
+
+function setupStudentManagementEvents() {
+  const formCreateStudent = document.getElementById("formCreateStudent");
+  if (formCreateStudent) {
+    formCreateStudent.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (currentStaffRole !== "admin") {
+        showToast("Only administrators can manage student login accounts.", "error");
+        return;
+      }
+
+      const fullName = document.getElementById("studentAcctFullName")?.value.trim() || "";
+      const email = document.getElementById("studentAcctEmail")?.value.trim().toLowerCase() || "";
+      const phone = document.getElementById("studentAcctPhone")?.value.trim() || "";
+      const password = document.getElementById("studentAcctPassword")?.value || "";
+      const submitBtn = document.getElementById("btnCreateStudentSubmit");
+
+      if (fullName.length < 2) {
+        showToast("Enter the student's full name (at least 2 characters).", "error");
+        return;
+      }
+      if (password.length < 8) {
+        showToast("Student password must be at least 8 characters.", "error");
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        if (!HAS_LOCAL_API) {
+          throw new Error("Student account management server is unavailable.");
+        }
+        const resp = await fetch("api/admin/students", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: getStaffRequestHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ fullName, email, phone, password })
+        });
+        const payload = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          throw new Error(payload?.error || "Could not save student login.");
+        }
+        formCreateStudent.reset();
+        await loadBackendStudents();
+        showToast(
+          payload.updated
+            ? `Student password updated for ${fullName} (${email}).`
+            : `Student login created for ${fullName} (${email}).`,
+          "success"
+        );
+      } catch (err) {
+        showToast(err.message || "Failed to save student login.", "error");
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  }
+
+  document.getElementById("btnRefreshStudents")?.addEventListener("click", () => {
+    loadBackendStudents();
+  });
+
+  document.addEventListener("click", async (e) => {
+    const prefillBtn = e.target.closest('[data-action="prefill-student-login"], [data-action="prefill-student-reset"]');
+    if (prefillBtn && currentStaffRole === "admin") {
+      e.stopPropagation();
+      const nameInput = document.getElementById("studentAcctFullName");
+      const emailInput = document.getElementById("studentAcctEmail");
+      const phoneInput = document.getElementById("studentAcctPhone");
+      const passInput = document.getElementById("studentAcctPassword");
+      if (nameInput) nameInput.value = prefillBtn.dataset.name || "";
+      if (emailInput) emailInput.value = prefillBtn.dataset.email || "";
+      if (phoneInput) phoneInput.value = prefillBtn.dataset.phone || "";
+      document.getElementById("formCreateStudent")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      passInput?.focus();
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-action="delete-student"]');
+    if (!delBtn || currentStaffRole !== "admin") return;
+    e.stopPropagation();
+
+    const id = delBtn.dataset.id;
+    try {
+      const resp = await fetch(`api/admin/students/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        credentials: "same-origin",
+        headers: getStaffRequestHeaders()
+      });
+      if (!resp.ok) {
+        const payload = await resp.json().catch(() => ({}));
+        throw new Error(payload?.error || "Could not remove student login.");
+      }
+      await loadBackendStudents();
+      showToast("Student login removed.", "success");
+    } catch (err) {
+      showToast(err.message || "Could not remove student login.", "error");
+    }
+  });
+}
+
+function getMergedFluencyRoster() {
+  const map = new Map();
+  const addEntry = (id, fullName, email) => {
+    const cleanName = String(fullName || "").trim();
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!cleanName || /group/i.test(cleanName)) return;
+    const key = cleanEmail || cleanName.toLowerCase();
+    if (!map.has(key)) {
+      map.set(key, { id: String(id || ""), fullName: cleanName, email: cleanEmail });
+    } else if (id && !map.get(key).id) {
+      map.get(key).id = String(id);
+    }
+  };
+
+  (fluencyStudentRoster || []).forEach((s) => addEntry(s.id, s.fullName, s.email));
+
+  if (isTeacherMode()) {
+    Object.values(teacherScopedKronos || {}).flat().forEach((sess) => {
+      addEntry("", sess?.student, sess?.email);
+    });
+  } else {
+    (backendStudents || []).forEach((s) => addEntry(s.id, s.fullName, s.email));
+    (APP_STATE.customers || []).forEach((c) => addEntry("", c.name, c.email));
+    Object.values(APP_STATE.kronos_week || {}).flat().forEach((sess) => {
+      addEntry("", sess?.student, sess?.email);
+    });
+  }
+
+  return [...map.values()].sort((a, b) => a.fullName.localeCompare(b.fullName));
+}
+
+function syncFluencyScorePreview() {
+  const f = Number(document.getElementById("gradeSpokenFluency")?.value ?? 80);
+  const p = Number(document.getElementById("gradePronunciation")?.value ?? 80);
+  const v = Number(document.getElementById("gradeVocabulary")?.value ?? 80);
+  const c = Number(document.getElementById("gradeConfidence")?.value ?? 80);
+  const overall = Math.round((f + p + v + c) / 4);
+
+  const pairs = [
+    ["valSpokenFluency", f],
+    ["valPronunciation", p],
+    ["valVocabulary", v],
+    ["valConfidence", c],
+    ["gradeOverallPreview", overall]
+  ];
+  pairs.forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = `${Math.round(val)}%`;
+  });
+}
+
+function resetFluencyGradeForm() {
+  const form = document.getElementById("formGradeFluency");
+  if (!form) return;
+  form.reset();
+  const editId = document.getElementById("fluencyEditId");
+  const studentId = document.getElementById("fluencyStudentId");
+  const heading = document.getElementById("fluencyFormHeading");
+  const submitBtn = document.getElementById("btnSubmitFluencyGrade");
+  if (editId) editId.value = "";
+  if (studentId) studentId.value = "";
+  if (heading) heading.textContent = "Grade Student Fluency";
+  if (submitBtn) submitBtn.textContent = "Publish Fluency Breakdown";
+  ["gradeSpokenFluency", "gradePronunciation", "gradeVocabulary", "gradeConfidence"].forEach((id) => {
+    const slider = document.getElementById(id);
+    if (slider) slider.value = "80";
+  });
+  syncFluencyScorePreview();
+}
+
+function renderFluencyGradingView() {
+  const picker = document.getElementById("fluencyStudentPicker");
+  if (picker) {
+    const prevVal = picker.value;
+    const roster = getMergedFluencyRoster();
+    picker.innerHTML = `<option value="">— Choose from roster or enter below —</option>` + roster.map((st) => {
+      const label = st.email ? `${st.fullName} (${st.email})` : st.fullName;
+      return `<option value="${escapeHtml(`${st.id}||${st.fullName}||${st.email}`)}">${escapeHtml(label)}</option>`;
+    }).join("");
+    if (prevVal && [...picker.options].some((o) => o.value === prevVal)) {
+      picker.value = prevVal;
+    }
+  }
+
+  const tbody = document.querySelector('[data-tbody="fluency_grades_list"]');
+  if (!tbody) return;
+
+  if (!backendFluencyGrades || backendFluencyGrades.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--admin-muted);padding:24px;">No fluency grades published yet. Grade a student on the right to unlock their Fluency Skill Breakdown in the Student Portal.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = backendFluencyGrades.map((g) => {
+    const dateLabel = g.gradedAt ? new Date(g.gradedAt).toLocaleDateString() : "Today";
+    const subEmail = g.studentEmail ? `<div style="font-size:11.5px;color:var(--admin-muted);">${escapeHtml(g.studentEmail)}</div>` : "";
+    const notesLine = g.teacherNotes ? `<div style="font-size:11.5px;color:#475569;margin-top:3px;">${escapeHtml(g.teacherNotes)}</div>` : "";
+    return `
+      <tr>
+        <td>
+          <div style="font-weight:650;">${escapeHtml(g.studentName || "Student")}</div>
+          ${subEmail}
+        </td>
+        <td>
+          <div style="font-weight:600;">${escapeHtml(g.sessionTitle || "Live Speaking Evaluation")}</div>
+          ${notesLine}
+        </td>
+        <td style="font-size:12px;line-height:1.55;">
+          <div>Fluency: <strong>${escapeHtml(g.spokenFluency)}%</strong> · Clarity: <strong>${escapeHtml(g.pronunciationClarity)}%</strong></div>
+          <div>Vocab: <strong>${escapeHtml(g.activeVocabulary)}%</strong> · Confidence: <strong>${escapeHtml(g.liveConfidence)}%</strong></div>
+        </td>
+        <td><span class="badge-pill confirmed">${escapeHtml(g.overallScore)}%</span></td>
+        <td>
+          <div style="font-weight:600;font-size:12.5px;">${escapeHtml(g.gradedByName || "Teacher")}</div>
+          <div style="font-size:11.5px;color:var(--admin-muted);">${escapeHtml(dateLabel)}</div>
+        </td>
+        <td>
+          <div class="table-actions-cell">
+            <button type="button" class="btn-xs btn-xs-neutral" data-action="edit-fluency-grade" data-id="${escapeHtml(g.id)}">Edit</button>
+            <button type="button" class="btn-xs btn-xs-danger" data-action="delete-fluency-grade" data-id="${escapeHtml(g.id)}">Remove</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+async function loadStaffFluencyGrades() {
+  if (!currentStaffRole || !HAS_LOCAL_API) return;
+  try {
+    const resp = await fetch("api/staff/fluency-grades", {
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: getStaffRequestHeaders()
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      backendFluencyGrades = Array.isArray(data.grades) ? data.grades : [];
+      fluencyStudentRoster = Array.isArray(data.students) ? data.students : [];
+    }
+  } catch {
+    // Keep existing list on temporary error
+  }
+  renderFluencyGradingView();
+}
+
+function setupFluencyGradingEvents() {
+  ["gradeSpokenFluency", "gradePronunciation", "gradeVocabulary", "gradeConfidence"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", syncFluencyScorePreview);
+  });
+  syncFluencyScorePreview();
+
+  const picker = document.getElementById("fluencyStudentPicker");
+  picker?.addEventListener("change", () => {
+    if (!picker.value) return;
+    const [stId = "", stName = "", stEmail = ""] = picker.value.split("||");
+    const idEl = document.getElementById("fluencyStudentId");
+    const nameEl = document.getElementById("fluencyStudentName");
+    const emailEl = document.getElementById("fluencyStudentEmail");
+    if (idEl) idEl.value = stId;
+    if (nameEl) nameEl.value = stName;
+    if (emailEl) emailEl.value = stEmail;
+  });
+
+  document.getElementById("btnResetFluencyForm")?.addEventListener("click", () => {
+    resetFluencyGradeForm();
+  });
+
+  document.getElementById("btnRefreshFluencyGrades")?.addEventListener("click", () => {
+    loadStaffFluencyGrades();
+  });
+
+  const form = document.getElementById("formGradeFluency");
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!currentStaffRole) return;
+
+    const editId = document.getElementById("fluencyEditId")?.value.trim() || "";
+    const studentId = document.getElementById("fluencyStudentId")?.value.trim() || "";
+    const studentName = document.getElementById("fluencyStudentName")?.value.trim() || "";
+    const studentEmail = document.getElementById("fluencyStudentEmail")?.value.trim().toLowerCase() || "";
+    const sessionTitle = document.getElementById("fluencySessionTitle")?.value.trim() || "";
+    const teacherNotes = document.getElementById("fluencyTeacherNotes")?.value.trim() || "";
+
+    const spokenFluency = Number(document.getElementById("gradeSpokenFluency")?.value ?? 80);
+    const pronunciationClarity = Number(document.getElementById("gradePronunciation")?.value ?? 80);
+    const activeVocabulary = Number(document.getElementById("gradeVocabulary")?.value ?? 80);
+    const liveConfidence = Number(document.getElementById("gradeConfidence")?.value ?? 80);
+    const submitBtn = document.getElementById("btnSubmitFluencyGrade");
+
+    if (studentName.length < 2) {
+      showToast("Please enter the student's name (at least 2 characters).", "error");
+      return;
+    }
+
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      const resp = await fetch("api/staff/fluency-grades", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: getStaffRequestHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          id: editId,
+          studentId,
+          studentName,
+          studentEmail,
+          sessionTitle,
+          teacherNotes,
+          spokenFluency,
+          pronunciationClarity,
+          activeVocabulary,
+          liveConfidence
+        })
+      });
+      const payload = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error(payload?.error || "Could not save fluency evaluation.");
+      }
+      resetFluencyGradeForm();
+      await loadStaffFluencyGrades();
+      showToast(
+        `Fluency Skill Breakdown published for ${studentName} (${payload.grade?.overallScore ?? Math.round((spokenFluency + pronunciationClarity + activeVocabulary + liveConfidence) / 4)}%).`,
+        "success"
+      );
+    } catch (err) {
+      showToast(err.message || "Failed to publish fluency breakdown.", "error");
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  document.addEventListener("click", async (e) => {
+    const kronosGradeBtn = e.target.closest('[data-action="grade-session-fluency"]');
+    if (kronosGradeBtn && currentStaffRole) {
+      e.stopPropagation();
+      resetFluencyGradeForm();
+      const nameEl = document.getElementById("fluencyStudentName");
+      const emailEl = document.getElementById("fluencyStudentEmail");
+      const sessEl = document.getElementById("fluencySessionTitle");
+      if (nameEl) nameEl.value = kronosGradeBtn.dataset.student || "";
+      if (emailEl) emailEl.value = kronosGradeBtn.dataset.email || "";
+      if (sessEl) sessEl.value = kronosGradeBtn.dataset.session || "";
+      switchView("fluency_grading");
+      document.getElementById("formGradeFluency")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    const editBtn = e.target.closest('[data-action="edit-fluency-grade"]');
+    if (editBtn && currentStaffRole) {
+      e.stopPropagation();
+      const target = (backendFluencyGrades || []).find((g) => String(g.id) === String(editBtn.dataset.id));
+      if (!target) return;
+      document.getElementById("fluencyEditId").value = target.id || "";
+      document.getElementById("fluencyStudentId").value = target.studentId || "";
+      document.getElementById("fluencyStudentName").value = target.studentName || "";
+      document.getElementById("fluencyStudentEmail").value = target.studentEmail || "";
+      document.getElementById("fluencySessionTitle").value = target.sessionTitle || "";
+      document.getElementById("fluencyTeacherNotes").value = target.teacherNotes || "";
+      document.getElementById("gradeSpokenFluency").value = String(target.spokenFluency ?? 80);
+      document.getElementById("gradePronunciation").value = String(target.pronunciationClarity ?? 80);
+      document.getElementById("gradeVocabulary").value = String(target.activeVocabulary ?? 80);
+      document.getElementById("gradeConfidence").value = String(target.liveConfidence ?? 80);
+      const heading = document.getElementById("fluencyFormHeading");
+      const submitBtn = document.getElementById("btnSubmitFluencyGrade");
+      if (heading) heading.textContent = `Update Grade · ${target.studentName}`;
+      if (submitBtn) submitBtn.textContent = "Update Fluency Breakdown";
+      syncFluencyScorePreview();
+      document.getElementById("formGradeFluency")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-action="delete-fluency-grade"]');
+    if (delBtn && currentStaffRole) {
+      e.stopPropagation();
+      const id = delBtn.dataset.id;
+      try {
+        const resp = await fetch(`api/staff/fluency-grades/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          credentials: "same-origin",
+          headers: getStaffRequestHeaders()
+        });
+        const payload = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          throw new Error(payload?.error || "Could not remove fluency evaluation.");
+        }
+        await loadStaffFluencyGrades();
+        showToast("Fluency evaluation removed.", "success");
+      } catch (err) {
+        showToast(err.message || "Could not remove fluency evaluation.", "error");
+      }
+    }
+  });
+}
+
 function applyTeacherAccessRestrictions(teacherInfo) {
-  // Permanently remove all non-schedule / non-live-classroom / non-Iris panels (including Era invoices, Overview, Customers, etc.)
-  document.querySelectorAll('[data-admin-panel]:not([data-admin-panel="kronos"]):not([data-admin-panel="live_classroom"]):not([data-admin-panel="iris"])').forEach((panel) => {
+  // Permanently remove all non-schedule / non-live-classroom / non-fluency-grading / non-Iris panels (including Era invoices, Overview, Customers, etc.)
+  document.querySelectorAll('[data-admin-panel]:not([data-admin-panel="kronos"]):not([data-admin-panel="live_classroom"]):not([data-admin-panel="fluency_grading"]):not([data-admin-panel="iris"])').forEach((panel) => {
     panel.remove();
   });
-  document.querySelectorAll('[data-nav-target]:not([data-nav-target="kronos"]):not([data-nav-target="live_classroom"]):not([data-nav-target="iris"])').forEach((btn) => {
+  document.querySelectorAll('[data-nav-target]:not([data-nav-target="kronos"]):not([data-nav-target="live_classroom"]):not([data-nav-target="fluency_grading"]):not([data-nav-target="iris"])').forEach((btn) => {
     btn.remove();
   });
   document.querySelectorAll(".admin-nav-group-title").forEach((el) => el.remove());
@@ -7703,7 +8147,7 @@ async function verifyBackendAccess() {
   if (resolvedRole === "teacher") {
     applyTeacherAccessRestrictions(resolvedUser);
     await loadTeacherScopedSchedule(supabaseUserId);
-    await loadIrisGuides();
+    await Promise.all([loadStaffFluencyGrades(), loadIrisGuides()]);
     switchView("kronos");
     revealWorkspaceShell();
     return true;
@@ -7713,8 +8157,7 @@ async function verifyBackendAccess() {
     userEmailEl.textContent = resolvedUser?.email || "admin@splusacademy.com";
   }
   await syncAdminScheduleToServer();
-  await loadBackendTeachers();
-  await loadIrisGuides();
+  await Promise.all([loadBackendTeachers(), loadBackendStudents(), loadStaffFluencyGrades(), loadIrisGuides()]);
   switchView(APP_STATE.active_nav || "overview");
   revealWorkspaceShell();
   return true;

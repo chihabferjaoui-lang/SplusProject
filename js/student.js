@@ -12,13 +12,18 @@ const profileForm = document.querySelector("[data-profile-form]");
 const learningStatus = document.querySelector("[data-learning-status]");
 const localeSelect = profileForm.elements.locale;
 
+const hasLocalApi = !window.location.hostname.endsWith(".github.io") && window.location.protocol !== "file:";
+
 let currentUser = null;
 let currentAccessToken = "";
+let hasSupabaseAuth = false;
 let studentModulesAvailable = false;
 let supabaseSessionsCache = [];
 let academyScheduleCache = [];
 let academyStudentName = "";
 let teacherProgressCache = [];
+let teacherFluencyGradeCache = null;
+let teacherFluencyHistoryCache = [];
 let activeScheduleFilter = "upcoming";
 let activeModuleLevelFilter = "ALL";
 let activeCourseTab = "saved";
@@ -576,14 +581,17 @@ async function saveGamificationState() {
       // Ignore storage quota issues
     }
   }
-  if (currentAccessToken && !window.location.hostname.endsWith(".github.io")) {
+  if (hasLocalApi) {
     try {
+      const headers = {
+        "Content-Type": "application/json",
+        "X-Requested-With": "SPlusWorkspace"
+      };
+      if (currentAccessToken) headers.Authorization = `Bearer ${currentAccessToken}`;
       await fetch("api/student/gamification", {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${currentAccessToken}`
-        },
+        credentials: "same-origin",
+        headers,
         body: JSON.stringify({ state: gamificationState })
       });
     } catch {
@@ -604,10 +612,14 @@ async function loadGamificationState() {
   }
 
   let remoteSaved = null;
-  if (currentAccessToken && !window.location.hostname.endsWith(".github.io")) {
+  if (hasLocalApi) {
     try {
+      const headers = {};
+      if (currentAccessToken) headers.Authorization = `Bearer ${currentAccessToken}`;
       const resp = await fetch("api/student/gamification", {
-        headers: { Authorization: `Bearer ${currentAccessToken}` }
+        credentials: "same-origin",
+        cache: "no-store",
+        headers
       });
       if (resp.ok) {
         const payload = await resp.json();
@@ -1113,10 +1125,14 @@ function renderScheduleView() {
 }
 
 async function loadAcademyLiveSchedule() {
-  if (!currentAccessToken || window.location.hostname.endsWith(".github.io")) return;
+  if (!hasLocalApi) return;
   try {
+    const headers = {};
+    if (currentAccessToken) headers.Authorization = `Bearer ${currentAccessToken}`;
     const resp = await fetch("api/student/live-schedule", {
-      headers: { Authorization: `Bearer ${currentAccessToken}` }
+      credentials: "same-origin",
+      cache: "no-store",
+      headers
     });
     if (!resp.ok) return;
     const data = await resp.json();
@@ -1126,6 +1142,26 @@ async function loadAcademyLiveSchedule() {
     academyScheduleCache = Array.isArray(data.sessions) ? data.sessions : [];
   } catch {
     academyScheduleCache = [];
+  }
+}
+
+async function loadStudentFluencyGrades() {
+  if (!hasLocalApi) return;
+  try {
+    const headers = {};
+    if (currentAccessToken) headers.Authorization = `Bearer ${currentAccessToken}`;
+    const resp = await fetch("api/student/fluency-grade", {
+      credentials: "same-origin",
+      cache: "no-store",
+      headers
+    });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    teacherFluencyGradeCache = data?.latestGrade || null;
+    teacherFluencyHistoryCache = Array.isArray(data?.history) ? data.history : [];
+  } catch {
+    teacherFluencyGradeCache = null;
+    teacherFluencyHistoryCache = [];
   }
 }
 
@@ -1705,25 +1741,15 @@ function renderQuizHistoryTable() {
 // ============================================================
 // 6. Speaking Progress & Interactive Fluency Studio
 // ============================================================
-function computeSpeakingSkills() {
-  const attendedCount = teacherProgressCache.filter((i) => i.attendance === "attended").length;
-  const completedMods = Object.values(gamificationState.moduleProgress || {}).filter((m) => m.completed).length;
-  const speakingLogsCount = (gamificationState.speakingLogs || []).length;
-  const avgQuiz = (gamificationState.quizHistory || []).length
-    ? Math.round(gamificationState.quizHistory.reduce((s, q) => s + q.score, 0) / gamificationState.quizHistory.length)
-    : 65;
-
-  const avgTeacherScore = teacherProgressCache.filter((i) => Number.isFinite(i.score));
-  const teacherBase = avgTeacherScore.length
-    ? Math.round(avgTeacherScore.reduce((s, i) => s + i.score, 0) / avgTeacherScore.length)
-    : 68;
-
-  const clampPct = (n) => Math.max(20, Math.min(100, Math.round(n)));
+function getGradedSpeakingSkills() {
+  const grade = teacherFluencyGradeCache;
+  if (!grade) return null;
+  const clampPct = (n) => Math.max(0, Math.min(100, Math.round(Number(n) || 0)));
   return [
-    { label: "Spoken Fluency & Flow", value: clampPct(48 + speakingLogsCount * 7 + attendedCount * 5 + completedMods * 4) },
-    { label: "Pronunciation & Clarity", value: clampPct(52 + speakingLogsCount * 6 + (gamificationState.speakingMinutesWeek || 0) * 0.4) },
-    { label: "Active Vocabulary Range", value: clampPct(45 + completedMods * 8 + (avgQuiz * 0.32)) },
-    { label: "Live Interaction Confidence", value: clampPct(teacherBase * 0.65 + attendedCount * 6 + speakingLogsCount * 5) }
+    { label: "Spoken Fluency & Flow", value: clampPct(grade.spokenFluency) },
+    { label: "Pronunciation & Clarity", value: clampPct(grade.pronunciationClarity) },
+    { label: "Active Vocabulary Range", value: clampPct(grade.activeVocabulary) },
+    { label: "Live Interaction Confidence", value: clampPct(grade.liveConfidence) }
   ];
 }
 
@@ -1736,30 +1762,89 @@ function renderSpeakingSection() {
   if (minEl) minEl.textContent = `${mins} min`;
   if (goalBadge) goalBadge.textContent = `Weekly goal: ${mins} / ${goal} min`;
 
+  const noteEl = document.getElementById("spFluencyBreakdownNote");
   const skillsWrap = document.getElementById("spSpeakingSkills");
+  const gradedSkills = getGradedSpeakingSkills();
+
   if (skillsWrap) {
     skillsWrap.replaceChildren();
-    computeSpeakingSkills().forEach((skill) => {
-      const row = document.createElement("div");
-      row.className = "sp-skill-row";
+    if (!gradedSkills) {
+      if (noteEl) {
+        noteEl.textContent = "Unlocked and updated once your teacher or administrator grades your speaking fluency.";
+      }
+      const pendingBox = document.createElement("div");
+      pendingBox.className = "portal-work-card";
+      pendingBox.style.background = "#f8f9fd";
+      pendingBox.style.borderStyle = "dashed";
 
-      const label = document.createElement("div");
-      label.className = "sp-skill-label sp-tabular";
-      label.innerHTML = `<span>${skill.label}</span><span>${skill.value}%</span>`;
+      const title = document.createElement("h4");
+      title.textContent = "Awaiting teacher fluency grading";
+      const desc = document.createElement("p");
+      desc.className = "portal-note";
+      desc.textContent = "Your 4-part Fluency Skill Breakdown appears here after your teacher or administrator grades your fluency from a live class or speaking evaluation.";
+      pendingBox.append(title, desc);
+      skillsWrap.append(pendingBox);
+    } else {
+      if (noteEl && teacherFluencyGradeCache) {
+        const byWho = teacherFluencyGradeCache.gradedByName || "your teacher";
+        const gradedDate = formatDate(teacherFluencyGradeCache.gradedAt);
+        noteEl.textContent = `Graded by ${byWho} (${gradedDate}) · Overall fluency: ${teacherFluencyGradeCache.overallScore}%`;
+      }
+      gradedSkills.forEach((skill) => {
+        const row = document.createElement("div");
+        row.className = "sp-skill-row";
 
-      const track = document.createElement("div");
-      track.className = "sp-progress-track";
-      const fill = document.createElement("div");
-      fill.className = "sp-progress-fill is-emerald";
-      fill.style.transform = `scaleX(${skill.value / 100})`;
-      track.append(fill);
+        const label = document.createElement("div");
+        label.className = "sp-skill-label sp-tabular";
+        const leftSpan = document.createElement("span");
+        leftSpan.textContent = skill.label;
+        const rightSpan = document.createElement("span");
+        rightSpan.textContent = `${skill.value}%`;
+        label.append(leftSpan, rightSpan);
 
-      row.append(label, track);
-      skillsWrap.append(row);
-    });
+        const track = document.createElement("div");
+        track.className = "sp-progress-track";
+        const fill = document.createElement("div");
+        fill.className = "sp-progress-fill is-emerald";
+        fill.style.transform = `scaleX(${skill.value / 100})`;
+        track.append(fill);
+
+        row.append(label, track);
+        skillsWrap.append(row);
+      });
+
+      if (teacherFluencyGradeCache?.teacherNotes) {
+        const feedbackNote = document.createElement("p");
+        feedbackNote.className = "portal-note";
+        feedbackNote.style.marginTop = "6px";
+        feedbackNote.textContent = `Teacher feedback: ${teacherFluencyGradeCache.teacherNotes}`;
+        skillsWrap.append(feedbackNote);
+      }
+    }
   }
 
-  // Merge Teacher Evaluations + Self Speaking Drills in the log table
+  // Update top speaking assessment stats combining lesson_progress and published fluency grades
+  const markedProgress = teacherProgressCache.filter((item) => item.attendance !== "not_marked");
+  const scoredScores = [
+    ...teacherProgressCache.filter((item) => Number.isFinite(item.score)).map((item) => item.score),
+    ...teacherFluencyHistoryCache.filter((g) => Number.isFinite(g.overallScore)).map((g) => g.overallScore)
+  ];
+  const scoreAverage = scoredScores.length
+    ? Math.round(scoredScores.reduce((sum, n) => sum + n, 0) / scoredScores.length)
+    : null;
+  const markedEl = document.querySelector('[data-progress-stat="marked"]');
+  const avgEl = document.querySelector('[data-progress-stat="average"]');
+  if (markedEl) markedEl.textContent = String(markedProgress.length + teacherFluencyHistoryCache.length);
+  if (avgEl) avgEl.textContent = scoreAverage === null ? "—" : `${scoreAverage}%`;
+
+  // Merge Fluency Evaluations + Teacher Evaluations + Self Speaking Drills in the log table
+  const fluencyRows = teacherFluencyHistoryCache.map((g) => [
+    `Fluency Grade: ${g.sessionTitle || "Speaking Evaluation"}`,
+    formatDate(g.gradedAt),
+    `Graded by ${g.gradedByName || "Teacher"}`,
+    `${g.overallScore}%`,
+    g.teacherNotes || `Fluency ${g.spokenFluency}% · Clarity ${g.pronunciationClarity}% · Vocab ${g.activeVocabulary}% · Confidence ${g.liveConfidence}%`
+  ]);
   const teacherRows = teacherProgressCache.map((item) => [
     item.class_sessions?.title || "Live Class",
     formatDate(item.class_sessions?.starts_at || item.created_at),
@@ -1777,7 +1862,7 @@ function renderSpeakingSection() {
 
   fillTable(
     document.querySelector("[data-progress-body]"),
-    [...selfRows, ...teacherRows],
+    [...fluencyRows, ...teacherRows, ...selfRows],
     5,
     "Your live teacher evaluations and completed speaking drills will appear here."
   );
@@ -2416,8 +2501,16 @@ function setupStudentBookingForm() {
 document.querySelector("[data-sign-out]").addEventListener("click", async (event) => {
   event.currentTarget.disabled = true;
   try {
-    const { error } = await getSupabaseClient().auth.signOut();
-    if (error) throw error;
+    if (backendConfigured) {
+      await getSupabaseClient().auth.signOut().catch(() => null);
+    }
+    if (hasLocalApi) {
+      await fetch("api/auth/student-logout", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "X-Requested-With": "SPlusWorkspace" }
+      }).catch(() => null);
+    }
     window.location.replace(new URL("student-login.html", window.location.href).href);
   } catch (error) {
     showMessage(`Could not sign out: ${error.message}`, "error");
@@ -2431,20 +2524,61 @@ profileForm.addEventListener("submit", async (event) => {
   button.disabled = true;
   try {
     const formData = new FormData(profileForm);
-    const profileUpdates = {
-      full_name: String(formData.get("fullName")).trim(),
-      phone: String(formData.get("phone")).trim() || null,
-      updated_at: new Date().toISOString()
-    };
-    if (studentModulesAvailable && !localeSelect.disabled) {
-      profileUpdates.preferred_locale = String(formData.get("locale"));
+    const fullName = String(formData.get("fullName") || "").trim();
+    const phone = String(formData.get("phone") || "").trim();
+    const preferredLocale = String(formData.get("locale") || "en");
+
+    if (fullName.length < 2) {
+      throw new Error("Please enter your full name (at least 2 characters).");
     }
-    const { error } = await getSupabaseClient()
-      .from("profiles")
-      .update(profileUpdates)
-      .eq("id", profileForm.dataset.userId);
-    if (error) throw error;
+
+    let savedSomewhere = false;
+    if (hasLocalApi) {
+      const headers = {
+        "Content-Type": "application/json",
+        "X-Requested-With": "SPlusWorkspace"
+      };
+      if (currentAccessToken) headers.Authorization = `Bearer ${currentAccessToken}`;
+      const resp = await fetch("api/student/profile", {
+        method: "PUT",
+        credentials: "same-origin",
+        headers,
+        body: JSON.stringify({ fullName, phone, preferredLocale })
+      });
+      const payload = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error(payload?.error || "Could not save your profile.");
+      }
+      savedSomewhere = true;
+    }
+
+    if (hasSupabaseAuth) {
+      const profileUpdates = {
+        full_name: fullName,
+        phone: phone || null,
+        updated_at: new Date().toISOString()
+      };
+      if (studentModulesAvailable && !localeSelect.disabled) {
+        profileUpdates.preferred_locale = preferredLocale;
+      }
+      const { error } = await getSupabaseClient()
+        .from("profiles")
+        .update(profileUpdates)
+        .eq("id", profileForm.dataset.userId);
+      if (error && !savedSomewhere) throw error;
+      savedSomewhere = true;
+    }
+
+    if (!savedSomewhere) {
+      throw new Error("Profile saving is unavailable offline.");
+    }
+
+    academyStudentName = fullName;
+    if (currentUser) {
+      currentUser.user_metadata = { ...(currentUser.user_metadata || {}), full_name: fullName };
+    }
     renderGamificationHub();
+    renderScheduleView();
     showMessage("Your profile was saved.", "success");
   } catch (error) {
     showMessage(`Could not save your profile: ${error.message}`, "error");
@@ -2453,119 +2587,206 @@ profileForm.addEventListener("submit", async (event) => {
   }
 });
 
+async function fetchLocalStudentAccountSession() {
+  if (!hasLocalApi) return null;
+  try {
+    const resp = await fetch("api/auth/student-session", {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+    if (!resp.ok) return null;
+    return await resp.json();
+  } catch {
+    return null;
+  }
+}
+
+async function syncLocalStudentCookieFromToken(token) {
+  if (!hasLocalApi || !token) return;
+  try {
+    await fetch("api/auth/student-sync", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Requested-With": "SPlusWorkspace",
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({})
+    });
+  } catch {
+    // Best-effort sync
+  }
+}
+
 async function loadStudentAccount() {
-  if (!backendConfigured) {
+  if (!backendConfigured && !hasLocalApi) {
     loading.hidden = true;
     showMessage("Student accounts are not configured yet. Please contact S+ Academy.", "error");
     return;
   }
 
-  const supabase = getSupabaseClient();
-  const user = await getSignedInUser(supabase);
-  if (!user) {
+  let supabase = null;
+  let supabaseUser = null;
+  if (backendConfigured) {
+    supabase = getSupabaseClient();
+    supabaseUser = await getSignedInUser(supabase).catch(() => null);
+    if (supabaseUser) {
+      const { data: sessWrap } = await supabase.auth.getSession().catch(() => ({ data: null }));
+      currentAccessToken = sessWrap?.session?.access_token || "";
+      if (currentAccessToken) {
+        await syncLocalStudentCookieFromToken(currentAccessToken);
+      }
+    }
+  }
+
+  const localSession = await fetchLocalStudentAccountSession();
+  const hasBackendStudent = Boolean(localSession?.authenticated && localSession?.user);
+
+  if (!supabaseUser && !hasBackendStudent) {
     window.location.replace(new URL("student-login.html", window.location.href).href);
     return;
   }
 
-  if (!user.email_confirmed_at) {
+  if (supabaseUser && !supabaseUser.email_confirmed_at && !hasBackendStudent) {
     await supabase.auth.signOut().catch(() => null);
     window.location.replace(new URL("student-login.html?verify_required=1", window.location.href).href);
     return;
   }
 
-  currentUser = user;
-  const { data: sessWrap } = await supabase.auth.getSession();
-  currentAccessToken = sessWrap?.session?.access_token || "";
+  hasSupabaseAuth = Boolean(supabaseUser && currentAccessToken);
+
+  const backendUser = localSession?.user || null;
+  const resolvedId = backendUser?.id || supabaseUser?.id || "";
+  const resolvedEmail = backendUser?.email || supabaseUser?.email || "";
+  const resolvedName = backendUser?.fullName || supabaseUser?.user_metadata?.full_name || "";
+  const resolvedPhone = backendUser?.phone || "";
+  const resolvedLocale = backendUser?.preferredLocale || "en";
+
+  currentUser = supabaseUser || {
+    id: resolvedId,
+    email: resolvedEmail,
+    user_metadata: { full_name: resolvedName }
+  };
+  if (resolvedName) {
+    academyStudentName = resolvedName;
+  }
 
   const emailEl = document.querySelector("[data-user-email]");
-  if (emailEl) emailEl.textContent = user.email || "";
-  profileForm.dataset.userId = user.id;
+  if (emailEl) emailEl.textContent = resolvedEmail;
+  profileForm.dataset.userId = resolvedId;
 
-  const [profileResult, membershipResult, orderResult] = await Promise.all([
-    supabase.from("profiles").select("full_name,email,phone").eq("id", user.id).maybeSingle(),
-    supabase.from("memberships")
-      .select("id,program_id,class_slot_id,status,starts_at,ends_at,programs(name)")
-      .eq("student_id", user.id)
-      .order("starts_at", { ascending: false }),
-    supabase.from("orders")
-      .select("amount_mad,currency,status,created_at,paid_at,programs(name)")
-      .eq("student_id", user.id)
-      .order("created_at", { ascending: false })
-  ]);
-  if (profileResult.error) throw profileResult.error;
-  if (membershipResult.error) throw membershipResult.error;
-  if (orderResult.error) throw orderResult.error;
+  let profile = null;
+  let memberships = [];
+  let orders = [];
+  let sessions = [];
+  let progressRows = [];
 
-  const membershipIds = membershipResult.data.map((item) => item.id);
-  const activeMemberships = membershipResult.data.filter((item) =>
-    item.status === "active" && new Date(item.ends_at).getTime() > Date.now()
-  );
-  const activeSlotIds = [...new Set(activeMemberships.map((item) => item.class_slot_id))];
-  const [sessionResult, progressResult] = await Promise.all([
-    activeSlotIds.length
-      ? supabase.from("class_sessions")
-        .select("id,title,description,starts_at,ends_at,meeting_url,status,class_slots(program_id,programs(name))")
-        .in("class_slot_id", activeSlotIds)
-        .eq("status", "scheduled")
-        .gte("starts_at", new Date().toISOString())
-        .order("starts_at", { ascending: true })
-        .limit(25)
-      : Promise.resolve({ data: [], error: null }),
-    membershipIds.length
-      ? supabase.from("lesson_progress")
-        .select("attendance,score,teacher_notes,created_at,class_sessions(title,starts_at)")
-        .in("membership_id", membershipIds)
-        .order("created_at", { ascending: false })
-        .limit(200)
-      : Promise.resolve({ data: [], error: null })
-  ]);
-  if (sessionResult.error) throw sessionResult.error;
-  if (progressResult.error) throw progressResult.error;
-
-  await loadStudentModules();
-  let sessions = sessionResult.data;
-  if (studentModulesAvailable) {
+  if (hasSupabaseAuth && supabase) {
     try {
-      const participantResult = await supabase.from("class_session_students")
-        .select("class_session_id")
-        .eq("student_id", user.id);
-      if (participantResult.error) throw participantResult.error;
-      const participantSessionIds = participantResult.data.map((item) => item.class_session_id);
-      if (participantSessionIds.length) {
-        const scheduledResult = await supabase.from("class_sessions")
-          .select("id,title,starts_at,ends_at,meeting_url,status,class_slots(program_id,programs(name))")
-          .in("id", participantSessionIds)
-          .eq("status", "scheduled")
-          .gte("starts_at", new Date().toISOString())
-          .order("starts_at", { ascending: true })
-          .limit(25);
-        if (scheduledResult.error) throw scheduledResult.error;
-        sessions = [...sessions, ...scheduledResult.data];
+      const [profileResult, membershipResult, orderResult] = await Promise.all([
+        supabase.from("profiles").select("full_name,email,phone").eq("id", supabaseUser.id).maybeSingle(),
+        supabase.from("memberships")
+          .select("id,program_id,class_slot_id,status,starts_at,ends_at,programs(name)")
+          .eq("student_id", supabaseUser.id)
+          .order("starts_at", { ascending: false }),
+        supabase.from("orders")
+          .select("amount_mad,currency,status,created_at,paid_at,programs(name)")
+          .eq("student_id", supabaseUser.id)
+          .order("created_at", { ascending: false })
+      ]);
+
+      profile = profileResult.data || null;
+      memberships = Array.isArray(membershipResult.data) ? membershipResult.data : [];
+      orders = Array.isArray(orderResult.data) ? orderResult.data : [];
+
+      const membershipIds = memberships.map((item) => item.id);
+      const activeMemberships = memberships.filter((item) =>
+        item.status === "active" && new Date(item.ends_at).getTime() > Date.now()
+      );
+      const activeSlotIds = [...new Set(activeMemberships.map((item) => item.class_slot_id))];
+      const [sessionResult, progressResult] = await Promise.all([
+        activeSlotIds.length
+          ? supabase.from("class_sessions")
+            .select("id,title,description,starts_at,ends_at,meeting_url,status,class_slots(program_id,programs(name))")
+            .in("class_slot_id", activeSlotIds)
+            .eq("status", "scheduled")
+            .gte("starts_at", new Date().toISOString())
+            .order("starts_at", { ascending: true })
+            .limit(25)
+          : Promise.resolve({ data: [], error: null }),
+        membershipIds.length
+          ? supabase.from("lesson_progress")
+            .select("attendance,score,teacher_notes,created_at,class_sessions(title,starts_at)")
+            .in("membership_id", membershipIds)
+            .order("created_at", { ascending: false })
+            .limit(200)
+          : Promise.resolve({ data: [], error: null })
+      ]);
+
+      sessions = Array.isArray(sessionResult.data) ? sessionResult.data : [];
+      progressRows = Array.isArray(progressResult.data) ? progressResult.data : [];
+
+      await loadStudentModules();
+      if (studentModulesAvailable) {
+        try {
+          const participantResult = await supabase.from("class_session_students")
+            .select("class_session_id")
+            .eq("student_id", supabaseUser.id);
+          const participantSessionIds = (participantResult.data || []).map((item) => item.class_session_id);
+          if (participantSessionIds.length) {
+            const scheduledResult = await supabase.from("class_sessions")
+              .select("id,title,starts_at,ends_at,meeting_url,status,class_slots(program_id,programs(name))")
+              .in("id", participantSessionIds)
+              .eq("status", "scheduled")
+              .gte("starts_at", new Date().toISOString())
+              .order("starts_at", { ascending: true })
+              .limit(25);
+            if (Array.isArray(scheduledResult.data)) {
+              sessions = [...sessions, ...scheduledResult.data];
+            }
+          }
+        } catch {
+          // Ignore optional participant schedule errors
+        }
       }
-    } catch (error) {
-      showMessage(`Could not load your scheduled lessons: ${error.message}`, "error");
+    } catch {
+      // Fall back gracefully to backend session + gamification + schedule APIs
     }
   }
 
-  supabaseSessionsCache = sessions;
-  teacherProgressCache = progressResult.data || [];
+  if (!hasSupabaseAuth || !studentModulesAvailable) {
+    const pendingMessage = "Teacher-assigned lessons appear here once assigned by your coach.";
+    emptyPanel(document.querySelector("[data-assigned-lessons]"), pendingMessage);
+    emptyPanel(document.querySelector("[data-assigned-exercises]"), pendingMessage);
+    renderNotifications(localNotificationsForCurrentUser());
+    emptyTable(document.querySelector("[data-invoices-body]"), 6, "No invoices recorded yet.");
+    localeSelect.value = resolvedLocale;
+    localeSelect.disabled = !hasLocalApi;
+  }
 
-  const profile = profileResult.data;
-  profileForm.elements.fullName.value = profile?.full_name || user.user_metadata?.full_name || "";
-  profileForm.elements.email.value = profile?.email || user.email || "";
-  profileForm.elements.phone.value = profile?.phone || "";
+  supabaseSessionsCache = sessions;
+  teacherProgressCache = progressRows;
+
+  profileForm.elements.fullName.value = profile?.full_name || resolvedName || "";
+  profileForm.elements.email.value = profile?.email || resolvedEmail || "";
+  profileForm.elements.phone.value = profile?.phone || resolvedPhone || "";
 
   const bookingForm = document.querySelector("[data-student-booking-form]");
   if (bookingForm && bookingForm.elements.phone && !bookingForm.elements.phone.value) {
-    bookingForm.elements.phone.value = profile?.phone || "";
+    bookingForm.elements.phone.value = profile?.phone || resolvedPhone || "";
   }
 
   await Promise.all([
     loadGamificationState(),
     loadAcademyLiveSchedule(),
-    loadStudentLiveRooms()
+    loadStudentLiveRooms(),
+    loadStudentFluencyGrades()
   ]);
 
+  const activeMemberships = memberships.filter((item) =>
+    item.status === "active" && new Date(item.ends_at).getTime() > Date.now()
+  );
   const markedProgress = teacherProgressCache.filter((item) => item.attendance !== "not_marked");
   const attendedCount = markedProgress.filter((item) => item.attendance === "attended").length;
   const scoredLessons = teacherProgressCache.filter((item) => Number.isFinite(item.score));
@@ -2582,7 +2803,7 @@ async function loadStudentAccount() {
 
   fillTable(
     document.querySelector("[data-memberships-body]"),
-    membershipResult.data.map((item) => [
+    memberships.map((item) => [
       item.programs?.name || "Course",
       item.status,
       `${formatDate(item.starts_at)} – ${formatDate(item.ends_at)}`
@@ -2592,7 +2813,7 @@ async function loadStudentAccount() {
   );
   fillTable(
     document.querySelector("[data-orders-body]"),
-    orderResult.data.map((item) => [
+    orders.map((item) => [
       item.programs?.name || "Course",
       `${item.amount_mad} ${item.currency}`,
       item.status,
@@ -2606,7 +2827,11 @@ async function loadStudentAccount() {
     const button = event.currentTarget;
     button.disabled = true;
     try {
-      await loadNotifications();
+      if (hasSupabaseAuth && studentModulesAvailable) {
+        await loadNotifications();
+      } else {
+        renderNotifications(localNotificationsForCurrentUser());
+      }
     } catch (error) {
       showMessage(`Could not refresh notifications: ${error.message}`, "error");
     } finally {

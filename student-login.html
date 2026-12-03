@@ -34,7 +34,10 @@
           <input name="password" type="password" autocomplete="current-password" required>
         </label>
         <button type="submit" disabled>Sign in</button>
-        <button type="button" class="portal-link-button" data-show-reset>Forgot your password?</button>
+        <div class="portal-actions" style="justify-content: space-between;">
+          <button type="button" class="portal-link-button" data-show-reset>Forgot your password?</button>
+          <button type="button" class="portal-link-button" data-open-signup>New student? Create a student account</button>
+        </div>
       </form>
 
       <form class="auth-form" data-reset-form hidden>
@@ -50,7 +53,7 @@
 
       <details class="portal-details" data-signup-details>
         <summary>Create a student account</summary>
-        <p class="portal-note">Use your real email address. We will send a verification code to confirm your email before activating your account. Registration never grants administrator access.</p>
+        <p class="portal-note">Use your real personal email address to create your student account. Registration never grants administrator access.</p>
         <form class="auth-form" data-signup-form>
           <label>Full name
             <input name="fullName" type="text" autocomplete="name" minlength="2" maxlength="120" required>
@@ -61,7 +64,7 @@
           <label>Password (at least 8 characters)
             <input name="password" type="password" autocomplete="new-password" minlength="8" required>
           </label>
-          <button type="submit">Create account &amp; send verification code</button>
+          <button type="submit">Create student account</button>
         </form>
       </details>
 
@@ -78,11 +81,11 @@
         </div>
       </form>
 
-      <p class="portal-note">Only verified, real email accounts can register and book classes inside the student portal.</p>
+      <p class="portal-note">Only verified real email domains can register and book classes inside the student portal.</p>
     </section>
   </main>
 
   <script src="js/supabase-config.js"></script>
-  <script type="module" src="js/login.js?v=20261201a"></script>
+  <script type="module" src="js/login.js?v=20261203b"></script>
 </body>
 </html>

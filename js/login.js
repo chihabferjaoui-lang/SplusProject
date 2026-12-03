@@ -3,6 +3,7 @@ import {
   checkAuthService,
   getSignedInUser,
   getStaffRole,
+  getStaffRoleSafe,
   getSupabaseClient,
   turnstileConfigured
 } from "./supabase-client.js";
@@ -27,6 +28,7 @@ const resendCodeBtn = document.querySelector("[data-resend-code]");
 const cancelVerifyBtn = document.querySelector("[data-cancel-verify]");
 
 let localAuthAvailable = false;
+let localStudentAuthAvailable = false;
 
 let resetCaptchaToken = "";
 let resetCaptchaWidgetId = null;
@@ -76,14 +78,14 @@ function showMessage(text, kind = "info") {
 }
 
 function signupErrorMessage(error) {
-  const errorMessage = error.message || "";
-  const errorCode = error.code?.toLowerCase();
+  const errorMessage = error?.message || "";
+  const errorCode = error?.code?.toLowerCase();
   if (
     errorCode === "user_already_exists" ||
     errorCode === "email_exists" ||
     /\b(already registered|already exists)\b/i.test(errorMessage)
   ) {
-    return "An account with this email address is already registered. Sign in or reset your password instead.";
+    return "An account with this email address already exists. Sign in with your password, click 'Forgot your password?' to reset it, or ask your academy administrator to reset your student login.";
   }
   return errorMessage || "We could not create your account. Please try again.";
 }
@@ -183,7 +185,7 @@ async function validateRealEmail(email) {
     throw new Error("Temporary, test, or disposable emails are not allowed. Please use a real email address.");
   }
 
-  if (!window.location.hostname.endsWith(".github.io") && window.location.protocol !== "file:") {
+  if (hasLocalApi) {
     let response;
     try {
       response = await fetch("api/auth/validate-email", {
@@ -269,14 +271,54 @@ async function fetchLocalStaffSession() {
   }
 }
 
+async function fetchLocalStudentSession() {
+  if (!hasLocalApi) return null;
+  try {
+    const resp = await fetch("api/auth/student-session", {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+    if (!resp.ok) return null;
+    localStudentAuthAvailable = true;
+    return await resp.json();
+  } catch {
+    return null;
+  }
+}
+
+async function syncBackendStudentSession(supabase) {
+  if (!hasLocalApi || !supabase) return;
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data?.session?.access_token;
+    if (!token) return;
+    await fetch("api/auth/student-sync", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Requested-With": "SPlusWorkspace",
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({})
+    });
+  } catch {
+    // Best-effort sync
+  }
+}
+
 async function routeSignedInUser(supabase, user) {
   if (!user) return false;
   let staffRole = null;
-  try {
-    staffRole = await getStaffRole(supabase, user.id);
-  } catch (error) {
-    await supabase.auth.signOut();
-    throw error;
+  if (pageRole === "admin") {
+    try {
+      staffRole = await getStaffRole(supabase, user.id);
+    } catch (error) {
+      await supabase.auth.signOut().catch(() => null);
+      throw error;
+    }
+  } else {
+    staffRole = await getStaffRoleSafe(supabase, user.id);
   }
 
   if (staffRole === "admin" || staffRole === "teacher") {
@@ -285,26 +327,12 @@ async function routeSignedInUser(supabase, user) {
   }
 
   if (pageRole === "admin") {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut().catch(() => null);
     showMessage("This account is not authorized for staff or teacher access.", "error");
     return true;
   }
 
-  if (!user.email_confirmed_at) {
-    const email = user.email || "";
-    await supabase.auth.signOut();
-    if (email && verifyForm) {
-      showVerificationStep(
-        email,
-        "signup",
-        `Please verify your email address (${email}) before accessing your student portal.`
-      );
-    } else {
-      showMessage("Please verify your email address before signing in.", "error");
-    }
-    return false;
-  }
-
+  await syncBackendStudentSession(supabase);
   studentRedirect();
   return true;
 }
@@ -316,12 +344,22 @@ if (signupDetails && initialMode === "signup") {
 const loginSubmitButton = loginForm.querySelector('button[type="submit"]');
 const signupSubmitButton = signupForm?.querySelector('button[type="submit"]');
 const resetSubmitButton = resetForm?.querySelector('button[type="submit"]');
-loginSubmitButton.disabled = true;
-if (signupSubmitButton) signupSubmitButton.disabled = true;
+const enableStudentControlsImmediately = pageRole === "student" && hasLocalApi;
+loginSubmitButton.disabled = !enableStudentControlsImmediately;
+if (signupSubmitButton) signupSubmitButton.disabled = !enableStudentControlsImmediately;
 if (resetSubmitButton) resetSubmitButton.disabled = true;
 
-if (!backendConfigured) {
+if (!backendConfigured && !hasLocalApi) {
   showMessage("Sign-in is temporarily unavailable while the academy configures its secure account service.", "info");
+} else if (enableStudentControlsImmediately) {
+  showMessage(
+    nextTarget === "booking"
+      ? (initialMode === "signup"
+        ? "Create your student account below to book your class."
+        : "Sign in to your student account or create a new one below to book your class.")
+      : "Sign in to your student account or create a new account below.",
+    "info"
+  );
 } else {
   showMessage("Connecting to the secure account service…", "info");
 }
@@ -352,12 +390,27 @@ document.querySelector("[data-cancel-reset]")?.addEventListener("click", () => {
 
 cancelVerifyBtn?.addEventListener("click", () => {
   hideVerificationStep();
-  showMessage("Sign in with your verified email and password, or create an account.", "info");
+  showMessage("Sign in with your email and password, or create a student account.", "info");
 });
+
+document.querySelector("[data-open-signup]")?.addEventListener("click", () => {
+  if (!signupDetails) return;
+  signupDetails.hidden = false;
+  signupDetails.open = true;
+  const typedEmail = loginForm?.elements?.email?.value?.trim();
+  if (typedEmail && signupForm?.elements?.email && !signupForm.elements.email.value) {
+    signupForm.elements.email.value = typedEmail;
+  }
+  signupDetails.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  signupForm?.elements?.fullName?.focus();
+});
+
+let alreadyRedirecting = false;
 
 if (pageRole === "admin") {
   const localSession = await fetchLocalStaffSession();
   if (localSession?.authenticated && (localSession.role === "admin" || localSession.role === "teacher")) {
+    alreadyRedirecting = true;
     adminRedirect();
   } else {
     if (localAuthAvailable) {
@@ -367,9 +420,18 @@ if (pageRole === "admin") {
       claimSection.hidden = false;
     }
   }
+} else if (pageRole === "student") {
+  const localStudent = await fetchLocalStudentSession();
+  if (localStudent?.authenticated && localStudent.user) {
+    alreadyRedirecting = true;
+    studentRedirect();
+  } else if (localStudentAuthAvailable) {
+    loginSubmitButton.disabled = false;
+    if (signupSubmitButton) signupSubmitButton.disabled = false;
+  }
 }
 
-if (backendConfigured) {
+if (!alreadyRedirecting && backendConfigured) {
   try {
     await checkAuthService();
     authServiceAvailable = true;
@@ -377,22 +439,26 @@ if (backendConfigured) {
     if (signupSubmitButton) signupSubmitButton.disabled = false;
     if (resetSubmitButton) resetSubmitButton.disabled = turnstileConfigured;
     if (verifyRequiredNotice) {
-      showMessage("Email verification is required. Please verify your email code before signing in.", "error");
+      showMessage("Please sign in with your student email and password below.", "info");
     } else if (nextTarget === "booking") {
       showMessage(
         initialMode === "signup"
-          ? "Create your real student account below and enter the email verification code to book your class."
+          ? "Create your real student account below to book your class."
           : "Sign in to your student account or create a new one below to book your class.",
         "info"
       );
     } else if (pageRole === "admin" && claimSection && !claimSection.hidden) {
       showMessage("Claim the administrator account above or sign in with your staff/teacher credentials.", "info");
     } else {
-      showMessage("Secure account service connected.", "success");
+      showMessage(pageRole === "student" ? "Student sign-in ready." : "Secure account service connected.", "success");
     }
   } catch (error) {
     if (pageRole === "admin" && localAuthAvailable) {
       showMessage("Staff and teacher sign-in ready.", "success");
+    } else if (pageRole === "student" && (localStudentAuthAvailable || hasLocalApi)) {
+      loginSubmitButton.disabled = false;
+      if (signupSubmitButton) signupSubmitButton.disabled = false;
+      showMessage("Student sign-in ready.", "success");
     } else {
       showMessage(`Could not connect to the account service: ${error.message}`, "error");
     }
@@ -403,8 +469,8 @@ if (backendConfigured) {
       const supabase = getSupabaseClient();
       const user = await getSignedInUser(supabase);
       await routeSignedInUser(supabase, user);
-    } catch (error) {
-      showMessage(`Could not check your account: ${error.message}`, "error");
+    } catch {
+      // Ignore stale browser session checks and let user sign in normally
     }
   }
 }
@@ -487,17 +553,68 @@ resetForm?.addEventListener("submit", async (event) => {
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!authServiceAvailable && !(pageRole === "admin" && localAuthAvailable)) {
+  const canUseLocalStudent = pageRole === "student" && (localStudentAuthAvailable || hasLocalApi);
+  const canUseLocalAdmin = pageRole === "admin" && localAuthAvailable;
+  if (!authServiceAvailable && !canUseLocalStudent && !canUseLocalAdmin) {
     showMessage("Sign-in is unavailable because the account service is not connected.", "error");
     return;
   }
+
   const formData = new FormData(loginForm);
   const email = String(formData.get("email") || "").trim().toLowerCase();
   const password = String(formData.get("password") || "");
+  if (!email || !password) {
+    showMessage("Please enter your email address and password.", "error");
+    return;
+  }
+
   setFormBusy(loginForm, true);
   try {
-    if (pageRole === "admin" && localAuthAvailable) {
-      const localResp = await fetch("api/auth/staff-login", {
+    if (pageRole === "admin") {
+      if (localAuthAvailable) {
+        const localResp = await fetch("api/auth/staff-login", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "SPlusWorkspace"
+          },
+          body: JSON.stringify({ email, password })
+        });
+        if (localResp.ok) {
+          adminRedirect();
+          return;
+        }
+        if (!authServiceAvailable) {
+          const errPayload = await localResp.json().catch(() => ({}));
+          throw new Error(errPayload?.error || "Invalid email or password.");
+        }
+      }
+
+      const supabase = getSupabaseClient();
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+
+      let staffRole = null;
+      try {
+        staffRole = await getStaffRole(supabase, data.user.id);
+      } catch (roleError) {
+        await supabase.auth.signOut().catch(() => null);
+        throw roleError;
+      }
+
+      if (staffRole !== "admin" && staffRole !== "teacher") {
+        await supabase.auth.signOut().catch(() => null);
+        throw new Error("This account is not authorized for the staff or teacher workspace.");
+      }
+      adminRedirect();
+      return;
+    }
+
+    // Student login flow: check backend student auth + Supabase gracefully
+    let localLoginErrMsg = "";
+    if (canUseLocalStudent) {
+      const localResp = await fetch("api/auth/student-login", {
         method: "POST",
         credentials: "same-origin",
         headers: {
@@ -507,24 +624,46 @@ loginForm.addEventListener("submit", async (event) => {
         body: JSON.stringify({ email, password })
       });
       if (localResp.ok) {
-        adminRedirect();
+        if (authServiceAvailable) {
+          try {
+            const supabase = getSupabaseClient();
+            await supabase.auth.signInWithPassword({ email, password }).catch(() => null);
+          } catch {
+            // Cookie session is already active; Supabase mirror is optional
+          }
+        }
+        showMessage("Signed in! Opening your student portal…", "success");
+        studentRedirect();
         return;
       }
+
+      const errPayload = await localResp.json().catch(() => ({}));
+      localLoginErrMsg = errPayload?.error || "";
+
+      if (localResp.status === 403 || localResp.status === 429) {
+        throw new Error(localLoginErrMsg || "Could not sign in.");
+      }
+
       if (!authServiceAvailable) {
-        const errPayload = await localResp.json().catch(() => ({}));
-        throw new Error(errPayload?.error || "Invalid email or password.");
+        if (signupDetails && localResp.status === 401) {
+          signupDetails.open = true;
+          if (signupForm?.elements?.email && !signupForm.elements.email.value) {
+            signupForm.elements.email.value = email;
+          }
+        }
+        throw new Error(
+          localLoginErrMsg ||
+            "Invalid email or password. If you haven't created a student account yet, complete 'Create a student account' below (or ask your academy administrator to set your password)."
+        );
       }
     }
 
     const supabase = getSupabaseClient();
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
       const msg = error.message || "";
       if (/email not confirmed/i.test(msg) || error.code === "email_not_confirmed") {
-        if (verifyForm && email && pageRole !== "admin") {
+        if (verifyForm && email) {
           await supabase.auth.resend({
             type: "signup",
             email,
@@ -534,61 +673,46 @@ loginForm.addEventListener("submit", async (event) => {
           showVerificationStep(
             email,
             "signup",
-            `Your email (${email}) is not verified yet. We sent a verification code—enter it below to finish signing in.`
+            `Your email (${email}) has not been confirmed yet. Open the confirmation link in your inbox or enter the verification code below.`
           );
           return;
         }
+        throw new Error("Please confirm your email link or ask your administrator to activate your student login.");
+      }
+      if (/invalid login credentials|invalid_credentials/i.test(msg) || error.code === "invalid_credentials") {
+        if (signupDetails) {
+          signupDetails.open = true;
+          if (signupForm?.elements?.email && !signupForm.elements.email.value) {
+            signupForm.elements.email.value = email;
+          }
+        }
+        throw new Error(
+          localLoginErrMsg ||
+            "Invalid email or password. If you haven't created a student login yet, complete 'Create a student account' below (or ask your academy administrator to set your password)."
+        );
       }
       throw error;
     }
 
-    let staffRole = null;
-    try {
-      staffRole = await getStaffRole(supabase, data.user.id);
-    } catch (roleError) {
-      await supabase.auth.signOut();
-      throw roleError;
-    }
-
-    if (pageRole === "admin") {
-      if (staffRole !== "admin" && staffRole !== "teacher") {
-        await supabase.auth.signOut();
-        throw new Error("This account is not authorized for the staff or teacher workspace.");
-      }
-      adminRedirect();
-      return;
-    }
-
+    const staffRole = await getStaffRoleSafe(supabase, data.user.id);
     if (staffRole === "admin" || staffRole === "teacher") {
       adminRedirect();
       return;
     }
 
-    if (!data.user?.email_confirmed_at) {
-      await supabase.auth.signOut();
-      if (verifyForm && email) {
-        await supabase.auth.resend({
-          type: "signup",
-          email,
-          options: { emailRedirectTo: getStudentRedirectUrl() }
-        }).catch(() => null);
-        setFormBusy(loginForm, false);
-        showVerificationStep(email, "signup");
-        return;
-      }
-      throw new Error("Please verify your email address before signing in.");
-    }
-
+    await syncBackendStudentSession(supabase);
+    showMessage("Signed in! Opening your student portal…", "success");
     studentRedirect();
   } catch (error) {
-    showMessage(error.message, "error");
+    showMessage(error.message || "Invalid email or password.", "error");
     setFormBusy(loginForm, false);
   }
 });
 
 signupForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!authServiceAvailable) {
+  const canUseLocalStudent = pageRole === "student" && (localStudentAuthAvailable || hasLocalApi);
+  if (!authServiceAvailable && !canUseLocalStudent) {
     showMessage("Account creation is unavailable because the account service is not connected.", "error");
     return;
   }
@@ -603,51 +727,81 @@ signupForm?.addEventListener("submit", async (event) => {
     if (fullName.length < 2) {
       throw new Error("Please enter your full name (at least 2 characters).");
     }
+    if (password.length < 8) {
+      throw new Error("Password must be at least 8 characters.");
+    }
 
     const email = await validateRealEmail(rawEmail);
-    const supabase = getSupabaseClient();
-    const emailRedirectTo = getStudentRedirectUrl();
+    let supabaseUserId = "";
+    let supabaseHadSession = false;
 
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { full_name: fullName },
-        emailRedirectTo
+    if (authServiceAvailable) {
+      try {
+        const supabase = getSupabaseClient();
+        const emailRedirectTo = getStudentRedirectUrl();
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: fullName },
+            emailRedirectTo
+          }
+        });
+        if (error) {
+          const code = String(error.code || "").toLowerCase();
+          if (
+            code === "user_already_exists" ||
+            code === "email_exists" ||
+            /\b(already registered|already exists)\b/i.test(error.message || "")
+          ) {
+            throw error;
+          }
+          // Ignore Supabase SMTP / rate-limit delivery failures when local backend auth is active
+          if (!canUseLocalStudent) throw error;
+        } else {
+          if (data.user?.identities?.length === 0) {
+            throw new Error("An account with this email address is already registered. Sign in or reset your password instead.");
+          }
+          supabaseUserId = data.user?.id || "";
+          supabaseHadSession = Boolean(data.session);
+        }
+      } catch (supabaseErr) {
+        const code = String(supabaseErr?.code || "").toLowerCase();
+        if (
+          code === "user_already_exists" ||
+          code === "email_exists" ||
+          /\b(already registered|already exists)\b/i.test(supabaseErr?.message || "") ||
+          !canUseLocalStudent
+        ) {
+          throw supabaseErr;
+        }
       }
-    });
-    if (error) throw error;
+    }
 
-    if (data.user?.identities?.length === 0) {
-      showMessage("An account with this email address is already registered. Sign in or reset your password instead.", "error");
+    if (canUseLocalStudent) {
+      const resp = await fetch("api/auth/student-signup", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "SPlusWorkspace"
+        },
+        body: JSON.stringify({ fullName, email, password, supabaseUserId })
+      });
+      const payload = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        throw new Error(payload?.error || "We could not create your student account. Please try again.");
+      }
+      signupForm.reset();
+      showMessage("Student account created! Opening your student portal…", "success");
+      studentRedirect();
       return;
     }
 
-    // Never allow immediate unverified login even if an auto-confirm trigger exists:
-    // require proof of inbox ownership via a real verification code.
-    if (data.session) {
-      await supabase.auth.signOut();
-      const { error: otpError } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          shouldCreateUser: false,
-          emailRedirectTo
-        }
-      });
-      if (otpError) {
-        showVerificationStep(
-          email,
-          "email",
-          `Account created for ${email}. Click "Resend verification code" if your code did not arrive yet.`
-        );
-      } else {
-        showVerificationStep(
-          email,
-          "email",
-          `We sent a verification code to ${email}. Enter the code from your inbox below to confirm your real email and sign in.`
-        );
-      }
+    if (supabaseHadSession) {
       signupForm.reset();
+      showMessage("Account created! Opening your student portal…", "success");
+      studentRedirect();
       return;
     }
 
@@ -655,7 +809,7 @@ signupForm?.addEventListener("submit", async (event) => {
     showVerificationStep(
       email,
       "signup",
-      `Verification code sent to ${email}. Check your inbox and enter the code below to complete registration.`
+      `Verification sent to ${email}. Check your inbox and enter the code below or click the confirmation link.`
     );
   } catch (error) {
     showMessage(signupErrorMessage(error), "error");

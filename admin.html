@@ -28,6 +28,7 @@
         <button type="button" class="admin-nav-btn" data-nav-target="kronos">Kronos</button>
         <button type="button" class="admin-nav-btn" data-nav-target="genius">Genius · Lessons</button>
         <button type="button" class="admin-nav-btn" data-nav-target="live_classroom">Live Classroom</button>
+        <button type="button" class="admin-nav-btn" data-nav-target="fluency_grading">Fluency Grading</button>
         <button type="button" class="admin-nav-btn" data-nav-target="notifications">Notifications</button>
 
         <div class="admin-nav-group-title">ACADEMY</div>
@@ -516,6 +517,112 @@
         </div>
       </section>
 
+      <!-- VIEW 3C: FLUENCY GRADING (ADMIN & TEACHERS) -->
+      <section class="admin-view-panel" data-admin-panel="fluency_grading" hidden>
+        <header class="admin-view-header">
+          <div class="admin-view-titles">
+            <h1>Fluency Grading &amp; Skill Breakdown</h1>
+            <p>Grade a student’s speaking fluency across all 4 dimensions. Students unlock their Fluency Skill Breakdown only after you publish an evaluation.</p>
+          </div>
+        </header>
+
+        <div class="grid-2col-65-35">
+          <div class="admin-card">
+            <div class="table-header-flex">
+              <h2 class="admin-card-title" style="margin: 0;">Published Fluency Evaluations</h2>
+              <button type="button" class="btn-xs btn-xs-neutral" id="btnRefreshFluencyGrades">↻ Refresh</button>
+            </div>
+            <div class="admin-table-wrap" style="margin-top: 12px;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Session / Focus</th>
+                    <th>Skill Breakdown</th>
+                    <th>Overall</th>
+                    <th>Graded By</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody data-tbody="fluency_grades_list">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h2 class="admin-card-title" id="fluencyFormHeading">Grade Student Fluency</h2>
+            <form id="formGradeFluency">
+              <input type="hidden" id="fluencyEditId" value="">
+              <input type="hidden" id="fluencyStudentId" value="">
+              <div class="admin-field-group">
+                <label for="fluencyStudentPicker">Quick Select Student</label>
+                <select id="fluencyStudentPicker" class="admin-select">
+                  <option value="">— Choose from roster or enter below —</option>
+                </select>
+              </div>
+              <div class="admin-field-group">
+                <label for="fluencyStudentName">Student Name</label>
+                <input type="text" id="fluencyStudentName" class="admin-input" placeholder="e.g. Adam Ali" minlength="2" maxlength="120" required>
+              </div>
+              <div class="admin-field-group">
+                <label for="fluencyStudentEmail">Student Email (recommended for exact match)</label>
+                <input type="email" id="fluencyStudentEmail" class="admin-input" placeholder="student@yourdomain.com" maxlength="254">
+              </div>
+              <div class="admin-field-group">
+                <label for="fluencySessionTitle">Session / Evaluation Focus</label>
+                <input type="text" id="fluencySessionTitle" class="admin-input" placeholder="e.g. Live Speaking Session · B2" maxlength="120">
+              </div>
+
+              <div class="admin-field-group">
+                <label for="gradeSpokenFluency" style="display:flex;justify-content:space-between;align-items:center;">
+                  <span>Spoken Fluency &amp; Flow</span>
+                  <strong id="valSpokenFluency" style="color:var(--admin-primary);">80%</strong>
+                </label>
+                <input type="range" id="gradeSpokenFluency" min="0" max="100" step="1" value="80" style="width:100%;">
+              </div>
+              <div class="admin-field-group">
+                <label for="gradePronunciation" style="display:flex;justify-content:space-between;align-items:center;">
+                  <span>Pronunciation &amp; Clarity</span>
+                  <strong id="valPronunciation" style="color:var(--admin-primary);">80%</strong>
+                </label>
+                <input type="range" id="gradePronunciation" min="0" max="100" step="1" value="80" style="width:100%;">
+              </div>
+              <div class="admin-field-group">
+                <label for="gradeVocabulary" style="display:flex;justify-content:space-between;align-items:center;">
+                  <span>Active Vocabulary Range</span>
+                  <strong id="valVocabulary" style="color:var(--admin-primary);">80%</strong>
+                </label>
+                <input type="range" id="gradeVocabulary" min="0" max="100" step="1" value="80" style="width:100%;">
+              </div>
+              <div class="admin-field-group">
+                <label for="gradeConfidence" style="display:flex;justify-content:space-between;align-items:center;">
+                  <span>Live Interaction Confidence</span>
+                  <strong id="valConfidence" style="color:var(--admin-primary);">80%</strong>
+                </label>
+                <input type="range" id="gradeConfidence" min="0" max="100" step="1" value="80" style="width:100%;">
+              </div>
+
+              <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin:8px 0 12px;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:13px;font-weight:650;color:#475569;">Overall Fluency Score</span>
+                <strong id="gradeOverallPreview" style="font-size:16px;color:var(--admin-primary);">80%</strong>
+              </div>
+
+              <div class="admin-field-group">
+                <label for="fluencyTeacherNotes">Teacher Feedback &amp; Coaching Notes</label>
+                <textarea id="fluencyTeacherNotes" class="admin-input" rows="3" maxlength="600" placeholder="Share strengths, pronunciation tips, and next speaking targets…"></textarea>
+              </div>
+
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <button type="submit" class="btn-admin-primary" id="btnSubmitFluencyGrade" style="flex:1;">Publish Fluency Breakdown</button>
+                <button type="button" class="btn-admin-outline" id="btnResetFluencyForm">Clear</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
       <!-- VIEW 4: ERA (INVOICES) -->
       <section class="admin-view-panel" data-admin-panel="era" hidden>
         <header class="admin-view-header">
@@ -638,6 +745,56 @@
             </table>
           </div>
           <div id="paginationCustomers" class="pagination-bar"></div>
+        </div>
+
+        <div class="grid-2col-65-35" style="margin-top: 24px;">
+          <div class="admin-card">
+            <div class="table-header-flex">
+              <h2 class="admin-card-title" style="margin: 0;">Student Portal Login Accounts</h2>
+              <button type="button" class="btn-xs btn-xs-neutral" id="btnRefreshStudents">↻ Refresh</button>
+            </div>
+            <div class="admin-table-wrap" style="margin-top: 12px;">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody data-tbody="students_list">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h2 class="admin-card-title">Create / Reset Student Login</h2>
+            <form id="formCreateStudent">
+              <div class="admin-field-group">
+                <label for="studentAcctFullName">Student Full Name</label>
+                <input type="text" id="studentAcctFullName" class="admin-input" placeholder="e.g. Adam Ali" minlength="2" maxlength="120" required>
+              </div>
+              <div class="admin-field-group">
+                <label for="studentAcctEmail">Student Email (real email)</label>
+                <input type="email" id="studentAcctEmail" class="admin-input" placeholder="student@yourdomain.com" maxlength="254" required>
+              </div>
+              <div class="admin-field-group">
+                <label for="studentAcctPhone">Phone (optional)</label>
+                <input type="tel" id="studentAcctPhone" class="admin-input" placeholder="+212 600 000 000" maxlength="40">
+              </div>
+              <div class="admin-field-group">
+                <label for="studentAcctPassword">Password (min. 8 characters)</label>
+                <input type="password" id="studentAcctPassword" class="admin-input" minlength="8" maxlength="128" autocomplete="new-password" required>
+              </div>
+              <p style="font-size: 12px; color: var(--admin-muted); margin: 4px 0 14px; line-height: 1.45;">
+                Students sign in at Student Login with this email and password. Submitting an existing email resets their password immediately.
+              </p>
+              <button type="submit" class="btn-admin-primary btn-full" id="btnCreateStudentSubmit">Save Student Login</button>
+            </form>
+          </div>
         </div>
       </section>
 
@@ -1336,6 +1493,6 @@
 
   <script src="js/supabase-config.js"></script>
   <script src="js/live-classroom.js?v=20261202"></script>
-  <script type="module" src="js/admin.js?v=20261202"></script>
+  <script type="module" src="js/admin.js?v=20261203c"></script>
 </body>
 </html>
