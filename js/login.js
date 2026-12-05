@@ -803,6 +803,15 @@ function t(path, vars = {}) {
 
 let activeStatusState = { key: "status.connecting", kind: "info", vars: {} };
 let activeCooldownRemaining = 0;
+let localAuthAvailable = false;
+let localStudentAuthAvailable = false;
+
+let resetCaptchaToken = "";
+let resetCaptchaWidgetId = null;
+let captchaScriptPromise;
+let authServiceAvailable = false;
+let pendingVerification = null; // { email: string, otpType: "signup" | "email" }
+let resendCooldownTimer = null;
 
 function applyPortalI18n() {
   const lang = window.SplusI18n ? window.SplusI18n.getLang() : "en";
@@ -837,16 +846,6 @@ function applyPortalI18n() {
 window.SplusI18n?.mountLanguageSelect(".portal-header-links");
 applyPortalI18n();
 window.addEventListener("splus:langchange", applyPortalI18n);
-
-let localAuthAvailable = false;
-let localStudentAuthAvailable = false;
-
-let resetCaptchaToken = "";
-let resetCaptchaWidgetId = null;
-let captchaScriptPromise;
-let authServiceAvailable = false;
-let pendingVerification = null; // { email: string, otpType: "signup" | "email" }
-let resendCooldownTimer = null;
 
 const BLOCKED_DISPOSABLE_DOMAINS = new Set([
   "example.com",
