@@ -7916,6 +7916,16 @@ function renderIrisView() {
   mountEl.innerHTML = renderIrisGuideIssuesHtml(selectedGuide);
 }
 
+const IRIS_GUIDE_ORDER = ["overview", "access", "payment", "scheduling", "lessons", "technical", "faq"];
+
+function sortIrisGuides(list) {
+  return [...list].sort((a, b) => {
+    const ai = IRIS_GUIDE_ORDER.indexOf(a.slug);
+    const bi = IRIS_GUIDE_ORDER.indexOf(b.slug);
+    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+  });
+}
+
 async function loadIrisGuides() {
   if (!currentStaffRole) return;
   let loaded = [];
@@ -7942,8 +7952,7 @@ async function loadIrisGuides() {
     try {
       const { data: rows } = await supabase
         .from("iris_guides")
-        .select("slug, title, category, audience, content_md")
-        .order("sort_order", { ascending: true });
+        .select("slug, title, category, audience, content_md");
       if (Array.isArray(rows) && rows.length > 0) {
         loaded = rows.map((r) => ({
           slug: r.slug,
@@ -7955,15 +7964,48 @@ async function loadIrisGuides() {
         }));
       }
     } catch {
-      // Table optional if migration hasn't been applied yet
+      // Fallback to static docs below if table is empty or migration hasn't been applied yet
     }
+  }
+
+  if (!loaded.length) {
+    const staticSpecs = [
+      { slug: "overview", title: "Overview & Guidelines", category: "guidelines", audience: "staff", path: "docs/iris/README.md" },
+      { slug: "access", title: "Access", category: "access", audience: "staff", path: "docs/iris/access.md" }
+    ];
+    const fetched = await Promise.all(staticSpecs.map(async (spec) => {
+      try {
+        const resp = await fetch(spec.path, { cache: "no-store" });
+        const md = resp.ok ? await resp.text() : "";
+        return {
+          slug: spec.slug,
+          title: spec.title,
+          category: spec.category,
+          audience: spec.audience,
+          ready: md.trim().length > 0,
+          contentMd: md
+        };
+      } catch {
+        return { slug: spec.slug, title: spec.title, category: spec.category, audience: spec.audience, ready: false, contentMd: "" };
+      }
+    }));
+
+    const pendingSpecs = [
+      { slug: "payment", title: "Payment", category: "payment", audience: "admin_only" },
+      { slug: "scheduling", title: "Scheduling", category: "scheduling", audience: "staff" },
+      { slug: "lessons", title: "Lessons", category: "lessons", audience: "staff" },
+      { slug: "technical", title: "Technical", category: "technical", audience: "staff" },
+      { slug: "faq", title: "Student FAQ (Draft)", category: "faq", audience: "admin_only" }
+    ].map((spec) => ({ ...spec, ready: false, contentMd: "" }));
+
+    loaded = [...fetched, ...pendingSpecs];
   }
 
   if (isTeacherMode()) {
     loaded = loaded.filter((g) => g.audience !== "admin_only" && g.category !== "payment");
   }
 
-  irisGuides = loaded;
+  irisGuides = sortIrisGuides(loaded);
   renderIrisView();
 }
 
