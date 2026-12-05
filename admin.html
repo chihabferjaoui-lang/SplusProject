@@ -1000,9 +1000,42 @@
             <p>Configure course capacity and available lesson time slots.</p>
           </div>
           <div class="admin-view-actions">
+            <button type="button" class="btn-primary" id="btnAddClassSlot">+ Add Class</button>
             <button type="button" class="btn-sample-toggle active" data-toggle-sample>Sample data</button>
           </div>
         </header>
+
+        <div class="admin-card" id="addClassSlotCard" hidden style="margin-bottom: 18px;">
+          <form id="addClassSlotForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end;">
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;">
+              <span>Program / Class</span>
+              <input type="text" id="slotProgramInput" placeholder="e.g. Business English" minlength="2" maxlength="120" required style="padding:9px 12px;border:1px solid var(--admin-border,#cbd5e1);border-radius:10px;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;">
+              <span>Starts (Local)</span>
+              <input type="time" id="slotStartsInput" value="18:00" required style="padding:9px 12px;border:1px solid var(--admin-border,#cbd5e1);border-radius:10px;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;">
+              <span>Ends (Local)</span>
+              <input type="time" id="slotEndsInput" value="19:30" required style="padding:9px 12px;border:1px solid var(--admin-border,#cbd5e1);border-radius:10px;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;">
+              <span>Capacity</span>
+              <input type="number" id="slotCapacityInput" min="1" max="200" value="10" required style="padding:9px 12px;border:1px solid var(--admin-border,#cbd5e1);border-radius:10px;" />
+            </label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;">
+              <span>Status</span>
+              <select id="slotStatusInput" style="padding:9px 12px;border:1px solid var(--admin-border,#cbd5e1);border-radius:10px;">
+                <option value="Active">Active</option>
+                <option value="Full">Full</option>
+              </select>
+            </label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button type="submit" class="btn-primary">Save Class</button>
+              <button type="button" class="btn-xs" id="btnCancelAddClassSlot">Cancel</button>
+            </div>
+          </form>
+        </div>
 
         <div class="admin-card">
           <div class="admin-table-wrap">
@@ -1014,6 +1047,7 @@
                   <th>Ends (Local)</th>
                   <th>Capacity</th>
                   <th>Status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody data-tbody="class_slots">
@@ -1655,6 +1689,6 @@
 
   <script src="js/supabase-config.js"></script>
   <script src="js/live-classroom.js?v=20261202"></script>
-  <script type="module" src="js/admin.js?v=20261205f"></script>
+  <script type="module" src="js/admin.js?v=20261205g"></script>
 </body>
 </html>

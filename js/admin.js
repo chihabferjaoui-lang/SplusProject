@@ -4031,13 +4031,21 @@ function renderApplications() {
 function renderClassSlots() {
   const tbody = document.querySelector('[data-tbody="class_slots"]');
   if (!tbody) return;
-  tbody.innerHTML = APP_STATE.class_slots.map(slot => `
+  const slots = Array.isArray(APP_STATE.class_slots) ? APP_STATE.class_slots : [];
+  if (!slots.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--admin-muted);padding:20px;">No class slots configured yet. Click + Add Class to create one.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = slots.map((slot, idx) => `
     <tr>
-      <td style="font-weight: 600;">${slot.program}</td>
-      <td>${slot.starts}</td>
-      <td>${slot.ends}</td>
-      <td>${slot.capacity}</td>
-      <td><span class="badge-pill ${slot.status === 'Active' ? 'confirmed' : 'overdue'}">${slot.status}</span></td>
+      <td style="font-weight: 600;">${escapeHtml(slot.program)}</td>
+      <td>${escapeHtml(slot.starts)}</td>
+      <td>${escapeHtml(slot.ends)}</td>
+      <td>${escapeHtml(slot.capacity)}</td>
+      <td><span class="badge-pill ${slot.status === 'Active' ? 'confirmed' : 'overdue'}">${escapeHtml(slot.status)}</span></td>
+      <td>
+        <button type="button" class="btn-xs btn-danger" data-action="delete-class-slot" data-index="${idx}">Delete</button>
+      </td>
     </tr>
   `).join("");
 }
@@ -4148,6 +4156,20 @@ function setupEvents() {
         saveWorkspaceState();
         renderCurrentView();
         showToast(`Session for ${removed.student} (${removed.time}) deleted successfully!`, "success");
+      }
+      return;
+    }
+
+    // 1b. Delete Class Slot
+    const btnDelSlot = e.target.closest('[data-action="delete-class-slot"]');
+    if (btnDelSlot) {
+      e.stopPropagation();
+      const idx = Number(btnDelSlot.dataset.index);
+      if (Number.isInteger(idx) && Array.isArray(APP_STATE.class_slots) && APP_STATE.class_slots[idx]) {
+        const removed = APP_STATE.class_slots.splice(idx, 1)[0];
+        saveWorkspaceState();
+        renderClassSlots();
+        showToast(`Class slot "${removed.program}" deleted!`, "success");
       }
       return;
     }
@@ -6710,6 +6732,60 @@ function setupEvents() {
   setupFluencyGradingEvents();
   setupFreeTrialEvents();
   setupIrisEvents();
+
+  const btnAddClassSlot = document.getElementById("btnAddClassSlot");
+  const addClassSlotCard = document.getElementById("addClassSlotCard");
+  const btnCancelAddClassSlot = document.getElementById("btnCancelAddClassSlot");
+  const addClassSlotForm = document.getElementById("addClassSlotForm");
+
+  if (btnAddClassSlot && addClassSlotCard) {
+    btnAddClassSlot.addEventListener("click", () => {
+      addClassSlotCard.hidden = !addClassSlotCard.hidden;
+      if (!addClassSlotCard.hidden) {
+        document.getElementById("slotProgramInput")?.focus();
+      }
+    });
+  }
+  if (btnCancelAddClassSlot && addClassSlotCard) {
+    btnCancelAddClassSlot.addEventListener("click", () => {
+      addClassSlotCard.hidden = true;
+      addClassSlotForm?.reset();
+    });
+  }
+  if (addClassSlotForm) {
+    addClassSlotForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const program = String(document.getElementById("slotProgramInput")?.value || "").trim();
+      const starts = String(document.getElementById("slotStartsInput")?.value || "").trim();
+      const ends = String(document.getElementById("slotEndsInput")?.value || "").trim();
+      const capNum = parseInt(document.getElementById("slotCapacityInput")?.value || "10", 10);
+      const status = String(document.getElementById("slotStatusInput")?.value || "Active");
+
+      if (program.length < 2) {
+        showToast("Please enter a class or program name.", "error");
+        return;
+      }
+      if (!starts || !ends || ends <= starts) {
+        showToast("End time must be after start time.", "error");
+        return;
+      }
+      const capacity = Number.isFinite(capNum) && capNum >= 1 && capNum <= 200 ? capNum : 10;
+      if (!Array.isArray(APP_STATE.class_slots)) APP_STATE.class_slots = [];
+      APP_STATE.class_slots.push({
+        id: `slot-${Date.now()}`,
+        program,
+        starts,
+        ends,
+        capacity: status === "Full" ? `${capacity} / ${capacity} (Full)` : `0 / ${capacity}`,
+        status
+      });
+      saveWorkspaceState();
+      renderClassSlots();
+      addClassSlotForm.reset();
+      if (addClassSlotCard) addClassSlotCard.hidden = true;
+      showToast(`Class slot "${program}" added!`, "success");
+    });
+  }
 }
 
 function openModal(id) {
