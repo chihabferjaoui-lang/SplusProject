@@ -878,6 +878,10 @@ let fluencyStudentRoster = [];
 let teacherScopedKronos = null;
 let irisGuides = [];
 let activeIrisSlug = "overview";
+let backendFreeTrials = [];
+let freeTrialStats = { total: 0, completed: 0, scheduled: 0, pending: 0 };
+let freeTrialStatusFilter = "all";
+let freeTrialSearchQuery = "";
 const HAS_LOCAL_API = !window.location.hostname.endsWith(".github.io") && window.location.protocol !== "file:";
 
 function isTeacherMode() {
@@ -1213,6 +1217,7 @@ function renderCurrentView() {
   renderClassSlots();
   renderNewsletter();
   renderTeachers();
+  renderFreeTrialsView();
   renderIrisView();
 }
 
@@ -6703,6 +6708,7 @@ function setupEvents() {
   setupTeacherManagementEvents();
   setupStudentManagementEvents();
   setupFluencyGradingEvents();
+  setupFreeTrialEvents();
   setupIrisEvents();
 }
 
@@ -6737,15 +6743,20 @@ function populateSessionTeacherSelects() {
     });
   });
 
-  ["sessionTeacher", "editSessionTeacher"].forEach((selectId) => {
+  ["sessionTeacher", "editSessionTeacher", "ftModalTeacher"].forEach((selectId) => {
     const sel = document.getElementById(selectId);
     if (!sel) return;
     const prev = sel.value;
-    sel.innerHTML = options.map((opt) => (
+    const extraPrefix = selectId === "ftModalTeacher"
+      ? `<option value="Unassigned">Unassigned</option>`
+      : "";
+    sel.innerHTML = extraPrefix + options.map((opt) => (
       `<option value="${escapeHtml(opt.value)}" data-teacher-name="${escapeHtml(opt.name)}" data-teacher-email="${escapeHtml(opt.email)}">${escapeHtml(opt.label)}</option>`
     )).join("");
-    if (prev && options.some((o) => o.value === prev)) {
+    if (prev && ([...sel.options].some((o) => o.value === prev))) {
       sel.value = prev;
+    } else if (selectId === "ftModalTeacher") {
+      sel.value = "Unassigned";
     }
   });
 }
@@ -7429,6 +7440,7 @@ function applyTeacherAccessRestrictions(teacherInfo) {
     "#modalNewLesson",
     "#modalBookSession",
     "#modalEditSession",
+    "#modalFreeTrial",
     "#modalDispatchPreview",
     "#modalMaterialLightbox",
     '[data-toggle-sample]',
@@ -8157,7 +8169,7 @@ async function verifyBackendAccess() {
     userEmailEl.textContent = resolvedUser?.email || "admin@splusacademy.com";
   }
   await syncAdminScheduleToServer();
-  await Promise.all([loadBackendTeachers(), loadBackendStudents(), loadStaffFluencyGrades(), loadIrisGuides()]);
+  await Promise.all([loadBackendTeachers(), loadBackendStudents(), loadStaffFluencyGrades(), loadAdminFreeTrials(), loadIrisGuides()]);
   switchView(APP_STATE.active_nav || "overview");
   revealWorkspaceShell();
   return true;
@@ -8515,6 +8527,476 @@ function setupLiveClassroomEvents() {
         renderLiveClassroomView();
       } catch (err) {
         showToast(err.message || "Could not end classroom.", "error");
+      }
+    }
+  });
+}
+
+// ============================================================
+// FREE TRIALS MANAGEMENT (ADMIN ONLY)
+// ============================================================
+function getFreeTrialStatusBadgeClass(status) {
+  switch (String(status || "").trim()) {
+    case "Completed":
+      return "trial-done";
+    case "Converted":
+      return "trial-converted";
+    case "Scheduled":
+      return "sent";
+    case "No-show":
+      return "trial-noshow";
+    default:
+      return "pending";
+  }
+}
+
+function getFreeTrialStatusLabel(status) {
+  if (status === "Completed") return "Did Free Trial";
+  if (status === "Converted") return "Did Trial · Converted";
+  return status || "Pending";
+}
+
+function updateFreeTrialNavAndStats() {
+  const trials = Array.isArray(backendFreeTrials) ? backendFreeTrials : [];
+  const total = trials.length;
+  const didTrial = trials.filter((t) => t.didTrial || t.status === "Completed" || t.status === "Converted").length;
+  const scheduled = trials.filter((t) => t.status === "Scheduled").length;
+  const pending = trials.filter((t) => t.status === "Pending").length;
+
+  freeTrialStats = { total, completed: didTrial, scheduled, pending };
+
+  const statMap = [
+    ["ft_total", total],
+    ["ft_completed", didTrial],
+    ["ft_scheduled", scheduled],
+    ["ft_pending", pending]
+  ];
+  statMap.forEach(([key, val]) => {
+    const el = document.querySelector(`[data-stat="${key}"]`);
+    if (el) el.textContent = String(val);
+  });
+
+  const navBadge = document.getElementById("navFreeTrialsCount");
+  if (navBadge) {
+    if (pending > 0) {
+      navBadge.textContent = String(pending);
+      navBadge.hidden = false;
+    } else {
+      navBadge.hidden = true;
+    }
+  }
+}
+
+async function loadAdminFreeTrials() {
+  if (currentStaffRole !== "admin" || !HAS_LOCAL_API) return;
+  try {
+    const resp = await fetch("api/admin/free-trials", {
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: getStaffRequestHeaders()
+    });
+    if (resp.ok) {
+      const data = await resp.json().catch(() => ({}));
+      backendFreeTrials = Array.isArray(data.trials) ? data.trials : [];
+      if (data.stats) freeTrialStats = data.stats;
+    }
+  } catch {
+    // Keep existing list on transient error
+  }
+  renderFreeTrialsView();
+}
+
+function renderFreeTrialsView() {
+  if (isTeacherMode()) return;
+  updateFreeTrialNavAndStats();
+
+  const tbody = document.querySelector('[data-tbody="free_trials_list"]');
+  if (!tbody) return;
+
+  const query = freeTrialSearchQuery.trim().toLowerCase();
+  const filtered = (backendFreeTrials || []).filter((t) => {
+    if (freeTrialStatusFilter === "DidTrial") {
+      if (!(t.didTrial || t.status === "Completed" || t.status === "Converted")) return false;
+    } else if (freeTrialStatusFilter !== "all" && t.status !== freeTrialStatusFilter) {
+      return false;
+    }
+
+    if (!query) return true;
+    const haystack = [
+      t.reference,
+      t.fullName,
+      t.email,
+      t.phone,
+      t.program,
+      t.learnerGroup,
+      t.estimatedLevel || t.level,
+      t.assignedTeacher,
+      t.trialNotes,
+      t.status
+    ].filter(Boolean).join(" ").toLowerCase();
+    return haystack.includes(query);
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--admin-muted);padding:26px;">${
+      backendFreeTrials.length === 0
+        ? "No free trial bookings yet. Website requests from Book a Free Trial Lesson appear here automatically."
+        : "No free trial entries match this filter or search."
+    }</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((t) => {
+    const badgeClass = getFreeTrialStatusBadgeClass(t.status);
+    const badgeLabel = getFreeTrialStatusLabel(t.status);
+    const dateVal = t.scheduledDate || t.preferredDate || "—";
+    const timeVal = t.scheduledTime || t.preferredTime || "—";
+    const completedText = t.completedAt
+      ? `<div class="ft-completed-note">Trial done: ${escapeHtml(new Date(t.completedAt).toLocaleDateString())}</div>`
+      : "";
+    const repeatBadge = Number(t.previousTrialsCount) > 0
+      ? `<div class="ft-repeat-tag">Repeat requester (${escapeHtml(String(Number(t.previousTrialsCount) + 1))}x)</div>`
+      : "";
+    const goalsLine = t.goals
+      ? `<div style="font-size:11.5px;color:#475569;margin-top:3px;">Goal: ${escapeHtml(t.goals)}</div>`
+      : "";
+    const notesLine = t.trialNotes
+      ? `<div style="font-size:11.5px;color:#475569;margin-top:3px;">${escapeHtml(t.trialNotes)}</div>`
+      : "";
+    const canMarkDone = t.status !== "Completed" && t.status !== "Converted";
+    const canConvert = t.status !== "Converted";
+
+    return `
+      <tr>
+        <td style="font-weight:700;color:var(--admin-primary);white-space:nowrap;">
+          <div>${escapeHtml(t.reference || "FT-BOOKING")}</div>
+          <div style="font-size:11px;font-weight:500;color:var(--admin-muted);">${escapeHtml(t.createdAt ? new Date(t.createdAt).toLocaleDateString() : "")}</div>
+        </td>
+        <td>
+          <div style="font-weight:650;">${escapeHtml(t.fullName || "Student")}</div>
+          <div style="font-size:12px;color:var(--admin-muted);">${escapeHtml(t.phone || "—")}</div>
+          ${t.email ? `<div style="font-size:12px;color:var(--admin-muted);">${escapeHtml(t.email)}</div>` : ""}
+          ${repeatBadge}
+        </td>
+        <td>
+          <div style="font-weight:600;">${escapeHtml(t.program || "General Trial Assessment")}</div>
+          <div style="font-size:12px;color:var(--admin-muted);">${escapeHtml(t.learnerGroup || "Adults")} · ${escapeHtml(t.estimatedLevel || t.level || "Not sure yet")}</div>
+          ${goalsLine}
+        </td>
+        <td style="white-space:nowrap;">
+          <div style="font-weight:650;">${escapeHtml(dateVal)}</div>
+          <div style="font-size:12px;color:var(--admin-muted);">${escapeHtml(timeVal)}</div>
+        </td>
+        <td>
+          <div style="font-weight:600;">${escapeHtml(t.assignedTeacher || "Unassigned")}</div>
+          ${notesLine}
+          ${completedText}
+        </td>
+        <td style="white-space:nowrap;">
+          <span class="badge-pill ${badgeClass}">${escapeHtml(badgeLabel)}</span>
+        </td>
+        <td>
+          <div class="table-actions-cell">
+            ${canMarkDone ? `<button type="button" class="btn-xs btn-xs-success" data-action="ft-mark-completed" data-id="${escapeHtml(t.id)}">Did Trial ✓</button>` : ""}
+            <button type="button" class="btn-xs btn-xs-primary" data-action="ft-schedule-kronos" data-id="${escapeHtml(t.id)}">Kronos</button>
+            <button type="button" class="btn-xs btn-xs-neutral" data-action="ft-edit" data-id="${escapeHtml(t.id)}">Edit</button>
+            ${canConvert ? `<button type="button" class="btn-xs btn-xs-neutral" data-action="ft-mark-converted" data-id="${escapeHtml(t.id)}">Convert</button>` : ""}
+            <button type="button" class="btn-xs btn-xs-danger" data-action="ft-delete" data-id="${escapeHtml(t.id)}">Delete</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function openFreeTrialModal(trial = null) {
+  if (isTeacherMode()) return;
+  populateSessionTeacherSelects();
+
+  const titleEl = document.getElementById("modalFreeTrialTitle");
+  const idEl = document.getElementById("ftModalId");
+  const nameEl = document.getElementById("ftModalName");
+  const phoneEl = document.getElementById("ftModalPhone");
+  const emailEl = document.getElementById("ftModalEmail");
+  const groupEl = document.getElementById("ftModalGroup");
+  const programEl = document.getElementById("ftModalProgram");
+  const levelEl = document.getElementById("ftModalLevel");
+  const statusEl = document.getElementById("ftModalStatus");
+  const teacherEl = document.getElementById("ftModalTeacher");
+  const dateEl = document.getElementById("ftModalDate");
+  const timeEl = document.getElementById("ftModalTime");
+  const goalsEl = document.getElementById("ftModalGoals");
+  const notesEl = document.getElementById("ftModalNotes");
+  const submitEl = document.getElementById("btnSaveFreeTrial");
+
+  if (trial) {
+    if (titleEl) titleEl.textContent = `Edit Free Trial · ${trial.reference || trial.fullName}`;
+    if (idEl) idEl.value = trial.id || "";
+    if (nameEl) nameEl.value = trial.fullName || "";
+    if (phoneEl) phoneEl.value = trial.phone || "";
+    if (emailEl) emailEl.value = trial.email || "";
+    const setSelectWithFallback = (sel, val, fallback) => {
+      if (!sel) return;
+      const resolved = val || fallback;
+      if (![...sel.options].some((o) => o.value === resolved)) {
+        const opt = document.createElement("option");
+        opt.value = resolved;
+        opt.textContent = resolved;
+        sel.appendChild(opt);
+      }
+      sel.value = resolved;
+    };
+
+    setSelectWithFallback(groupEl, trial.learnerGroup, "Adults");
+    setSelectWithFallback(programEl, trial.program, "General Trial Assessment");
+    setSelectWithFallback(levelEl, trial.estimatedLevel || trial.level, "Not sure yet");
+    if (statusEl) statusEl.value = trial.status || "Pending";
+    setSelectWithFallback(teacherEl, trial.assignedTeacher, "Unassigned");
+    if (dateEl) dateEl.value = trial.scheduledDate || trial.preferredDate || TODAY_ISO;
+    if (timeEl) timeEl.value = trial.scheduledTime || trial.preferredTime || "17:00";
+    if (goalsEl) goalsEl.value = trial.goals || "";
+    if (notesEl) notesEl.value = trial.trialNotes || "";
+    if (submitEl) submitEl.textContent = "Update Free Trial";
+  } else {
+    if (titleEl) titleEl.textContent = "Log Free Trial Lesson";
+    document.getElementById("formFreeTrial")?.reset();
+    if (idEl) idEl.value = "";
+    if (statusEl) statusEl.value = "Completed";
+    if (teacherEl) teacherEl.value = "Chihab";
+    if (dateEl) dateEl.value = TODAY_ISO;
+    if (timeEl) timeEl.value = "17:00";
+    if (submitEl) submitEl.textContent = "Save Free Trial";
+  }
+
+  openModal("modalFreeTrial");
+}
+
+async function patchFreeTrial(id, payload, successMessage) {
+  const resp = await fetch(`api/admin/free-trials/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    credentials: "same-origin",
+    headers: getStaffRequestHeaders({ "Content-Type": "application/json" }),
+    body: JSON.stringify(payload)
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok || !data.ok) {
+    throw new Error(data.error || "Could not update free trial.");
+  }
+  await loadAdminFreeTrials();
+  if (successMessage) showToast(successMessage, "success");
+  return data.trial;
+}
+
+async function deleteFreeTrialRecord(id) {
+  const resp = await fetch(`api/admin/free-trials/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    credentials: "same-origin",
+    headers: getStaffRequestHeaders()
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok || !data.ok) {
+    throw new Error(data.error || "Could not delete free trial.");
+  }
+  await loadAdminFreeTrials();
+  showToast("Free trial record removed.", "success");
+}
+
+async function sendFreeTrialToKronos(trial) {
+  const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(trial.scheduledDate || trial.preferredDate || "")
+    ? (trial.scheduledDate || trial.preferredDate)
+    : TODAY_ISO;
+  const targetTime = /^\d{2}:\d{2}$/.test(trial.scheduledTime || trial.preferredTime || "")
+    ? (trial.scheduledTime || trial.preferredTime)
+    : "17:00";
+
+  const teacherSelVal = trial.assignedTeacher && trial.assignedTeacher !== "Unassigned"
+    ? trial.assignedTeacher
+    : "Chihab";
+  const matchedTeacher = (backendTeachers || []).find((t) =>
+    String(t.email || "").toLowerCase() === teacherSelVal.toLowerCase()
+    || String(t.fullName || "").toLowerCase() === teacherSelVal.toLowerCase()
+  );
+
+  APP_STATE.kronos_week[targetDate] = APP_STATE.kronos_week[targetDate] || [];
+  const alreadyIdx = APP_STATE.kronos_week[targetDate].findIndex((s) => s.reference === trial.reference);
+  const sessionEntry = {
+    id: alreadyIdx !== -1 ? APP_STATE.kronos_week[targetDate][alreadyIdx].id : `sess-trial-${Date.now()}`,
+    time: targetTime,
+    student: `${trial.fullName} (Free Trial)`,
+    program: `Free Trial · ${trial.program || "General Fluency"}`,
+    teacher: matchedTeacher ? matchedTeacher.fullName : teacherSelVal,
+    teacherEmail: matchedTeacher ? matchedTeacher.email : "",
+    status: "Confirmed",
+    date: targetDate,
+    reference: trial.reference,
+    phone: trial.phone || "",
+    email: trial.email || ""
+  };
+
+  if (alreadyIdx !== -1) {
+    APP_STATE.kronos_week[targetDate][alreadyIdx] = sessionEntry;
+  } else {
+    APP_STATE.kronos_week[targetDate].push(sessionEntry);
+  }
+
+  saveWorkspaceState();
+  await syncAdminScheduleToServer();
+  renderCurrentView();
+
+  await patchFreeTrial(
+    trial.id,
+    {
+      status: trial.status === "Completed" || trial.status === "Converted" ? trial.status : "Scheduled",
+      assignedTeacher: sessionEntry.teacher,
+      scheduledDate: targetDate,
+      scheduledTime: targetTime
+    },
+    `Free trial ${trial.reference} added to Kronos for ${targetDate} at ${targetTime}.`
+  );
+}
+
+function setupFreeTrialEvents() {
+  document.getElementById("btnRefreshFreeTrials")?.addEventListener("click", () => {
+    loadAdminFreeTrials();
+  });
+
+  document.getElementById("btnOpenAddFreeTrial")?.addEventListener("click", () => {
+    openFreeTrialModal(null);
+  });
+
+  document.getElementById("freeTrialsSearch")?.addEventListener("input", (e) => {
+    freeTrialSearchQuery = e.target.value || "";
+    renderFreeTrialsView();
+  });
+
+  document.querySelectorAll("[data-ft-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      freeTrialStatusFilter = btn.dataset.ftFilter || "all";
+      document.querySelectorAll("[data-ft-filter]").forEach((b) => {
+        b.classList.toggle("active", b === btn);
+      });
+      renderFreeTrialsView();
+    });
+  });
+
+  document.getElementById("formFreeTrial")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (currentStaffRole !== "admin") return;
+
+    const id = document.getElementById("ftModalId")?.value.trim() || "";
+    const submitBtn = document.getElementById("btnSaveFreeTrial");
+    const payload = {
+      fullName: document.getElementById("ftModalName")?.value.trim() || "",
+      phone: document.getElementById("ftModalPhone")?.value.trim() || "",
+      email: document.getElementById("ftModalEmail")?.value.trim().toLowerCase() || "",
+      learnerGroup: document.getElementById("ftModalGroup")?.value || "Adults",
+      program: document.getElementById("ftModalProgram")?.value || "General Trial Assessment",
+      estimatedLevel: document.getElementById("ftModalLevel")?.value || "Not sure yet",
+      status: document.getElementById("ftModalStatus")?.value || "Pending",
+      assignedTeacher: document.getElementById("ftModalTeacher")?.value || "Unassigned",
+      scheduledDate: document.getElementById("ftModalDate")?.value || "",
+      scheduledTime: document.getElementById("ftModalTime")?.value || "",
+      goals: document.getElementById("ftModalGoals")?.value.trim() || "",
+      trialNotes: document.getElementById("ftModalNotes")?.value.trim() || ""
+    };
+
+    if (payload.fullName.length < 2) {
+      showToast("Please enter the student's full name.", "error");
+      return;
+    }
+
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      if (id) {
+        await patchFreeTrial(id, payload, `Free trial updated for ${payload.fullName}.`);
+      } else {
+        const resp = await fetch("api/admin/free-trials", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: getStaffRequestHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({
+            ...payload,
+            preferredDate: payload.scheduledDate || TODAY_ISO,
+            preferredTime: payload.scheduledTime || "17:00"
+          })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.error || "Could not save free trial.");
+        }
+        await loadAdminFreeTrials();
+        showToast(`Free trial logged for ${payload.fullName} (${data.trial?.reference || "Saved"}).`, "success");
+      }
+      closeModal("modalFreeTrial");
+    } catch (err) {
+      showToast(err.message || "Could not save free trial.", "error");
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  document.addEventListener("click", async (e) => {
+    if (currentStaffRole !== "admin") return;
+
+    const btnDone = e.target.closest('[data-action="ft-mark-completed"]');
+    if (btnDone) {
+      e.stopPropagation();
+      const id = btnDone.dataset.id;
+      const trial = backendFreeTrials.find((t) => String(t.id) === String(id));
+      if (!trial) return;
+      try {
+        await patchFreeTrial(id, { status: "Completed" }, `${trial.fullName} marked as Completed (Did Free Trial).`);
+      } catch (err) {
+        showToast(err.message || "Could not update trial status.", "error");
+      }
+      return;
+    }
+
+    const btnConvert = e.target.closest('[data-action="ft-mark-converted"]');
+    if (btnConvert) {
+      e.stopPropagation();
+      const id = btnConvert.dataset.id;
+      const trial = backendFreeTrials.find((t) => String(t.id) === String(id));
+      if (!trial) return;
+      try {
+        await patchFreeTrial(id, { status: "Converted" }, `${trial.fullName} marked as Converted (Enrolled Student).`);
+      } catch (err) {
+        showToast(err.message || "Could not convert free trial.", "error");
+      }
+      return;
+    }
+
+    const btnKronos = e.target.closest('[data-action="ft-schedule-kronos"]');
+    if (btnKronos) {
+      e.stopPropagation();
+      const id = btnKronos.dataset.id;
+      const trial = backendFreeTrials.find((t) => String(t.id) === String(id));
+      if (!trial) return;
+      try {
+        await sendFreeTrialToKronos(trial);
+      } catch (err) {
+        showToast(err.message || "Could not schedule free trial to Kronos.", "error");
+      }
+      return;
+    }
+
+    const btnEdit = e.target.closest('[data-action="ft-edit"]');
+    if (btnEdit) {
+      e.stopPropagation();
+      const id = btnEdit.dataset.id;
+      const trial = backendFreeTrials.find((t) => String(t.id) === String(id));
+      if (trial) openFreeTrialModal(trial);
+      return;
+    }
+
+    const btnDel = e.target.closest('[data-action="ft-delete"]');
+    if (btnDel) {
+      e.stopPropagation();
+      const id = btnDel.dataset.id;
+      try {
+        await deleteFreeTrialRecord(id);
+      } catch (err) {
+        showToast(err.message || "Could not delete free trial.", "error");
       }
     }
   });
