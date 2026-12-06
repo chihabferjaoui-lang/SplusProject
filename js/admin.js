@@ -1,4 +1,5 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+import { ACADEMY_CURRICULUM_COURSES } from "./book-courses.js";
 
 const config = window.SPLUS_SUPABASE_CONFIG || {
   url: "https://awhcmgyoldepoghxmtfs.supabase.co",
@@ -819,6 +820,15 @@ function loadWorkspaceState() {
   } else {
     state.core_curriculum_seeded = true;
     state.cefr_a1_c2_seeded = true;
+  }
+  if (!state.book_courses_v1_seeded) {
+    const existingBookCourseIds = new Set((state.genius_courses || []).map(c => c.id));
+    ACADEMY_CURRICULUM_COURSES.forEach((course) => {
+      if (!existingBookCourseIds.has(course.id)) {
+        state.genius_courses.push(JSON.parse(JSON.stringify(course)));
+      }
+    });
+    state.book_courses_v1_seeded = true;
   }
   // Migrate any previously stored items so no legacy brand/book titles remain while keeping content & authors
   const coreLessonMap = new Map(CORE_CURRICULUM_LESSONS.map(l => [l.id, l]));
