@@ -108,44 +108,7 @@ const DEFAULT_WORKSPACE_DATA = {
       ]
     }
   ],
-  genius_courses: [
-    {
-      id: "crs-1",
-      title: "Business English Essentials",
-      level: "B1",
-      program: "Business English",
-      theme: "indigo",
-      description: "Complete workplace communication quest covering sharp emails, interactive meetings, idioms, and client follow-ups.",
-      lessons: [
-        { id: "cl-1", title: "Module 1: Formal Email Structure", duration: "45 min", notes: "Subject lines, polite openings, clear call-to-action, and professional sign-offs." },
-        { id: "cl-2", title: "Module 2: Running Effective Meetings", duration: "45 min", notes: "Agenda setting, agreeing/disagreeing diplomatically, and confirming action items." }
-      ],
-      exercises: [
-        { id: "ce-1", type: "Multiple Choice", prompt: "Which closing is most appropriate for a formal client email?", answer: "A) Best regards,  B) See ya!  C) Later  D) Peace -> Answer: A" },
-        { id: "ce-2", type: "Fill in the Blank", prompt: "Thank you for your prompt ___; I look forward to our call.", answer: "reply | talking | speaking | saying -> Answer: reply" },
-        { id: "ce-3", type: "Word Scramble", prompt: "Could we schedule a quick call tomorrow morning?", answer: "Could we schedule a quick call tomorrow morning?" },
-        { id: "ce-4", type: "Flashcard Flip", prompt: "On the same page", answer: "Idiom: Everyone agrees and understands the plan in the same way. Example: Let's meet briefly so we're all on the same page." },
-        { id: "ce-5", type: "Writing Prompt", prompt: "Write a 60-word follow-up email summarizing yesterday's meeting with 2 clear action items.", answer: "Include a clear greeting, bulleted action items with owners, and polite closing." }
-      ]
-    },
-    {
-      id: "crs-2",
-      title: "Speaking Confidence Quest",
-      level: "B2",
-      program: "Speaking Classes",
-      theme: "teal",
-      description: "High-energy speaking bootcamp designed for secondary school students and young professionals to think and speak English smoothly.",
-      lessons: [
-        { id: "cl-201", title: "Stage 1: Thinking in English Without Translating", duration: "35 min", notes: "Use 3-second sentence starters and chunking to eliminate awkward pauses." },
-        { id: "cl-202", title: "Stage 2: Storytelling & Persuasive Debates", duration: "40 min", notes: "Structure opinions with Point -> Reason -> Real-life Example." }
-      ],
-      exercises: [
-        { id: "ce-201", type: "Flashcard Flip", prompt: "From my perspective...", answer: "Confident opinion starter used in school debates and group discussions." },
-        { id: "ce-202", type: "Multiple Choice", prompt: "What should you do if you forget a specific English word mid-sentence?", answer: "A) Stop speaking completely  B) Switch to another language  C) Describe it with simpler words (paraphrase)  D) Apologize three times -> Answer: C" },
-        { id: "ce-203", type: "Speaking Task", prompt: "Give a 45-second opinion on whether schools should teach coding to every student. Include 1 reason and 1 example.", answer: "Key phrases: In my view · The main reason is · For example" }
-      ]
-    }
-  ],
+  genius_courses: JSON.parse(JSON.stringify(ACADEMY_CURRICULUM_COURSES)),
   learner_dispatches: [],
   genius_completed: {},
   core_curriculum_seeded: false,
@@ -600,122 +563,7 @@ const CORE_CURRICULUM_LESSONS = [
   }
 ];
 
-const CORE_CURRICULUM_COURSES = [
-  {
-    id: "crs-cam-a1",
-    title: "Beginner English Starter (A1)",
-    level: "A1",
-    program: "Beginner English",
-    theme: "blue",
-    description: "Warm, step-by-step A1 starter course covering the verb 'to be', everyday greetings, numbers & days, and polite classroom phrases.",
-    lessons: [
-      { id: "cm-b-1", title: "1. Grammar: Verb 'To Be' & Pronouns", duration: "25 min", notes: "Introduce yourself, talk about your city and work with am, is, and are." },
-      { id: "cm-b-2", title: "2. Speaking & Sounds: Everyday Greetings", duration: "20 min", notes: "Speak clearly in first conversations and recognize common silent letters." },
-      { id: "cm-b-3", title: "3. Vocabulary: Numbers, Days & Polite Questions", duration: "25 min", notes: "Ask people to repeat or spell words smoothly during live classes." }
-    ],
-    exercises: [
-      { id: "cmb-1", type: "Fill in the Blank", prompt: "Hello! I ___ Karim and this is my friend Lina.", answer: "am | is | are | be -> Answer: am" },
-      { id: "cmb-2", type: "Match Pairs", prompt: "Match each everyday phrase to its meaning:", answer: "Nice to meet you = Greeting someone new | Could you repeat that? = Asking to hear again | Excuse me = Getting polite attention | See you Monday = Saying goodbye until next week" },
-      { id: "cmb-3", type: "Word Scramble", prompt: "Where are you from and what do you do?", answer: "Where are you from and what do you do?" },
-      { id: "cmb-4", type: "Speaking Task", prompt: "Say hello, share your name and city, and say one thing you enjoy doing on weekends.", answer: "Key phrases: Hello, my name is · I am from · On weekends I like" }
-    ]
-  },
-  {
-    id: "crs-cam-elem",
-    title: "Elementary English Foundation (A2)",
-    level: "A2",
-    program: "Essential English",
-    theme: "indigo",
-    description: "Complete Elementary foundation combining Raymond Murphy's grammar essentials, minimal-pair & -ed pronunciation, and core Make/Do/Have/Take collocations.",
-    lessons: [
-      { id: "cm-e-1", title: "1. Grammar: Present Simple vs. Continuous", duration: "30 min", notes: "Habits & permanent truths vs. right-now actions + state verbs (know, want, believe)." },
-      { id: "cm-e-2", title: "2. Pronunciation: /ɪ/ vs. /iː/ & Regular -ed", duration: "25 min", notes: "Distinguish ship/sheep cleanly and pronounce past -ed endings as /t/, /d/, or /ɪd/ without extra syllables." },
-      { id: "cm-e-3", title: "3. Vocabulary: Make, Do, Have & Take", duration: "25 min", notes: "Build automatic everyday collocations: make a mistake, do research, have a break, take notes." }
-    ],
-    exercises: [
-      { id: "cme-1", type: "Multiple Choice", prompt: "Which sentence correctly uses Present Continuous?", answer: "A) She is knowing the answer.  B) Look! It is raining outside right now.  C) Every day I am drinking coffee.  D) He is wanting water. -> Answer: B" },
-      { id: "cme-2", type: "Match Pairs", prompt: "Match minimal pairs and past -ed sounds:", answer: "ship = Short /ɪ/ | sheep = Long /iː/ | worked = /t/ sound | wanted = /ɪd/ syllable" },
-      { id: "cme-3", type: "Fill in the Blank", prompt: "Always ___ detailed notes during your live Zoom coaching call.", answer: "take | make | do | say -> Answer: take" },
-      { id: "cme-4", type: "Word Scramble", prompt: "Could I have an iced coffee to go please?", answer: "Could I have an iced coffee to go please?" }
-    ]
-  },
-  {
-    id: "crs-cam-inter",
-    title: "Intermediate English Mastery (B1)",
-    level: "B1",
-    program: "Intermediate English",
-    theme: "teal",
-    description: "Raymond Murphy's Intermediate Grammar, Mark Hancock's Word Stress & Schwa /ə/, and high-frequency Phrasal Verbs by McCarthy & O'Dell.",
-    lessons: [
-      { id: "cm-i-1", title: "1. Grammar: Present Perfect vs. Past Simple", duration: "40 min", notes: "Contrast unfinished time (since, for, yet, already) with finished past markers (yesterday, in 2023)." },
-      { id: "cm-i-2", title: "2. Pronunciation: Word Stress & Schwa /ə/", duration: "30 min", notes: "Unstress weak syllables smoothly with schwa /ə/ and nail multi-syllable stress patterns." },
-      { id: "cm-i-3", title: "3. Phrasal Verbs: Workplace & Daily Fluency", duration: "35 min", notes: "Master put off, bring up, carry out, run out of, and look forward to + -ing." }
-    ],
-    exercises: [
-      { id: "cmi-1", type: "Fill in the Blank", prompt: "Nadia has lived in Casablanca ___ five years.", answer: "for | since | during | ago -> Answer: for" },
-      { id: "cmi-2", type: "Match Pairs", prompt: "Match each phrasal verb to its everyday meaning:", answer: "put off = postpone | bring up = mention a topic | carry out = conduct | look forward to = feel excited about" },
-      { id: "cmi-3", type: "Multiple Choice", prompt: "Where is the primary stress in 'pho-TO-gra-phy'?", answer: "A) 1st syllable (PHO)  B) 2nd syllable (TO)  C) 3rd syllable (gra)  D) 4th syllable (phy) -> Answer: B" },
-      { id: "cmi-4", type: "Speaking Task", prompt: "Tell a 45-second story comparing what you've achieved this year (Present Perfect) vs. what you did last summer (Past Simple).", answer: "Key phrases: Since January I've · Last summer I · Looking forward to" }
-    ]
-  },
-  {
-    id: "crs-cam-upper",
-    title: "Upper-Intermediate Fluency (B2)",
-    level: "B2",
-    program: "Upper-Intermediate Fluency",
-    theme: "indigo",
-    description: "Conditionals & Modals of Deduction, Connected Speech linking, and Upper-Intermediate Idioms & Collocations.",
-    lessons: [
-      { id: "cm-u-1", title: "1. Grammar: Conditionals & Modals of Deduction", duration: "45 min", notes: "Hypothetical 2nd & 3rd conditionals plus logical certainty (must have, might have, can't have)." },
-      { id: "cm-u-2", title: "2. Pronunciation: Connected Speech & Linking", duration: "35 min", notes: "Join consonant-to-vowel boundaries ('pick_it_up', 'first_of_all') and reduce weak forms naturally." },
-      { id: "cm-u-3", title: "3. Collocations & Idioms: Natural Conversation", duration: "35 min", notes: "Speak vividly with heavy rain, bitter disappointment, hit the nail on the head, and sit on the fence." }
-    ],
-    exercises: [
-      { id: "cmu-1", type: "Multiple Choice", prompt: "His desk is completely empty and his coat is gone—he ___ left early.", answer: "A) must have  B) can't have  C) wouldn't have  D) should be -> Answer: A" },
-      { id: "cmu-2", type: "Match Pairs", prompt: "Match connected speech links and idioms:", answer: "pick it up = pi-ki-tup | first of all = firs-to-vall | sit on the fence = stay neutral | hit the nail on the head = be spot on" },
-      { id: "cmu-3", type: "Fill in the Blank", prompt: "If our team ___ earlier, we would have reached the summit before sunset.", answer: "had started | started | would start | starts -> Answer: had started" },
-      { id: "cmu-4", type: "Speaking Task", prompt: "Practice connected speech aloud for 45s: answer what you would do if you could live in any city for a year.", answer: "Key phrases: If I lived · first_of_all · what_I'd_love · pick_up_a_language" }
-    ]
-  },
-  {
-    id: "crs-cam-adv",
-    title: "Advanced & Business Mastery (C1)",
-    level: "C1",
-    program: "Advanced English Mastery",
-    theme: "rose",
-    description: "Martin Hewings' Advanced Grammar (Inversion & Clefts), Contrastive Stress & Intonation, and C1 Executive Vocabulary & Idioms by O'Dell & McCarthy.",
-    lessons: [
-      { id: "cm-a-1", title: "1. Advanced Grammar: Inversion & Clefts", duration: "45 min", notes: "Command formal emphasis with 'Never have I...', 'Not only did...', and Wh-cleft framing." },
-      { id: "cm-a-2", title: "2. Advanced Pronunciation: Contrastive Intonation", duration: "35 min", notes: "Shape listener focus with contrastive word stress, thought-group pauses, and rising/falling tags." },
-      { id: "cm-a-3", title: "3. Business & Idioms: Executive Register", duration: "40 min", notes: "Deploy C1 verbs (mitigate, substantiate, allocate, foster) and idioms (read between the lines, move the goalposts)." }
-    ],
-    exercises: [
-      { id: "cma-1", type: "Fill in the Blank", prompt: "Not only ___ our learners gain fluency, they also build executive confidence.", answer: "do | are | have | were -> Answer: do" },
-      { id: "cma-2", type: "Match Pairs", prompt: "Match each C1 executive expression to its meaning:", answer: "mitigate risk = reduce potential impact | substantiate a claim = back up with data | read between the lines = catch implied meaning | move the goalposts = alter rules mid-way" },
-      { id: "cma-3", type: "Word Scramble", prompt: "What truly distinguishes great speakers is contrastive stress.", answer: "What truly distinguishes great speakers is contrastive stress." },
-      { id: "cma-4", type: "Writing Prompt", prompt: "Write a 4-sentence executive recommendation using one inverted structure ('Not only did...') and two C1 collocations.", answer: "Include clear framing, precise verbs (mitigate/foster/allocate), and crisp closing." }
-    ]
-  },
-  {
-    id: "crs-cam-c2",
-    title: "Proficiency & Rhetoric Mastery (C2)",
-    level: "C2",
-    program: "Mastery English",
-    theme: "teal",
-    description: "Near-native C2 mastery combining mandative subjunctive & mixed conditionals, persuasive keynote cadence, and diplomatic rhetoric.",
-    lessons: [
-      { id: "cm-m-1", title: "1. Mastery Grammar: Subjunctive, Ellipsis & Mixed Conditionals", duration: "45 min", notes: "Produce concise, authoritative structures without redundancy." },
-      { id: "cm-m-2", title: "2. Keynote Delivery: Rhetorical Pauses & Cadence", duration: "35 min", notes: "Use deliberate pauses, pitch contrast, and parallel phrasing." },
-      { id: "cm-m-3", title: "3. Diplomacy & Hedging: Nuanced Expressions", duration: "40 min", notes: "Disagree constructively with moot point, insofar as, and err on the side of caution." }
-    ],
-    exercises: [
-      { id: "cmm-1", type: "Multiple Choice", prompt: "Choose the natural C2 sentence:", answer: "A) Had we known earlier, we would adjust now.  B) Had we known earlier, the rollout would be smooth today.  C) If we know earlier, it was smoother.  D) Were we known earlier, we adjusted. -> Answer: B" },
-      { id: "cmm-2", type: "Match Pairs", prompt: "Match each C2 phrase to its nuanced role:", answer: "insofar as = to the extent that | a moot point = irrelevant to debate now | beg the question = assume what needs proving | err on the side of caution = take the safer route" },
-      { id: "cmm-3", type: "Fill in the Blank", prompt: "The board insisted that the director ___ transparent metrics prior to Friday's vote.", answer: "provide | provides | provided | providing -> Answer: provide" },
-      { id: "cmm-4", type: "Speaking Task", prompt: "Deliver a 60-second diplomatic response conceding a point while offering an alternative recommendation.", answer: "Key cues: deliberate pause · insofar as · err on the side of caution" }
-    ]
-  }
-];
+const CORE_CURRICULUM_COURSES = ACADEMY_CURRICULUM_COURSES;
 
 function sanitizeLegacyCurriculumText(val) {
   if (typeof val !== "string" || !val) return val;
@@ -822,12 +670,7 @@ function loadWorkspaceState() {
     state.cefr_a1_c2_seeded = true;
   }
   if (!state.book_courses_v1_seeded) {
-    const existingBookCourseIds = new Set((state.genius_courses || []).map(c => c.id));
-    ACADEMY_CURRICULUM_COURSES.forEach((course) => {
-      if (!existingBookCourseIds.has(course.id)) {
-        state.genius_courses.push(JSON.parse(JSON.stringify(course)));
-      }
-    });
+    state.genius_courses = JSON.parse(JSON.stringify(ACADEMY_CURRICULUM_COURSES));
     state.book_courses_v1_seeded = true;
   }
   // Migrate any previously stored items so no legacy brand/book titles remain while keeping content & authors
