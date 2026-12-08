@@ -98,9 +98,9 @@
       url.searchParams.set('lang', cleanLang);
     }
 
-    const filePart = url.pathname.startsWith('/') ? url.pathname.slice(1) : url.pathname;
+    if (global.location.protocol === 'file:') return rawHref;
     const search = url.searchParams.toString();
-    return `${filePart || 'index.html'}${search ? `?${search}` : ''}${url.hash || ''}`;
+    return `${url.pathname || '/index.html'}${search ? `?${search}` : ''}${url.hash || ''}`;
   }
 
   function syncLinks(root = global.document, lang = currentLang) {
