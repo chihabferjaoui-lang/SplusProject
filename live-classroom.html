@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Live Classroom | S+ English Academy</title>
-  <link rel="stylesheet" href="css/live-classroom.css?v=20261208b">
+  <link rel="stylesheet" href="css/live-classroom.css?v=20261130b">
 </head>
 <body class="lc-body">
 
@@ -142,7 +142,7 @@
   </section>
 
   <!-- =========================================================
-       4. IN-MEETING LIVE VIDEO STUDIO
+       4. IN-MEETING ZOOM STUDIO
        ========================================================= -->
   <div id="meetingRoomView" class="lc-studio" hidden>
     <!-- Top Studio Bar -->
@@ -297,10 +297,6 @@
             </div>
             <div id="pollQuestionDisplay" class="lc-poll-question"></div>
             <div id="pollOptionsDisplay" class="lc-poll-options"></div>
-            <div id="pollSubmitRow" class="lc-poll-submit-row">
-              <button type="button" class="lc-poll-submit-btn" id="btnSubmitPollVote" disabled>Submit Answer</button>
-              <div id="pollFeedbackBanner" class="lc-poll-feedback" hidden></div>
-            </div>
             <div id="pollMetaDisplay" class="lc-poll-meta"></div>
           </div>
 
@@ -319,7 +315,6 @@
               </div>
               <input type="text" id="pollQuestionInput" class="lc-input" placeholder="Question (e.g. Present Perfect or Past Simple?)" style="margin-bottom:8px;">
               <input type="text" id="pollOptionsInput" class="lc-input" placeholder="Options separated by | (e.g. since | for | ago)" style="margin-bottom:8px;">
-              <input type="number" id="pollCorrectIdxInput" class="lc-input" min="1" max="6" placeholder="Correct option # (optional, e.g. 1)" style="margin-bottom:8px;">
               <button type="button" class="lc-btn-sm lc-btn-full" id="btnLaunchCustomPoll">Launch Poll to Class</button>
             </div>
           </div>
@@ -347,7 +342,7 @@
       </aside>
     </div>
 
-    <!-- Bottom Video Control Dock -->
+    <!-- Bottom Zoom Control Dock -->
     <footer class="lc-dock">
       <div class="lc-dock-group">
         <button type="button" class="lc-dock-btn is-on" id="btnToggleAudio">
@@ -419,6 +414,6 @@
   <div id="lcToast" class="lc-toast" role="status" aria-live="polite" hidden></div>
 
   <script src="js/supabase-config.js"></script>
-  <script src="js/live-classroom.js?v=20261208b"></script>
+  <script src="js/live-classroom.js?v=20261202"></script>
 </body>
 </html>
