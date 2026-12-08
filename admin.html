@@ -7,8 +7,8 @@
   <meta name="description" content="S+ Academy administrator workspace.">
   <title>Admin Workspace | S+ Academy</title>
   <link rel="stylesheet" href="css/portal.css">
-  <link rel="stylesheet" href="css/admin-workspace.css?v=20261205a">
-  <link rel="stylesheet" href="css/live-classroom.css?v=20261130b">
+  <link rel="stylesheet" href="css/admin-workspace.css?v=20261206c">
+  <link rel="stylesheet" href="css/live-classroom.css?v=20261208b">
 </head>
 <body class="admin-body admin-auth-pending">
   <div class="admin-auth-gate" id="adminAuthGate">Verifying workspace access…</div>
@@ -323,11 +323,12 @@
           <div class="genius-studio-grid">
             <!-- Existing Course Library List -->
             <div class="admin-card">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
                 <h2 class="admin-card-title" style="margin:0;">Course Library</h2>
                 <button type="button" class="btn-xs btn-xs-neutral" id="btnRestoreCoreLibrary" title="Restore existing courses in the library">↻ Restore Library</button>
               </div>
-              <div id="geniusCoursesList" style="display:flex;flex-direction:column;gap:10px;">
+              <input type="search" id="geniusCourseSearch" class="admin-input" placeholder="Search courses or units..." style="margin-bottom:10px;">
+              <div id="geniusCoursesList" style="display:flex;flex-direction:column;gap:10px;max-height:660px;overflow-y:auto;padding-right:4px;">
                 <!-- Populated dynamically -->
               </div>
             </div>
@@ -447,12 +448,12 @@
         </div>
       </section>
 
-      <!-- VIEW 3B: LIVE CLASSROOM (ZOOM-INTEGRATED) -->
+      <!-- VIEW 3B: LIVE CLASSROOM (BUILT-IN VIDEO STUDIO) -->
       <section class="admin-view-panel" data-admin-panel="live_classroom" hidden>
         <div class="genius-hero-banner" style="background:linear-gradient(135deg,#0f172a,#3124a8 58%,#11a3a5);">
           <div>
             <div class="genius-hero-kicker">🎥 S+ Integrated Video Studio</div>
-            <h1>Live Classroom · Zoom-Style Teaching</h1>
+            <h1>Live Classroom · Built-In Video Service</h1>
             <p>Host live HD video lessons right inside S+ Academy—complete with screen sharing, waiting room security, and live lesson &amp; quiz projection.</p>
           </div>
           <div class="genius-hero-actions">
@@ -1000,42 +1001,9 @@
             <p>Configure course capacity and available lesson time slots.</p>
           </div>
           <div class="admin-view-actions">
-            <button type="button" class="btn-primary" id="btnAddClassSlot">+ Add Class</button>
             <button type="button" class="btn-sample-toggle active" data-toggle-sample>Sample data</button>
           </div>
         </header>
-
-        <div class="admin-card" id="addClassSlotCard" hidden style="margin-bottom: 18px;">
-          <form id="addClassSlotForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end;">
-            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;">
-              <span>Program / Class</span>
-              <input type="text" id="slotProgramInput" placeholder="e.g. Business English" minlength="2" maxlength="120" required style="padding:9px 12px;border:1px solid var(--admin-border,#cbd5e1);border-radius:10px;" />
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;">
-              <span>Starts (Local)</span>
-              <input type="time" id="slotStartsInput" value="18:00" required style="padding:9px 12px;border:1px solid var(--admin-border,#cbd5e1);border-radius:10px;" />
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;">
-              <span>Ends (Local)</span>
-              <input type="time" id="slotEndsInput" value="19:30" required style="padding:9px 12px;border:1px solid var(--admin-border,#cbd5e1);border-radius:10px;" />
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;">
-              <span>Capacity</span>
-              <input type="number" id="slotCapacityInput" min="1" max="200" value="10" required style="padding:9px 12px;border:1px solid var(--admin-border,#cbd5e1);border-radius:10px;" />
-            </label>
-            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;">
-              <span>Status</span>
-              <select id="slotStatusInput" style="padding:9px 12px;border:1px solid var(--admin-border,#cbd5e1);border-radius:10px;">
-                <option value="Active">Active</option>
-                <option value="Full">Full</option>
-              </select>
-            </label>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <button type="submit" class="btn-primary">Save Class</button>
-              <button type="button" class="btn-xs" id="btnCancelAddClassSlot">Cancel</button>
-            </div>
-          </form>
-        </div>
 
         <div class="admin-card">
           <div class="admin-table-wrap">
@@ -1047,7 +1015,6 @@
                   <th>Ends (Local)</th>
                   <th>Capacity</th>
                   <th>Status</th>
-                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody data-tbody="class_slots">
@@ -1688,7 +1655,7 @@
   </div>
 
   <script src="js/supabase-config.js"></script>
-  <script src="js/live-classroom.js?v=20261202"></script>
-  <script type="module" src="js/admin.js?v=20261205g"></script>
+  <script src="js/live-classroom.js?v=20261208b"></script>
+  <script type="module" src="js/admin.js?v=20261208b"></script>
 </body>
 </html>
