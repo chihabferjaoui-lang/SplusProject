@@ -76,7 +76,7 @@
         return "NotFoundError: No camera or microphone hardware was found. Plug in your USB webcam/mic, verify it is enabled in system settings, then click Allow Mic & Camera.";
       case "NotReadableError":
       case "TrackStartError":
-        return "NotReadableError: Camera or microphone is busy in another app or tab. Close Zoom, Teams, or any other tab using the camera/mic, then click Allow Mic & Camera.";
+        return "NotReadableError: Camera or microphone is busy in another app or tab. Close any other video app or browser tab using the camera/mic, then click Allow Mic & Camera.";
       case "OverconstrainedError":
         return "OverconstrainedError: The selected camera or microphone could not match the requested settings. Choose another device below and click Allow Mic & Camera.";
       case "SecurityError":
@@ -88,39 +88,144 @@
     }
   }
 
-  function parseExerciseForPoll(ex) {
-    const raw = String(ex.answer || "");
-    const parts = raw.split("->");
+  function parseExerciseForPoll(ex, ruleTitle = "") {
+    const type = String(ex?.type || "");
+    const raw = String(ex?.answer || "").trim();
+    const arrowAnswerMatch = raw.match(/^([\s\S]*?)\s*->\s*(?:Answer|Correct)\s*:\s*([\s\S]+)$/i);
+    const parts = arrowAnswerMatch ? [arrowAnswerMatch[1], arrowAnswerMatch[2]] : raw.split("->");
     const optRaw = (parts[0] || "").trim();
-    const ansPart = (parts[1] || "").replace(/Answer\s*:/i, "").trim();
+    const ansPart = parts.slice(1).join("->").trim().replace(/^(Answer|Correct)\s*:\s*/i, "").trim();
 
-    if (optRaw.includes("|")) {
-      const options = optRaw.split("|").map((s) => s.trim()).filter(Boolean);
-      const correctIdx = options.findIndex((o) => o.toLowerCase() === ansPart.toLowerCase());
-      return { question: ex.prompt, options, correctIdx: correctIdx >= 0 ? correctIdx : null };
+    if (type === "Multiple Choice" || type === "Fill in the Blank") {
+      if (optRaw.includes("|")) {
+        const options = optRaw.split("|").map((s) => s.trim()).filter(Boolean);
+        const correctIdx = options.findIndex((o) => o.toLowerCase() === ansPart.toLowerCase());
+        return { question: ex.prompt || ruleTitle || "Quick Check", options, correctIdx: correctIdx >= 0 ? correctIdx : null };
+      }
+      const regex = /([A-Da-d])\)\s*([^]*?)(?=(?:\s+[A-Da-d]\))|$)/g;
+      const options = [];
+      const letters = [];
+      let m;
+      while ((m = regex.exec(optRaw)) !== null) {
+        letters.push(m[1].toUpperCase());
+        options.push(`${m[1].toUpperCase()}) ${m[2].trim()}`);
+      }
+      if (options.length >= 2) {
+        const targetLetter = ansPart.replace(/[^A-Da-d]/g, "").slice(0, 1).toUpperCase();
+        const correctIdx = letters.indexOf(targetLetter);
+        return { question: ex.prompt || ruleTitle || "Quick Check", options, correctIdx: correctIdx >= 0 ? correctIdx : null };
+      }
     }
-    const regex = /([A-Da-d])\)\s*([^]*?)(?=(?:\s+[A-Da-d]\))|$)/g;
-    const options = [];
-    const letters = [];
-    let m;
-    while ((m = regex.exec(optRaw)) !== null) {
-      letters.push(m[1].toUpperCase());
-      options.push(`${m[1].toUpperCase()}) ${m[2].trim()}`);
+
+    if (type === "Word Scramble") {
+      const correctSentence = ansPart || raw;
+      const rawTokens = optRaw.includes("/")
+        ? optRaw.split(/\s*\/\s*/).map((t) => t.trim()).filter(Boolean)
+        : correctSentence.split(/\s+/).map((t) => t.trim()).filter(Boolean);
+      if (correctSentence && rawTokens.length >= 2) {
+        const revWords = [...rawTokens].reverse().join(" ");
+        const rotated = rawTokens.length >= 3
+          ? [...rawTokens.slice(1), rawTokens[0]].join(" ")
+          : `${rawTokens[1]} ${rawTokens[0]}`;
+        const midSwap = [...rawTokens];
+        if (midSwap.length >= 3) {
+          const tmp = midSwap[1];
+          midSwap[1] = midSwap[2];
+          midSwap[2] = tmp;
+        }
+        const candidates = [correctSentence, rotated, midSwap.join(" "), revWords]
+          .map((s) => String(s || "").trim())
+          .filter(Boolean);
+        const unique = [];
+        candidates.forEach((c) => {
+          if (!unique.some((u) => u.toLowerCase() === c.toLowerCase())) unique.push(c);
+        });
+        if (unique.length >= 2) {
+          // Deterministic placement so correct answer isn't always option 1
+          const shift = Math.abs((ex.prompt || "").length) % unique.length;
+          const ordered = [...unique.slice(shift), ...unique.slice(0, shift)];
+          const correctIdx = ordered.findIndex((o) => o.toLowerCase() === correctSentence.toLowerCase());
+          return {
+            question: `Word Order${ruleTitle ? ` (${ruleTitle})` : ""}: Pick the correct sentence`,
+            options: ordered.slice(0, 4),
+            correctIdx: correctIdx >= 0 ? correctIdx : 0
+          };
+        }
+      }
     }
-    const targetLetter = ansPart.replace(/[^A-Da-d]/g, "").slice(0, 1).toUpperCase();
-    const correctIdx = letters.indexOf(targetLetter);
-    return { question: ex.prompt, options, correctIdx: correctIdx >= 0 ? correctIdx : null };
+
+    if (type === "Match Pairs" && raw.includes("=")) {
+      const pairs = raw
+        .split("|")
+        .map((p) => {
+          const eq = p.indexOf("=");
+          if (eq <= 0) return null;
+          return { left: p.slice(0, eq).trim(), right: p.slice(eq + 1).trim() };
+        })
+        .filter((p) => p && p.left && p.right);
+      if (pairs.length >= 2) {
+        const target = pairs[0];
+        const rawOpts = pairs.map((p) => p.right);
+        const shift = Math.abs((target.left || "").length) % rawOpts.length;
+        const rotated = [...rawOpts.slice(shift), ...rawOpts.slice(0, shift)];
+        const correctIdx = rotated.findIndex((o) => o.toLowerCase() === target.right.toLowerCase());
+        return {
+          question: `${ruleTitle ? `${ruleTitle} — ` : ""}Best match for "${target.left}"`,
+          options: rotated.slice(0, 4),
+          correctIdx: correctIdx >= 0 ? correctIdx : 0
+        };
+      }
+    }
+
+    return {
+      question: ex?.prompt || (ruleTitle ? `Rule Check: ${ruleTitle}` : "Rule Comprehension Check"),
+      options: [
+        "Got it cleanly — ready to continue",
+        "Almost — need one more example",
+        "Let's practice this together aloud"
+      ],
+      correctIdx: null
+    };
   }
 
-  function loadLessonsFromStorage() {
+  function loadLessonsStorageMeta() {
     try {
       const raw = localStorage.getItem("splus_workspace_store_v1");
-      if (!raw) return [];
+      if (!raw) return { lessons: [], masterOmitted: false, deletedMasterIds: [] };
       const parsed = JSON.parse(raw);
-      return Array.isArray(parsed?.genius_lessons) ? parsed.genius_lessons : [];
+      return {
+        lessons: Array.isArray(parsed?.genius_lessons) ? parsed.genius_lessons : [],
+        masterOmitted: Boolean(parsed?._master_omitted),
+        deletedMasterIds: Array.isArray(parsed?.deleted_master_lesson_ids) ? parsed.deleted_master_lesson_ids : []
+      };
     } catch {
-      return [];
+      return { lessons: [], masterOmitted: false, deletedMasterIds: [] };
     }
+  }
+
+  function mergeClassroomLessons(primaryLessons, catalogLessons, deletedMasterIds = []) {
+    const deletedSet = new Set(deletedMasterIds || []);
+    const merged = [];
+    const seenIds = new Set();
+    const catalogById = new Map((catalogLessons || []).map((u) => [u.id, u]));
+
+    (primaryLessons || []).forEach((lesson) => {
+      if (!lesson || !lesson.id || seenIds.has(lesson.id)) return;
+      const fresh = catalogById.get(lesson.id);
+      const hydrated = fresh && !Array.isArray(lesson.ruleDetails) && Array.isArray(fresh.ruleDetails)
+        ? { ...fresh, ...lesson, ruleDetails: fresh.ruleDetails, rulesText: fresh.rulesText || lesson.rulesText }
+        : lesson;
+      seenIds.add(hydrated.id);
+      merged.push(hydrated);
+    });
+
+    (catalogLessons || []).forEach((unit) => {
+      if (!unit || !unit.id || seenIds.has(unit.id) || deletedSet.has(unit.id)) return;
+      seenIds.add(unit.id);
+      merged.push(unit);
+    });
+
+    return merged;
   }
 
   async function loadClassroomTemplateNodes() {
@@ -238,6 +343,8 @@
     const btnClosePoll = $id("btnClosePoll");
     const pollQuestionDisplay = $id("pollQuestionDisplay");
     const pollOptionsDisplay = $id("pollOptionsDisplay");
+    const btnSubmitPollVote = $id("btnSubmitPollVote");
+    const pollFeedbackBanner = $id("pollFeedbackBanner");
     const pollMetaDisplay = $id("pollMetaDisplay");
     const floatingPollBanner = $id("floatingPollBanner");
     const floatingPollQuestion = $id("floatingPollQuestion");
@@ -326,12 +433,15 @@
       stageMode: "video",
       sharedLesson: null,
       activePoll: null,
+      pollDraftPollId: null,
+      pollDraftChoice: null,
+      pollSubmittedByPoll: {},
       chat: [],
       hostName: "",
       startedAt: null,
       timerInterval: null,
 
-      availableLessons: []
+      availableLessons: Array.isArray(options.availableLessons) ? [...options.availableLessons] : []
     };
 
     let mediaAttemptSeq = 0;
@@ -1788,11 +1898,16 @@
         }
         case "poll:create": {
           if (state.role !== "host") break;
+          const normalizedOpts = Array.isArray(payload.options)
+            ? payload.options.map((o, idx) => (typeof o === "object" && o !== null ? { idx: o.idx ?? idx, text: String(o.text || "") } : { idx, text: String(o) }))
+            : [];
           const poll = {
             id: `poll-${Date.now()}`,
             question: String(payload.question || "").trim(),
-            options: Array.isArray(payload.options) ? payload.options : [],
-            counts: new Array((payload.options || []).length).fill(0),
+            options: normalizedOpts,
+            votes: {},
+            correctIdx: typeof payload.correctIdx === "number" ? payload.correctIdx : null,
+            counts: new Array(normalizedOpts.length).fill(0),
             totalVotes: 0,
             closed: false
           };
@@ -1808,10 +1923,18 @@
           const vKey = `${payload.pollId}:${state.selfPeerId}`;
           if (!state.sbPollVotes.has(vKey)) {
             state.sbPollVotes.add(vKey);
+            state.activePoll.votes = state.activePoll.votes || {};
+            state.activePoll.votes[state.selfPeerId] = idx;
             state.activePoll.counts[idx] = (state.activePoll.counts[idx] || 0) + 1;
             state.activePoll.totalVotes = (state.activePoll.totalVotes || 0) + 1;
             renderPollUi();
-            sbBroadcast({ type: "poll:vote-cast", pollId: payload.pollId, optionIndex: idx, voterKey: vKey });
+            sbBroadcast({
+              type: "poll:vote-cast",
+              pollId: payload.pollId,
+              optionIndex: idx,
+              voterKey: vKey,
+              voterPeerId: state.selfPeerId
+            });
           }
           break;
         }
@@ -2106,6 +2229,8 @@
               state.sbPollVotes.add(msg.voterKey);
               const idx = Number(msg.optionIndex);
               if (Number.isInteger(idx) && idx >= 0 && idx < state.activePoll.options.length) {
+                state.activePoll.votes = state.activePoll.votes || {};
+                state.activePoll.votes[msg.voterPeerId || msg.voterKey] = idx;
                 state.activePoll.counts[idx] = (state.activePoll.counts[idx] || 0) + 1;
                 state.activePoll.totalVotes = (state.activePoll.totalVotes || 0) + 1;
                 renderPollUi();
@@ -2520,7 +2645,13 @@
         }
 
         case "poll:updated": {
+          const prevId = state.activePoll?.id || null;
           state.activePoll = msg.poll || null;
+          const nextId = state.activePoll?.id || null;
+          if (nextId !== prevId) {
+            state.pollDraftPollId = nextId;
+            state.pollDraftChoice = null;
+          }
           renderPollUi();
           if (state.activePoll && !state.activePoll.closed && (!state.sidebarOpen || state.sideTab !== "teach")) {
             if (floatingPollBanner) floatingPollBanner.hidden = false;
@@ -2869,51 +3000,55 @@
         stageLessonNotes.hidden = true;
       }
 
+      const isHost = state.role === "host";
       let orderedHtml = "";
+
       if (Array.isArray(lesson.customSteps) && lesson.customSteps.length > 0) {
         let exGlobalIdx = 0;
-        let stepNum = 0;
+        let ruleCounter = 0;
         orderedHtml = lesson.customSteps
-          .map((s) => {
+          .map((s, sIdx) => {
             if (s.kind === "rules" && ((s.rulesFormula || "").trim() || (s.rulesText || "").trim())) {
-              stepNum += 1;
+              ruleCounter += 1;
               return `
-                <div class="lc-stage-ex-card" style="border-left:4px solid #38bdf8;flex-direction:column;align-items:stretch;">
-                  <div class="lc-stage-ex-type" style="color:#0284c7;">Step ${stepNum} · Rules &amp; Form</div>
-                  ${s.rulesFormula ? `<div style="font-weight:800;color:#0369a1;background:#ddf4ff;padding:6px 10px;border-radius:8px;margin-top:4px;">${escapeHtml(s.rulesFormula)}</div>` : ""}
-                  ${s.rulesText ? `<div class="lc-stage-ex-prompt" style="margin-top:6px;white-space:pre-line;">${escapeHtml(s.rulesText)}</div>` : ""}
-                </div>
-              `;
-            }
-            if (s.kind === "examples" && Array.isArray(s.examples) && s.examples.length) {
-              stepNum += 1;
-              return `
-                <div class="lc-stage-ex-card" style="border-left:4px solid #a855f7;flex-direction:column;align-items:stretch;">
-                  <div class="lc-stage-ex-type" style="color:#7e22ce;">Step ${stepNum} · Examples</div>
-                  <div style="display:grid;gap:6px;margin-top:6px;">
-                    ${s.examples.map((exm, i) => `
-                      <div style="font-size:13.5px;">
-                        <strong>${i + 1}. ${escapeHtml(exm.sentence)}</strong>
-                        ${exm.note ? `<div style="font-size:12px;color:#64748b;">${escapeHtml(exm.note)}</div>` : ""}
-                      </div>
-                    `).join("")}
+                <div class="lc-rule-block">
+                  <div class="lc-rule-block-head">
+                    <span class="lc-rule-num">${ruleCounter}</span>
+                    <div>
+                      <div class="lc-rule-title">Rule ${ruleCounter}</div>
+                      ${s.rulesFormula ? `<div class="lc-rule-formula" style="margin-top:6px;">🧩 ${escapeHtml(s.rulesFormula)}</div>` : ""}
+                      ${s.rulesText ? `<div class="lc-rule-body" style="white-space:pre-line;margin-top:6px;">${escapeHtml(s.rulesText)}</div>` : ""}
+                    </div>
                   </div>
                 </div>
               `;
             }
+            if (s.kind === "examples" && Array.isArray(s.examples) && s.examples.length) {
+              const exNum = ruleCounter || 1;
+              return `
+                <div class="lc-rule-examples" style="margin-top:-2px;">
+                  <div class="lc-rule-section-label">💡 Examples for Rule ${exNum} (${s.examples.length})</div>
+                  ${s.examples.map((exm, i) => `
+                    <div class="lc-rule-example-item">
+                      <strong>${i + 1}. ${escapeHtml(exm.sentence)}</strong>
+                      ${exm.note ? `<div class="lc-rule-example-note">${escapeHtml(exm.note)}</div>` : ""}
+                    </div>
+                  `).join("")}
+                </div>
+              `;
+            }
             if (s.kind === "exercises" && Array.isArray(s.exercises) && s.exercises.length) {
-              stepNum += 1;
-              return s.exercises.map((ex) => {
+              const pollRuleNum = ruleCounter || 1;
+              return s.exercises.map((ex, exIdx) => {
                 const idx = exGlobalIdx;
                 exGlobalIdx += 1;
-                const canPoll = state.role === "host" && (ex.type === "Multiple Choice" || ex.type === "Fill in the Blank");
                 return `
-                  <div class="lc-stage-ex-card">
-                    <div>
-                      <div class="lc-stage-ex-type">Step ${stepNum} · ${escapeHtml(ex.type)}</div>
+                  <div class="lc-rule-poll-box" style="margin-top:-2px;">
+                    <div class="lc-rule-poll-meta">
+                      <div class="lc-stage-ex-type">Rule ${pollRuleNum} Poll · ${escapeHtml(ex.type)}</div>
                       <div class="lc-stage-ex-prompt">${escapeHtml(ex.prompt)}</div>
                     </div>
-                    ${canPoll ? `<button type="button" class="lc-btn-sm" data-launch-ex-poll="${idx}">Launch Live Poll</button>` : ""}
+                    ${isHost ? `<div class="lc-rule-poll-actions"><button type="button" class="lc-btn-sm" data-launch-ex-step="${sIdx}:${exIdx}" data-launch-ex-poll="${idx}">Launch Live Poll</button></div>` : ""}
                   </div>
                 `;
               }).join("");
@@ -2921,13 +3056,54 @@
             return "";
           })
           .join("");
+      } else if (Array.isArray(lesson.ruleDetails) && lesson.ruleDetails.length > 0) {
+        const totalRules = lesson.ruleDetails.length;
+        orderedHtml = lesson.ruleDetails
+          .map((r, rIdx) => {
+            const ruleExamples = Array.isArray(r.examples) ? r.examples : [];
+            const ex = r.exercise || null;
+            return `
+              <section class="lc-rule-block ${r.isWarning ? "is-warning" : ""}" data-stage-rule="${r.num || rIdx + 1}">
+                <div class="lc-rule-block-head">
+                  <span class="lc-rule-num">${r.num || rIdx + 1}</span>
+                  <div style="min-width:0;flex:1;">
+                    <div class="lc-stage-ex-type" style="color:${r.isWarning ? "#b45309" : "#0284c7"};">Rule ${r.num || rIdx + 1} of ${totalRules}</div>
+                    <div class="lc-rule-title">${escapeHtml(r.title || `Rule ${r.num || rIdx + 1}`)}</div>
+                    ${rIdx === 0 && lesson.rulesFormula ? `<div class="lc-rule-formula" style="margin-top:6px;">🧩 ${escapeHtml(lesson.rulesFormula)}</div>` : ""}
+                    <div class="lc-rule-body">${escapeHtml(r.body || "")}</div>
+                  </div>
+                </div>
+                ${ruleExamples.length ? `
+                  <div class="lc-rule-examples">
+                    <div class="lc-rule-section-label">💡 Examples for Rule ${r.num || rIdx + 1} (${ruleExamples.length})</div>
+                    ${ruleExamples.map((exm, i) => `
+                      <div class="lc-rule-example-item">
+                        <strong>${i + 1}. ${escapeHtml(exm.sentence)}</strong>
+                        ${exm.note ? `<div class="lc-rule-example-note">${escapeHtml(exm.note)}</div>` : ""}
+                      </div>
+                    `).join("")}
+                  </div>
+                ` : ""}
+                ${ex ? `
+                  <div class="lc-rule-poll-box">
+                    <div class="lc-rule-poll-meta">
+                      <div class="lc-stage-ex-type">Rule ${r.num || rIdx + 1} Poll / Exercise · ${escapeHtml(ex.type)}</div>
+                      <div class="lc-stage-ex-prompt">${escapeHtml(ex.prompt)}</div>
+                    </div>
+                    ${isHost ? `<div class="lc-rule-poll-actions"><button type="button" class="lc-btn-sm" data-launch-ex-rule="${rIdx}">Launch Live Poll</button></div>` : ""}
+                  </div>
+                ` : ""}
+              </section>
+            `;
+          })
+          .join("");
       } else {
         const rulesHtml = (lesson.rulesFormula || lesson.rulesText)
           ? `
-            <div class="lc-stage-ex-card" style="border-left:4px solid #38bdf8;flex-direction:column;align-items:stretch;">
-              <div class="lc-stage-ex-type" style="color:#0284c7;">Step 1 · Rules &amp; Form</div>
-              ${lesson.rulesFormula ? `<div style="font-weight:800;color:#0369a1;background:#ddf4ff;padding:6px 10px;border-radius:8px;margin-top:4px;">${escapeHtml(lesson.rulesFormula)}</div>` : ""}
-              ${lesson.rulesText ? `<div class="lc-stage-ex-prompt" style="margin-top:6px;white-space:pre-line;">${escapeHtml(lesson.rulesText)}</div>` : ""}
+            <div class="lc-rule-block">
+              <div class="lc-stage-ex-type" style="color:#0284c7;">Rule 1 · Rules &amp; Form</div>
+              ${lesson.rulesFormula ? `<div class="lc-rule-formula">${escapeHtml(lesson.rulesFormula)}</div>` : ""}
+              ${lesson.rulesText ? `<div class="lc-rule-body" style="white-space:pre-line;">${escapeHtml(lesson.rulesText)}</div>` : ""}
             </div>
           `
           : "";
@@ -2935,34 +3111,29 @@
         const examplesList = Array.isArray(lesson.examples) ? lesson.examples : [];
         const examplesHtml = examplesList.length
           ? `
-            <div class="lc-stage-ex-card" style="border-left:4px solid #a855f7;flex-direction:column;align-items:stretch;">
-              <div class="lc-stage-ex-type" style="color:#7e22ce;">Step 2 · Examples</div>
-              <div style="display:grid;gap:6px;margin-top:6px;">
-                ${examplesList.map((exm, i) => `
-                  <div style="font-size:13.5px;">
-                    <strong>${i + 1}. ${escapeHtml(exm.sentence)}</strong>
-                    ${exm.note ? `<div style="font-size:12px;color:#64748b;">${escapeHtml(exm.note)}</div>` : ""}
-                  </div>
-                `).join("")}
-              </div>
+            <div class="lc-rule-examples">
+              <div class="lc-rule-section-label">💡 Examples (${examplesList.length})</div>
+              ${examplesList.map((exm, i) => `
+                <div class="lc-rule-example-item">
+                  <strong>${i + 1}. ${escapeHtml(exm.sentence)}</strong>
+                  ${exm.note ? `<div class="lc-rule-example-note">${escapeHtml(exm.note)}</div>` : ""}
+                </div>
+              `).join("")}
             </div>
           `
           : "";
 
         const exercises = Array.isArray(lesson.exercises) ? lesson.exercises : [];
         const exHtml = exercises
-          .map((ex, idx) => {
-            const canPoll = state.role === "host" && (ex.type === "Multiple Choice" || ex.type === "Fill in the Blank");
-            return `
-              <div class="lc-stage-ex-card">
-                <div>
-                  <div class="lc-stage-ex-type">${escapeHtml(ex.type)}</div>
-                  <div class="lc-stage-ex-prompt">${escapeHtml(ex.prompt)}</div>
-                </div>
-                ${canPoll ? `<button type="button" class="lc-btn-sm" data-launch-ex-poll="${idx}">Launch Live Poll</button>` : ""}
+          .map((ex, idx) => `
+            <div class="lc-rule-poll-box">
+              <div class="lc-rule-poll-meta">
+                <div class="lc-stage-ex-type">${escapeHtml(ex.type)}</div>
+                <div class="lc-stage-ex-prompt">${escapeHtml(ex.prompt)}</div>
               </div>
-            `;
-          })
+              ${isHost ? `<div class="lc-rule-poll-actions"><button type="button" class="lc-btn-sm" data-launch-ex-poll="${idx}">Launch Live Poll</button></div>` : ""}
+            </div>
+          `)
           .join("");
 
         orderedHtml = `${rulesHtml}${examplesHtml}${exHtml}`;
@@ -3080,19 +3251,50 @@
       if (pollQuestionDisplay) pollQuestionDisplay.textContent = poll.question;
       const votesMap = poll.votes || {};
       const totalVotes = Object.keys(votesMap).length;
-      const myVote = votesMap[state.selfPeerId];
+      const serverVote = votesMap[state.selfPeerId];
+      const localSubmitted = Object.prototype.hasOwnProperty.call(state.pollSubmittedByPoll, poll.id)
+        ? state.pollSubmittedByPoll[poll.id]
+        : undefined;
+      const mySubmittedIdx = typeof serverVote === "number" ? serverVote : localSubmitted;
+      const hasSubmitted = typeof mySubmittedIdx === "number";
+      const hasCorrectKey = typeof poll.correctIdx === "number";
+      const draftIdx = (!hasSubmitted && !poll.closed && state.pollDraftPollId === poll.id && typeof state.pollDraftChoice === "number")
+        ? state.pollDraftChoice
+        : null;
 
       if (pollOptionsDisplay) {
         pollOptionsDisplay.innerHTML = poll.options
           .map((opt) => {
             const count = Object.values(votesMap).filter((v) => v === opt.idx).length;
             const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
-            const isVoted = myVote === opt.idx;
-            const isCorrectReveal = poll.closed && poll.correctIdx === opt.idx;
+            const isMySubmission = hasSubmitted && mySubmittedIdx === opt.idx;
+            const isDraft = !hasSubmitted && !poll.closed && draftIdx === opt.idx;
+
+            let stateCls = "";
+            let statusTag = "";
+            if (isMySubmission) {
+              if (hasCorrectKey && opt.idx === poll.correctIdx) {
+                stateCls = "is-correct";
+                statusTag = "✅ ";
+              } else if (hasCorrectKey) {
+                stateCls = "is-wrong";
+                statusTag = "✕ ";
+              } else {
+                stateCls = "is-voted";
+                statusTag = "✓ ";
+              }
+            } else if (poll.closed && hasCorrectKey && opt.idx === poll.correctIdx) {
+              stateCls = "is-correct";
+              statusTag = "✅ ";
+            } else if (isDraft) {
+              stateCls = "is-selected";
+              statusTag = "● ";
+            }
+
             return `
-              <button type="button" class="lc-poll-opt-btn ${isVoted ? "is-voted" : ""}" data-vote-idx="${opt.idx}" ${poll.closed ? "disabled" : ""}>
+              <button type="button" class="lc-poll-opt-btn ${stateCls}" data-vote-idx="${opt.idx}" ${poll.closed || hasSubmitted ? "disabled" : ""}>
                 <div class="lc-poll-opt-bar" style="width:${pct}%"></div>
-                <span>${isCorrectReveal ? "✅ " : ""}${escapeHtml(opt.text)}</span>
+                <span>${statusTag}${escapeHtml(opt.text)}</span>
                 <span>${pct}% (${count})</span>
               </button>
             `;
@@ -3100,10 +3302,45 @@
           .join("");
       }
 
+      if (btnSubmitPollVote) {
+        if (poll.closed) {
+          btnSubmitPollVote.hidden = true;
+        } else if (hasSubmitted) {
+          btnSubmitPollVote.hidden = false;
+          btnSubmitPollVote.disabled = true;
+          btnSubmitPollVote.textContent = "Answer Submitted";
+        } else {
+          btnSubmitPollVote.hidden = false;
+          btnSubmitPollVote.disabled = draftIdx === null;
+          btnSubmitPollVote.textContent = "Submit Answer";
+        }
+      }
+
+      if (pollFeedbackBanner) {
+        if (hasSubmitted) {
+          pollFeedbackBanner.hidden = false;
+          if (hasCorrectKey && mySubmittedIdx === poll.correctIdx) {
+            pollFeedbackBanner.className = "lc-poll-feedback is-correct";
+            pollFeedbackBanner.textContent = "✅ Correct answer!";
+          } else if (hasCorrectKey) {
+            pollFeedbackBanner.className = "lc-poll-feedback is-wrong";
+            pollFeedbackBanner.textContent = "❌ Incorrect answer.";
+          } else {
+            pollFeedbackBanner.className = "lc-poll-feedback is-neutral";
+            pollFeedbackBanner.textContent = "✓ Answer submitted.";
+          }
+        } else {
+          pollFeedbackBanner.hidden = true;
+          pollFeedbackBanner.textContent = "";
+        }
+      }
+
       if (pollMetaDisplay) {
         pollMetaDisplay.textContent = poll.closed
           ? `Poll closed · ${totalVotes} total vote${totalVotes === 1 ? "" : "s"}`
-          : `Live · ${totalVotes} vote${totalVotes === 1 ? "" : "s"} recorded`;
+          : (hasSubmitted
+              ? `Submitted · ${totalVotes} response${totalVotes === 1 ? "" : "s"} recorded`
+              : `Select an option above, then click Submit Answer · ${totalVotes} vote${totalVotes === 1 ? "" : "s"}`);
       }
     }
 
@@ -3192,17 +3429,58 @@
     }
 
     function populateHostLessonDropdown() {
-      state.availableLessons = loadLessonsFromStorage();
+      const storageMeta = loadLessonsStorageMeta();
+      const baseLessons = Array.isArray(options.availableLessons) && options.availableLessons.length
+        ? options.availableLessons
+        : state.availableLessons;
+      state.availableLessons = mergeClassroomLessons(baseLessons, storageMeta.lessons, storageMeta.deletedMasterIds);
       if (!hostLessonSelect) return;
       if (!state.availableLessons.length) {
-        hostLessonSelect.innerHTML = `<option value="">Open Lessons Library in Admin first</option>`;
+        hostLessonSelect.innerHTML = `<option value="">Loading curriculum units…</option>`;
         return;
       }
+      const prevVal = hostLessonSelect.value;
       hostLessonSelect.innerHTML = state.availableLessons
         .map((l) => `<option value="${escapeHtml(l.id)}">[${escapeHtml(l.level || "B1")}] ${escapeHtml(l.title)}</option>`)
         .join("");
-      if (initialLessonId) {
-        hostLessonSelect.value = initialLessonId;
+      const targetVal = initialLessonId || prevVal;
+      if (targetVal && state.availableLessons.some((l) => l.id === targetVal)) {
+        hostLessonSelect.value = targetVal;
+      }
+    }
+
+    async function ensureCatalogLessonsLoaded() {
+      const storageMeta = loadLessonsStorageMeta();
+      if (state.availableLessons.length >= 100 && !storageMeta.masterOmitted) return;
+      try {
+        const mod = await import("./curriculum-catalog.js?v=20261208a");
+        if (state.destroyed) return;
+        const catalogLessons = Array.isArray(mod?.MASTER_LESSONS) ? mod.MASTER_LESSONS : [];
+        if (!catalogLessons.length) return;
+        state.availableLessons = mergeClassroomLessons(
+          state.availableLessons,
+          catalogLessons,
+          storageMeta.deletedMasterIds
+        );
+        if (hostLessonSelect) {
+          const prevVal = hostLessonSelect.value;
+          hostLessonSelect.innerHTML = state.availableLessons
+            .map((l) => `<option value="${escapeHtml(l.id)}">[${escapeHtml(l.level || "B1")}] ${escapeHtml(l.title)}</option>`)
+            .join("");
+          const targetVal = initialLessonId || prevVal;
+          if (targetVal && state.availableLessons.some((l) => l.id === targetVal)) {
+            hostLessonSelect.value = targetVal;
+          }
+        }
+        if (state.sharedLesson && !Array.isArray(state.sharedLesson.ruleDetails)) {
+          const fresh = catalogLessons.find((u) => u.id === state.sharedLesson.id);
+          if (fresh) {
+            state.sharedLesson = { ...fresh, ...state.sharedLesson, ruleDetails: fresh.ruleDetails, rulesText: fresh.rulesText || state.sharedLesson.rulesText };
+            if (state.stageMode === "lesson") renderLessonStage(state.sharedLesson);
+          }
+        }
+      } catch (err) {
+        console.warn("Could not hydrate full lesson catalog in live classroom:", err);
       }
     }
 
@@ -3394,17 +3672,47 @@
       $id("btnSpeakLessonNote")?.addEventListener("click", () => {
         if (!("speechSynthesis" in window) || !state.sharedLesson) return;
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(`${state.sharedLesson.title || ""}`);
+        const lsn = state.sharedLesson;
+        let script = `${lsn.title || ""}.`;
+        if (Array.isArray(lsn.ruleDetails) && lsn.ruleDetails.length > 0) {
+          script = [
+            lsn.title,
+            ...lsn.ruleDetails.map((r) => {
+              const exText = (r.examples || []).map((e) => e.sentence).filter(Boolean).join(". ");
+              return `Rule ${r.num}: ${r.title}. ${r.body}. ${exText}`;
+            })
+          ].filter(Boolean).join(" ");
+        } else if (lsn.rulesText) {
+          script = `${lsn.title || ""}. ${lsn.rulesText}`;
+        }
+        const u = new SpeechSynthesisUtterance(script);
         u.lang = "en-US";
         u.rate = 0.96;
         window.speechSynthesis.speak(u);
       });
       stageLessonExercises?.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-launch-ex-poll]");
+        const ruleBtn = e.target.closest("[data-launch-ex-rule]");
+        const stepBtn = e.target.closest("[data-launch-ex-step]");
+        const pollBtn = e.target.closest("[data-launch-ex-poll]");
+        const btn = ruleBtn || stepBtn || pollBtn;
         if (!btn || state.role !== "host" || !state.sharedLesson) return;
-        const ex = state.sharedLesson.exercises?.[Number(btn.dataset.launchExPoll)];
+
+        let ex = null;
+        let ruleTitle = "";
+        if (ruleBtn) {
+          const rIdx = Number(ruleBtn.dataset.launchExRule);
+          const rule = state.sharedLesson.ruleDetails?.[rIdx];
+          ex = rule?.exercise || state.sharedLesson.exercises?.[rIdx] || null;
+          ruleTitle = rule ? `Rule ${rule.num}: ${rule.title}` : "";
+        } else if (stepBtn) {
+          const [sIdxRaw, eIdxRaw] = String(stepBtn.dataset.launchExStep || "").split(":");
+          const cStep = state.sharedLesson.customSteps?.[Number(sIdxRaw)];
+          ex = cStep?.exercises?.[Number(eIdxRaw)] || state.sharedLesson.exercises?.[Number(stepBtn.dataset.launchExPoll)];
+        } else if (pollBtn) {
+          ex = state.sharedLesson.exercises?.[Number(pollBtn.dataset.launchExPoll)];
+        }
         if (!ex) return;
-        const parsed = parseExerciseForPoll(ex);
+        const parsed = parseExerciseForPoll(ex, ruleTitle);
         if (parsed.options.length >= 2) {
           sendWs({
             type: "poll:create",
@@ -3419,20 +3727,51 @@
       $id("btnLaunchCustomPoll")?.addEventListener("click", () => {
         const qInput = $id("pollQuestionInput");
         const oInput = $id("pollOptionsInput");
+        const cInput = $id("pollCorrectIdxInput");
         const q = qInput?.value.trim() || "";
         const opts = (oInput?.value || "").split("|").map((s) => s.trim()).filter(Boolean);
         if (!q || opts.length < 2) {
           showToast("Enter a question and at least 2 options separated by |");
           return;
         }
-        sendWs({ type: "poll:create", question: q, options: opts });
+        const rawCorrectNum = Number(cInput?.value);
+        const correctIdx = Number.isInteger(rawCorrectNum) && rawCorrectNum >= 1 && rawCorrectNum <= opts.length
+          ? rawCorrectNum - 1
+          : null;
+        sendWs({ type: "poll:create", question: q, options: opts, correctIdx });
         if (qInput) qInput.value = "";
         if (oInput) oInput.value = "";
+        if (cInput) cInput.value = "";
       });
       pollOptionsDisplay?.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-vote-idx]");
-        if (!btn || !state.activePoll) return;
-        sendWs({ type: "poll:vote", pollId: state.activePoll.id, optionIndex: Number(btn.dataset.voteIdx) });
+        if (!btn || !state.activePoll || state.activePoll.closed) return;
+        const alreadySubmitted =
+          typeof state.activePoll.votes?.[state.selfPeerId] === "number" ||
+          Object.prototype.hasOwnProperty.call(state.pollSubmittedByPoll, state.activePoll.id);
+        if (alreadySubmitted) return;
+        state.pollDraftPollId = state.activePoll.id;
+        state.pollDraftChoice = Number(btn.dataset.voteIdx);
+        renderPollUi();
+      });
+      btnSubmitPollVote?.addEventListener("click", () => {
+        const poll = state.activePoll;
+        if (!poll || poll.closed) return;
+        const alreadySubmitted =
+          typeof poll.votes?.[state.selfPeerId] === "number" ||
+          Object.prototype.hasOwnProperty.call(state.pollSubmittedByPoll, poll.id);
+        if (alreadySubmitted) return;
+        if (state.pollDraftPollId !== poll.id || typeof state.pollDraftChoice !== "number") {
+          showToast("Select an option first, then click Submit Answer.");
+          return;
+        }
+        const chosenIdx = state.pollDraftChoice;
+        state.pollSubmittedByPoll[poll.id] = chosenIdx;
+        poll.votes = poll.votes || {};
+        poll.votes[state.selfPeerId] = chosenIdx;
+        state.pollDraftChoice = null;
+        renderPollUi();
+        sendWs({ type: "poll:vote", pollId: poll.id, optionIndex: chosenIdx });
       });
       btnClosePoll?.addEventListener("click", () => sendWs({ type: "poll:close" }));
 
@@ -3607,6 +3946,7 @@
 
     bindAllEvents();
     populateHostLessonDropdown();
+    ensureCatalogLessonsLoaded();
     updateDirectRoomLink();
     updatePrejoinMediaUi();
     verifyStandaloneStaffAccess();

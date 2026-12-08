@@ -820,7 +820,7 @@ function applyPortalI18n() {
   }
   document.title = t(pageRole === "admin" ? "admin.docTitle" : "student.docTitle");
 
-  if (activeStatusState) {
+  if (message && activeStatusState) {
     if (activeStatusState.raw) {
       message.textContent = activeStatusState.raw;
       message.dataset.kind = activeStatusState.kind;

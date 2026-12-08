@@ -1,5 +1,9 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { ACADEMY_CURRICULUM_COURSES } from "./book-courses.js";
+import {
+  MASTER_COURSE_DEFS,
+  MASTER_LESSONS,
+  MASTER_COURSES
+} from "./curriculum-catalog.js?v=20261208a";
 
 const config = window.SPLUS_SUPABASE_CONFIG || {
   url: "https://awhcmgyoldepoghxmtfs.supabase.co",
@@ -42,76 +46,12 @@ const DEFAULT_WORKSPACE_DATA = {
       { id: "sess-12", time: "16:00", student: "Adam A.", program: "Exam Preparation", teacher: "Chihab", status: "Confirmed" }
     ]
   },
-  genius_lessons: [
-    {
-      id: "les-1",
-      title: "Writing Business Emails",
-      level: "B1",
-      program: "Business English",
-      duration: "45 min",
-      notes: "Master clear subject lines, polite openings, concise requests, and professional sign-offs for client & team communication.",
-      exercises: [
-        { id: "le-101", type: "Multiple Choice", prompt: "Which subject line is clearest for an urgent project update?", answer: "A) Hi  B) Project Alpha: Updated Delivery Timeline (Action Needed)  C) Quick thing  D) Email -> Answer: B" },
-        { id: "le-102", type: "Fill in the Blank", prompt: "Please find ___ the quarterly report for your review.", answer: "attached | enclosed | sent | written -> Answer: attached" },
-        { id: "le-103", type: "Flashcard Flip", prompt: "Could you please confirm at your earliest convenience?", answer: "Polite business phrase used to ask for a prompt reply without sounding demanding." }
-      ]
-    },
-    {
-      id: "les-2",
-      title: "Meeting Vocabulary",
-      level: "B2",
-      program: "Business English",
-      duration: "30 min",
-      notes: "Lead Zoom meetings smoothly: set the agenda, invite quieter voices, agree/disagree diplomatically, and wrap up action items.",
-      exercises: [
-        { id: "le-201", type: "Multiple Choice", prompt: "How do you politely interrupt in an online meeting?", answer: "A) Stop talking.  B) Sorry to jump in, could I add a quick point here?  C) Wait!  D) My turn. -> Answer: B" },
-        { id: "le-202", type: "Word Scramble", prompt: "Let's circle back to that point after the demo.", answer: "Let's circle back to that point after the demo." },
-        { id: "le-203", type: "Speaking Task", prompt: "Open a 3-person product meeting, state 2 agenda items, and invite your colleague Sarah to share her update.", answer: "Key phrases: Thank you all for joining · Today we will cover · Sarah, over to you" }
-      ]
-    },
-    {
-      id: "les-3",
-      title: "IELTS Speaking Part 2",
-      level: "B2",
-      program: "Exam Preparation",
-      duration: "60 min",
-      notes: "Use the 1-minute prep grid (Who / Where / When / Why / Feeling) to speak smoothly for 2 full minutes with strong linking phrases.",
-      exercises: [
-        { id: "le-301", type: "Speaking Task", prompt: "Describe a skill you learned that changed your confidence. Speak for 60 seconds using past & present tenses.", answer: "Key phrases: What inspired me was · At first I struggled with · Looking back, it taught me" },
-        { id: "le-302", type: "Flashcard Flip", prompt: "To be honest, what stood out most was...", answer: "Natural IELTS fluency opener that buys thinking time while sounding articulate." },
-        { id: "le-303", type: "Multiple Choice", prompt: "Which linker smoothly introduces a personal example?", answer: "A) Therefore  B) For instance, when I started...  C) Despite of  D) Because of that -> Answer: B" }
-      ]
-    },
-    {
-      id: "les-4",
-      title: "Ordering at a Café",
-      level: "A2",
-      program: "Day-to-Day English",
-      duration: "25 min",
-      notes: "Sound natural and polite when ordering drinks, asking about ingredients, and paying at a coffee shop or restaurant.",
-      exercises: [
-        { id: "le-401", type: "Multiple Choice", prompt: "Which sounds most natural and polite to a barista?", answer: "A) Give me a coffee.  B) I want latte now.  C) Could I have an iced latte with oat milk, please?  D) Coffee for me. -> Answer: C" },
-        { id: "le-402", type: "Match Pairs", prompt: "Match each café phrase with its meaning:", answer: "To go = Takeaway | Decaf = Without caffeine | Receipt = Proof of payment | Oat milk = Plant-based milk" },
-        { id: "le-403", type: "Word Scramble", prompt: "Can I get a medium cappuccino to go please?", answer: "Can I get a medium cappuccino to go please?" }
-      ]
-    },
-    {
-      id: "les-5",
-      title: "Past Simple Practice",
-      level: "A2",
-      program: "Day-to-Day English",
-      duration: "20 min",
-      notes: "Tell lively weekend stories using regular (-ed) and high-frequency irregular verbs (went, saw, spoke, bought, felt).",
-      exercises: [
-        { id: "le-501", type: "Fill in the Blank", prompt: "Yesterday evening, we ___ to a new café near the beach.", answer: "went | go | going | gone -> Answer: went" },
-        { id: "le-502", type: "Word Scramble", prompt: "Did you enjoy the live English class yesterday?", answer: "Did you enjoy the live English class yesterday?" }
-      ]
-    }
-  ],
-  genius_courses: JSON.parse(JSON.stringify(ACADEMY_CURRICULUM_COURSES)),
+  genius_lessons: MASTER_LESSONS,
+  genius_courses: MASTER_COURSES,
   learner_dispatches: [],
   genius_completed: {},
-  core_curriculum_seeded: false,
+  core_curriculum_seeded: true,
+  full_1026_curriculum_seeded: true,
   era_invoices: [
     {
       id: "INV-0042",
@@ -231,371 +171,44 @@ const DEFAULT_WORKSPACE_DATA = {
   ]
 };
 
-const CORE_CURRICULUM_LESSONS = [
-  // UNIT 1: A1 BEGINNER STARTER
-  {
-    id: "cam-g-a1-1",
-    title: "Verb 'To Be' & Subject Pronouns",
-    level: "A1",
-    track: "Grammar",
-    program: "Beginner Starter · A1",
-    duration: "25 min",
-    notes: "Use am, is, and are to introduce yourself, talk about your job, and say where people are from: I am (I'm), you/we/they are (you're/we're/they're), he/she/it is (he's/she's/it's). Add 'not' for negatives (I'm not, isn't, aren't).",
-    exercises: [
-      { id: "cg-a1-1", type: "Multiple Choice", prompt: "Choose the correct sentence:", answer: "A) She are a teacher.  B) She is a teacher.  C) She am a teacher.  D) She be a teacher. -> Answer: B" },
-      { id: "cg-a1-2", type: "Fill in the Blank", prompt: "Hi! My name is Sara and I ___ from Casablanca.", answer: "am | is | are | be -> Answer: am" },
-      { id: "cg-a1-3", type: "Match Pairs", prompt: "Match each subject pronoun to the right form of 'to be':", answer: "I = am | You / We / They = are | He / She / It = is | Sara and Karim = are" },
-      { id: "cg-a1-4", type: "Word Scramble", prompt: "Are you ready for your first English class?", answer: "Are you ready for your first English class?" }
-    ]
-  },
-  {
-    id: "cam-p-a1-1",
-    title: "Clear Greetings & Everyday Word Sounds",
-    level: "A1",
-    track: "Pronunciation",
-    program: "Pronunciation · Beginner A1",
-    duration: "20 min",
-    notes: "Practice friendly greetings and clear opening sounds: 'Hello, nice to meet you!', 'Good morning', 'How are you?', and silent letters in common starter words (know, write, Wednesday).",
-    exercises: [
-      { id: "cp-a1-1", type: "Match Pairs", prompt: "Match each starter question to the natural response:", answer: "How are you? = I'm great, thanks! | Nice to meet you = Nice to meet you too! | Where are you from? = I'm from Morocco | See you soon! = Bye, take care!" },
-      { id: "cp-a1-2", type: "Multiple Choice", prompt: "Which letter is silent in 'know' and 'write'?", answer: "A) 'o' and 'e' only  B) 'k' in know and 'w' in write  C) 'n' and 'r'  D) No letters are silent -> Answer: B" },
-      { id: "cp-a1-3", type: "Speaking Task", prompt: "Introduce yourself aloud in 3 clear sentences: your name, your city, and why you are learning English.", answer: "Key phrases: Hello, my name is · I am from · I want to learn English for" }
-    ]
-  },
-  {
-    id: "cam-v-a1-1",
-    title: "Numbers, Days & Everyday Introductions",
-    level: "A1",
-    track: "Vocabulary",
-    program: "Vocabulary · Beginner A1",
-    duration: "25 min",
-    notes: "Build confidence with daily basics: days of the week (Monday–Sunday), telling time, numbers 1–100, and polite classroom phrases ('Please repeat', 'How do you spell that?').",
-    exercises: [
-      { id: "cv-a1-1", type: "Match Pairs", prompt: "Match each polite question to when you use it:", answer: "Could you repeat that? = When you didn't hear clearly | How do you spell that? = Checking letters of a word | What time is class? = Checking schedule | Excuse me = Getting polite attention" },
-      { id: "cv-a1-2", type: "Fill in the Blank", prompt: "Monday, ___, Wednesday, Thursday, Friday.", answer: "Tuesday | Sunday | Saturday | March -> Answer: Tuesday" },
-      { id: "cv-a1-3", type: "Flashcard Flip", prompt: "Could you speak a bit slower, please?", answer: "Essential A1 Class Phrase: Politely ask your teacher or partner to slow down so you can understand every word." }
-    ]
-  },
 
-  // UNIT 2: A2 ESSENTIAL FOUNDATION
-  {
-    id: "cam-g-a2-1",
-    title: "Present Simple vs. Continuous",
-    level: "A2",
-    track: "Grammar",
-    program: "Grammar · Units 1–8",
-    duration: "30 min",
-    notes: "Raymond Murphy: Use Present Simple for habits & permanent truths ('She works at a bank'). Use Present Continuous for actions happening right now or temporary situations ('She is working from home this week'). State verbs like know, want, need, and believe rarely take -ing.",
-    exercises: [
-      { id: "cg-a2-1", type: "Multiple Choice", prompt: "Listen! Someone ___ at the front door right now.", answer: "A) knocks  B) is knocking  C) knock  D) knocked -> Answer: B" },
-      { id: "cg-a2-2", type: "Fill in the Blank", prompt: "I ___ three languages, and right now I am learning Business English.", answer: "speak | am speaking | speaks | speaking -> Answer: speak" },
-      { id: "cg-a2-3", type: "Match Pairs", prompt: "Match each verb usage rule with the correct example:", answer: "Daily habit = I drink coffee at 8 AM | Happening now = I am drinking tea | State verb = I know the answer | Temporary plan = She is staying in Rabat this month" },
-      { id: "cg-a2-4", type: "Word Scramble", prompt: "Are you working on the presentation right now?", answer: "Are you working on the presentation right now?" }
-    ]
-  },
-  {
-    id: "cam-p-a2-1",
-    title: "Vowel Contrast: /ɪ/ (ship) vs. /iː/ (sheep)",
-    level: "A2",
-    track: "Pronunciation",
-    program: "Pronunciation · Elementary",
-    duration: "25 min",
-    notes: "Jonathan Marks: Short /ɪ/ (ship, live, sit, bit) is relaxed with lips slightly parted. Long /iː/ (sheep, leave, seat, beat) stretches the lips gently like a smile and holds the vowel longer. Clear length prevents embarrassing mix-ups!",
-    exercises: [
-      { id: "cp-a2-1", type: "Match Pairs", prompt: "Match each minimal pair by its vowel sound:", answer: "ship = Short /ɪ/ | sheep = Long /iː/ | live (verb) = Short /ɪ/ | leave = Long /iː/" },
-      { id: "cp-a2-2", type: "Multiple Choice", prompt: "Which sentence uses the long /iː/ sound for 'seat'?", answer: "A) Please sit here.  B) Please take a seat.  C) It bit me.  D) Fill the cup. -> Answer: B" },
-      { id: "cp-a2-3", type: "Speaking Task", prompt: "Read aloud cleanly at normal then slow speed: 'The six sheep need a clean seat on the ship before we leave.'", answer: "Key phrases: six (/ɪ/) · sheep (/iː/) · clean (/iː/) · ship (/ɪ/) · leave (/iː/)" }
-    ]
-  },
-  {
-    id: "cam-v-a2-1",
-    title: "Everyday Collocations: Make, Do, Have & Take",
-    level: "A2",
-    track: "Vocabulary",
-    program: "Vocabulary · Elementary",
-    duration: "25 min",
-    notes: "McCarthy & O'Dell: Native speakers pair nouns with specific light verbs: MAKE (a mistake, a decision, coffee, progress), DO (homework, research, your best), HAVE (a break, lunch, a conversation), TAKE (notes, a photo, your time).",
-    exercises: [
-      { id: "cv-a2-1", type: "Match Pairs", prompt: "Pair each collocation with the natural verb:", answer: "a mistake = make | homework = do | a short break = have | detailed notes = take" },
-      { id: "cv-a2-2", type: "Fill in the Blank", prompt: "Don't worry if you ___ a small mistake—that's how you improve!", answer: "make | do | take | have -> Answer: make" },
-      { id: "cv-a2-3", type: "Flashcard Flip", prompt: "Take your time", answer: "Everyday Phrase: Means 'do not rush; take as long as you need to speak or decide'." }
-    ]
-  },
-  {
-    id: "cam-p-a2-2",
-    title: "Regular Past -ed Endings: /t/, /d/, /ɪd/",
-    level: "A2",
-    track: "Pronunciation",
-    program: "Pronunciation · Units 24–26",
-    duration: "25 min",
-    notes: "Regular Past -ed Rules: Do NOT pronounce -ed as an extra syllable after every verb! Voiceless endings (k, p, s, ch, sh) sound like /t/: worked, stopped, watched. Voiced endings sound like /d/: played, called, lived. ONLY verbs ending in t or d add /ɪd/: wanted, decided, needed.",
-    exercises: [
-      { id: "cp-a2-4", type: "Match Pairs", prompt: "Match each regular past verb to its -ed pronunciation:", answer: "worked = /t/ ending | played = /d/ ending | wanted = /ɪd/ extra syllable | decided = /ɪd/ extra syllable" },
-      { id: "cp-a2-5", type: "Multiple Choice", prompt: "Which past tense verb has an EXTRA /ɪd/ syllable?", answer: "A) walked  B) cleaned  C) waited  D) helped -> Answer: C" },
-      { id: "cp-a2-6", type: "Speaking Task", prompt: "Say these 4 verbs without adding an extra syllable where unnecessary: worked, stopped, called, needed.", answer: "Key phrases: worked (/t/) · stopped (/t/) · called (/d/) · needed (/ɪd/)" }
-    ]
-  },
 
-  // UNIT 2: B1 INTERMEDIATE
-  {
-    id: "cam-g-b1-1",
-    title: "Present Perfect vs. Past Simple",
-    level: "B1",
-    track: "Grammar",
-    program: "Grammar · Units 7–14",
-    duration: "40 min",
-    notes: "Raymond Murphy: Use Present Perfect (have/has + past participle) when past action connects to NOW or uses unfinished time ('I have lived in Casablanca for 5 years', 'Have you sent the email yet?'). Use Past Simple with finished time markers ('yesterday', 'in 2023', 'two weeks ago').",
-    exercises: [
-      { id: "cg-b1-1", type: "Multiple Choice", prompt: "Choose the natural Present Perfect / Past Simple sentence:", answer: "A) I have visited London last year.  B) I visited London last year.  C) Did you ever been to London?  D) I am living here since 2021. -> Answer: B" },
-      { id: "cg-b1-2", type: "Fill in the Blank", prompt: "Salma has worked at the tech hub ___ 2022.", answer: "since | for | from | ago -> Answer: since" },
-      { id: "cg-b1-3", type: "Word Scramble", prompt: "Have you already finished reviewing the grammar unit?", answer: "Have you already finished reviewing the grammar unit?" },
-      { id: "cg-b1-4", type: "Flashcard Flip", prompt: "for + duration vs. since + starting point", answer: "Rule: Use 'for' with lengths of time (for 3 years, for two hours). Use 'since' with exact start points (since Monday, since 2020)." }
-    ]
-  },
-  {
-    id: "cam-p-b1-1",
-    title: "Word Stress & the Schwa Sound /ə/",
-    level: "B1",
-    track: "Pronunciation",
-    program: "Pronunciation · Intermediate",
-    duration: "30 min",
-    notes: "Mark Hancock: Schwa /ə/ is the most common sound in English—a quick, relaxed 'uh' in UNSTRESSED syllables (a-BOUT /əˈbaʊt/, ba-NA-na /bəˈnɑːnə/, DOC-tor /ˈdɒktə/). Stress shifts in word families: PHO-to-graph (1st), pho-TO-gra-phy (2nd), pho-to-GRAPH-ic (3rd).",
-    exercises: [
-      { id: "cp-b1-1", type: "Match Pairs", prompt: "Match each word to its stressed syllable:", answer: "photograph = PHO-to-graph | photography = pho-TO-gra-phy | comfortable = COMF-ta-ble | communicate = com-MU-ni-cate" },
-      { id: "cp-b1-2", type: "Multiple Choice", prompt: "Which syllable carries the primary word stress in 'development'?", answer: "A) DE-vel-op-ment  B) de-VEL-op-ment  C) de-vel-OP-ment  D) de-vel-op-MENT -> Answer: B" },
-      { id: "cp-b1-3", type: "Speaking Task", prompt: "Speak clearly stressing only the capitalized syllables: 'I COM-fort-a-bly com-MU-ni-cate a-BOUT pho-TO-gra-phy.'", answer: "Key phrases: COM-fort-a-bly · com-MU-ni-cate · a-BOUT (/ə/) · pho-TO-gra-phy" }
-    ]
-  },
-  {
-    id: "cam-v-b1-1",
-    title: "Phrasal Verbs in Daily & Work Life",
-    level: "B1",
-    track: "Vocabulary",
-    program: "Phrasal Verbs · Intermediate",
-    duration: "35 min",
-    notes: "McCarthy & O'Dell: Core B1 phrasal verbs replace stiff Latin verbs in natural speech: PUT OFF (= postpone), BRING UP (= mention a topic), CARRY OUT (= conduct/execute), LOOK FORWARD TO (+ -ing / noun = feel excited about), RUN OUT OF (= have none left).",
-    exercises: [
-      { id: "cv-b1-1", type: "Match Pairs", prompt: "Match each phrasal verb to its exact meaning:", answer: "put off = postpone | bring up = mention a topic | carry out = conduct research | run out of = have none left" },
-      { id: "cv-b1-2", type: "Fill in the Blank", prompt: "We can't ___ the client meeting any longer—let's confirm today.", answer: "put off | bring up | take over | look after -> Answer: put off" },
-      { id: "cv-b1-3", type: "Word Scramble", prompt: "I look forward to meeting your team next Monday.", answer: "I look forward to meeting your team next Monday." },
-      { id: "cv-b1-4", type: "Flashcard Flip", prompt: "look forward to + verb-ing", answer: "Grammar Alert: Always use -ing after 'look forward to' (e.g., 'I look forward to hearing from you', NOT 'to hear')." }
-    ]
-  },
-  {
-    id: "cam-g-b1-2",
-    title: "Future Forms: will, going to & Present Continuous",
-    level: "B1",
-    track: "Grammar",
-    program: "Grammar · Units 19–25",
-    duration: "35 min",
-    notes: "Future Forms Guide: Use PRESENT CONTINUOUS for fixed calendar appointments ('I'm meeting Sara at 3 PM'). Use BE GOING TO for prior intentions or visible evidence ('Look at those dark clouds—it's going to rain'). Use WILL for instant decisions made right now ('The phone's ringing—I'll get it!').",
-    exercises: [
-      { id: "cg-b1-5", type: "Multiple Choice", prompt: "Phone rings! You say to your teammate: 'Don't get up—I ___ it.'", answer: "A) am answering  B) will answer  C) going to answer  D) answer -> Answer: B" },
-      { id: "cg-b1-6", type: "Fill in the Blank", prompt: "Everything is booked! We ___ to Marrakech on Friday morning.", answer: "are flying | will fly | fly | flew -> Answer: are flying" },
-      { id: "cg-b1-7", type: "Writing Prompt", prompt: "Write 3 short sentences about your week: 1 fixed arrangement (Present Continuous), 1 personal goal (going to), and 1 promise (will).", answer: "Example: I'm seeing my tutor on Thursday. I'm going to finish Unit 20. I'll send you the notes." }
-    ]
-  },
-
-  // UNIT 3: B2 UPPER-INTERMEDIATE
-  {
-    id: "cam-g-b2-1",
-    title: "Conditionals 1, 2 & 3 (+ Unless / Provided)",
-    level: "B2",
-    track: "Grammar",
-    program: "Grammar · Units 38–41",
-    duration: "45 min",
-    notes: "Conditionals Mastery: 1st Conditional (If + Present, will) for real future possibilities. 2nd Conditional (If + Past Simple, would + V1) for imaginary present/future ('If I had more time, I would practice daily'). 3rd Conditional (If + had + V3, would have + V3) for past regrets ('If she had practiced, she would have passed').",
-    exercises: [
-      { id: "cg-b2-1", type: "Multiple Choice", prompt: "If I ___ fluent in three languages today, I would apply for the international fellowship.", answer: "A) am  B) were  C) had been  D) would be -> Answer: B" },
-      { id: "cg-b2-2", type: "Fill in the Blank", prompt: "If we had left ten minutes earlier, we ___ the train.", answer: "would have caught | would catch | caught | will catch -> Answer: would have caught" },
-      { id: "cg-b2-3", type: "Word Scramble", prompt: "Provided you practice daily your fluency will skyrocket.", answer: "Provided you practice daily your fluency will skyrocket." },
-      { id: "cg-b2-4", type: "Writing Prompt", prompt: "Write one 2nd Conditional dream scenario and one 3rd Conditional past reflection.", answer: "Check verb pair: (Past Simple + would) and (had + V3 + would have + V3)." }
-    ]
-  },
-  {
-    id: "cam-p-b2-1",
-    title: "Connected Speech: Linking & Weak Forms",
-    level: "B2",
-    track: "Pronunciation",
-    program: "Pronunciation · Connected Speech",
-    duration: "35 min",
-    notes: "Connected Speech Guide: Fluent English flows smoothly across word boundaries! Consonant-to-Vowel linking joins final consonants to starting vowels ('pick_it_up', 'an_apple', 'first_of_all'). Function words weaken to schwa: 'cup of tea' -> /kʌp əv tiː/, 'want to' -> /wɒnə/, 'could have' -> /kʊdəv/.",
-    exercises: [
-      { id: "cp-b2-1", type: "Match Pairs", prompt: "Match each written phrase to its natural connected sound:", answer: "pick it up = pi-ki-tup | first of all = firs-to-vall | could have been = cou-dəv-been | an hour ago = a-nou-rə-go" },
-      { id: "cp-b2-2", type: "Multiple Choice", prompt: "Why does 'first of all' sound like one smooth rhythm in natural English?", answer: "A) Every syllable is stressed equally  B) Consonant-to-vowel linking + weak /əv/  C) The 't' is doubled  D) Speakers pause after every word -> Answer: B" },
-      { id: "cp-b2-3", type: "Speaking Task", prompt: "Link these phrases smoothly without choppy pauses: 'First of all, pick it up, look at it, and send it over.'", answer: "Key phrases: firs-to-vall · pi-ki-tup · loo-kə-tit · sen-di-to-ver" }
-    ]
-  },
-  {
-    id: "cam-v-b2-1",
-    title: "Strong Collocations & Idioms in Conversation",
-    level: "B2",
-    track: "Idioms & Collocations",
-    program: "Collocations & Idioms · Upper-Int",
-    duration: "35 min",
-    notes: "Collocations & Idioms Guide: Sound natural with precision pairings (heavy rain—NOT strong rain; bitter disappointment; high expectations; make a compelling argument) and high-value idioms (hit the nail on the head, sit on the fence, get out of hand, on the same page).",
-    exercises: [
-      { id: "cv-b2-1", type: "Match Pairs", prompt: "Match each idiom to its true meaning:", answer: "hit the nail on the head = be exactly right | sit on the fence = avoid choosing a side | get out of hand = become uncontrollable | break the ice = ease awkwardness" },
-      { id: "cv-b2-2", type: "Fill in the Blank", prompt: "The flight was delayed for three hours because of ___ rain.", answer: "heavy | strong | big | tall -> Answer: heavy" },
-      { id: "cv-b2-3", type: "Flashcard Flip", prompt: "Sit on the fence", answer: "Idiom: Stay neutral and avoid making a firm decision when two sides disagree." },
-      { id: "cv-b2-4", type: "Multiple Choice", prompt: "When a presenter summarizes the exact core problem, you say:", answer: "A) You broke the ice!  B) You hit the nail on the head!  C) You sat on the fence!  D) You missed the boat! -> Answer: B" }
-    ]
-  },
-  {
-    id: "cam-g-b2-2",
-    title: "Modals of Deduction (must, might, can't have)",
-    level: "B2",
-    track: "Grammar",
-    program: "Grammar · Units 28–30",
-    duration: "35 min",
-    notes: "Modals of Deduction Guide: Express logical certainty about the present or past: 95% sure TRUE = MUST ('Her lights are off; she must have gone home'). 50% possible = MIGHT / COULD ('He might have missed the bus'). 95% sure IMPOSSIBLE = CAN'T ('You just ate—you can't be hungry already!').",
-    exercises: [
-      { id: "cg-b2-5", type: "Multiple Choice", prompt: "Karim's umbrella is dripping wet on the floor. He ___ walked through a storm!", answer: "A) must have  B) can't have  C) mustn't have  D) should have -> Answer: A" },
-      { id: "cg-b2-6", type: "Fill in the Blank", prompt: "That ___ be Youssef at the door—he flew to London this morning!", answer: "can't | must | mustn't | should -> Answer: can't" },
-      { id: "cg-b2-7", type: "Word Scramble", prompt: "They might have forgotten to attach the final slides.", answer: "They might have forgotten to attach the final slides." }
-    ]
-  },
-
-  // UNIT 4: C1–C2 ADVANCED & BUSINESS MASTERY
-  {
-    id: "cam-g-c1-1",
-    title: "Inversion, Cleft Sentences & Participles",
-    level: "C1",
-    track: "Grammar",
-    program: "Advanced Grammar · Martin Hewings",
-    duration: "45 min",
-    notes: "Martin Hewings: Use negative adverbial inversion at the start of a sentence for dramatic emphasis: 'Never have I witnessed...', 'Not only did the campaign boost leads, it also cut costs', 'Seldom do we encounter...'. Use Wh-clefts ('What matters most is clarity') to spotlight key ideas.",
-    exercises: [
-      { id: "cg-c1-1", type: "Multiple Choice", prompt: "Choose the grammatically accurate inverted C1 sentence:", answer: "A) Not only she speaks English, she writes novels.  B) Not only does she speak English, but she also writes novels.  C) Never I have seen such progress.  D) Seldom we hear feedback like that. -> Answer: B" },
-      { id: "cg-c1-2", type: "Fill in the Blank", prompt: "Never ___ I seen a cohort gain fluency so rapidly.", answer: "have | did | am | was -> Answer: have" },
-      { id: "cg-c1-3", type: "Word Scramble", prompt: "What truly set her presentation apart was her calm delivery.", answer: "What truly set her presentation apart was her calm delivery." },
-      { id: "cg-c1-4", type: "Writing Prompt", prompt: "Rewrite 'I had barely opened my laptop when the client called' using inverted 'Hardly had I...'.", answer: "Target: Hardly had I opened my laptop when the client called." }
-    ]
-  },
-  {
-    id: "cam-p-c1-1",
-    title: "Contrastive Stress & Executive Intonation",
-    level: "C1",
-    track: "Pronunciation",
-    program: "Pronunciation · Advanced",
-    duration: "35 min",
-    notes: "Martin Hewings: Contrastive stress shifts meaning without changing a single word ('I asked for TUESDAY's report, not Wednesday's'). Rising intonation on question tags signals genuine curiosity ('You've met Walid, haven't you? ↗'), whereas falling tone signals expected agreement ('Great session, wasn't it? ↘').",
-    exercises: [
-      { id: "cp-c1-1", type: "Match Pairs", prompt: "Match each intonation pattern to its speaker intention:", answer: "Rising tag (↗) = Genuine question / unsure | Falling tag (↘) = Seeking agreement | Contrastive stress = Correcting or emphasizing one detail | Thought-group pause = Giving listeners processing time" },
-      { id: "cp-c1-2", type: "Multiple Choice", prompt: "If your manager says 'We need to cut COSTS, not quality', what is highlighted?", answer: "A) Equal stress everywhere  B) Contrastive focus distinguishing two nouns  C) Rising question pitch  D) Silent consonants -> Answer: B" },
-      { id: "cp-c1-3", type: "Speaking Task", prompt: "Deliver this sentence twice—first stressing 'YOUR' team, then stressing 'TODAY': 'We need YOUR team to ship TODAY.'", answer: "Key phrases: YOUR team (contrast) · ship TODAY (urgency) · clear pause" }
-    ]
-  },
-  {
-    id: "cam-v-c1-1",
-    title: "Academic & Executive Register",
-    level: "C1",
-    track: "Vocabulary",
-    program: "Academic & Business Vocabulary",
-    duration: "40 min",
-    notes: "Academic & Business Vocabulary: Elevate informal phrasing into crisp C1 precision: replace 'make risk smaller' -> MITIGATE RISK; 'help teamwork grow' -> FOSTER COLLABORATION; 'prove your idea' -> SUBSTANTIATE A CLAIM; 'share budget' -> ALLOCATE RESOURCES.",
-    exercises: [
-      { id: "cv-c1-1", type: "Match Pairs", prompt: "Upgrade each everyday phrase to C1 executive register:", answer: "reduce danger = mitigate risk | back up with proof = substantiate a claim | divide funds smartly = allocate resources | encourage teamwork = foster collaboration" },
-      { id: "cv-c1-2", type: "Fill in the Blank", prompt: "Before expanding to new markets, we must ___ potential currency risks.", answer: "mitigate | shrink | drop | lose -> Answer: mitigate" },
-      { id: "cv-c1-3", type: "Flashcard Flip", prompt: "Substantiate a claim", answer: "C1 Academic/Executive Verb Collocation: Provide concrete data, examples, or evidence to prove an argument." },
-      { id: "cv-c1-4", type: "Writing Prompt", prompt: "Write a 3-sentence executive summary using at least two C1 verbs: mitigate, foster, allocate, or substantiate.", answer: "Check clear register, formal connectors (Furthermore / Consequently), and concise tone." }
-    ]
-  },
-  {
-    id: "cam-v-c1-2",
-    title: "Advanced Idioms & Nuanced Collocations",
-    level: "C1",
-    track: "Idioms & Collocations",
-    program: "Idioms · Advanced",
-    duration: "35 min",
-    notes: "O'Dell & McCarthy: Master subtle C1 expressions used by fluent professionals & IELTS Band 8+ speakers: READ BETWEEN THE LINES (understand hidden meaning), MOVE THE GOALPOSTS (unfairly change rules mid-way), A BLESSING IN DISGUISE (bad event that brings good results), FOOD FOR THOUGHT (an idea worth reflecting on).",
-    exercises: [
-      { id: "cv-c1-5", type: "Match Pairs", prompt: "Match each C1 idiom to its subtle meaning:", answer: "read between the lines = infer unspoken meaning | move the goalposts = change rules unfairly mid-process | a blessing in disguise = hidden benefit in a setback | food for thought = idea worth serious reflection" },
-      { id: "cv-c1-6", type: "Flashcard Flip", prompt: "Move the goalposts", answer: "C1 Idiom: Unfairly change the target, criteria, or rules after someone has already started working toward them." },
-      { id: "cv-c1-7", type: "Multiple Choice", prompt: "Her email sounded polite, yet if you ___, she clearly had concerns about the deadline.", answer: "A) break the ice  B) read between the lines  C) hit the road  D) call it a day -> Answer: B" }
-    ]
-  },
-
-  // UNIT 6: C2 MASTERY & RHETORIC
-  {
-    id: "cam-g-c2-1",
-    title: "Subjunctive, Ellipsis & Mixed Conditionals",
-    level: "C2",
-    track: "Grammar",
-    program: "Mastery Grammar · C2",
-    duration: "45 min",
-    notes: "Command near-native precision with the formal mandative subjunctive ('The board insisted that she chair the committee'), natural ellipsis ('She wanted to attend, though unable to'), and mixed conditionals linking past decisions to present reality ('Had we invested earlier, we would lead the market today').",
-    exercises: [
-      { id: "cg-c2-1", type: "Multiple Choice", prompt: "Choose the formal C2 sentence using the mandative subjunctive accurately:", answer: "A) The committee demanded that he resigns immediately.  B) The committee demanded that he resign immediately.  C) The committee demanded him to resigning.  D) The committee demanded that he would resigns. -> Answer: B" },
-      { id: "cg-c2-2", type: "Fill in the Blank", prompt: "___ we anticipated the regulatory shift last year, our division would now be profitable.", answer: "Had | Have | Were | Should -> Answer: Had" },
-      { id: "cg-c2-3", type: "Word Scramble", prompt: "Crucial though cost discipline may be quality must never suffer.", answer: "Crucial though cost discipline may be quality must never suffer." },
-      { id: "cg-c2-4", type: "Writing Prompt", prompt: "Write two polished C2 sentences: one using 'Were it not for...' and one using formal ellipsis.", answer: "Example: Were it not for her foresight, the merger would have stalled; the founders agreed to proceed, albeit cautiously." }
-    ]
-  },
-  {
-    id: "cam-p-c2-1",
-    title: "Rhetorical Pauses, Tempo & Persuasive Cadence",
-    level: "C2",
-    track: "Pronunciation",
-    program: "Pronunciation · Mastery C2",
-    duration: "35 min",
-    notes: "Refine keynote and executive delivery: control rhetorical silence (pausing 0.5–1 second before a key claim), use pitch range to separate parenthetical asides from core arguments, and vary tempo for gravitas.",
-    exercises: [
-      { id: "cp-c2-1", type: "Match Pairs", prompt: "Match each delivery technique to its persuasive impact:", answer: "Pre-claim pause = Builds anticipation before main point | Lower pitch aside = Marks parenthetical nuance | Rule of three rhythm = Creates memorable cadence | Slowed closing tempo = Signals authority and finality" },
-      { id: "cp-c2-2", type: "Multiple Choice", prompt: "Where does a skilled C2 keynote speaker drop pitch slightly before returning to the main point?", answer: "A) On every noun  B) During a brief parenthetical qualification  C) Only at the end of questions  D) At random intervals -> Answer: B" },
-      { id: "cp-c2-3", type: "Speaking Task", prompt: "Deliver a 45-second persuasive argument using a 1-second pause before your main point and a three-part parallel closing.", answer: "Key cues: clear pause · lower parenthetical tone · balanced rule-of-three conclusion" }
-    ]
-  },
-  {
-    id: "cam-v-c2-1",
-    title: "Nuanced Rhetoric, Hedging & Diplomacy",
-    level: "C2",
-    track: "Idioms & Collocations",
-    program: "Mastery Rhetoric · C2",
-    duration: "40 min",
-    notes: "Express disagreement, nuance, and subtle critique with diplomatic elegance: 'With respect, that premise begs the question', 'a moot point', 'by and large', 'err on the side of caution', and calibrated hedging ('ostensibly', 'arguably', 'insofar as').",
-    exercises: [
-      { id: "cv-c2-1", type: "Match Pairs", prompt: "Match each C2 expression to its exact rhetorical sense:", answer: "a moot point = open to debate / no longer relevant | beg the question = assume the point being argued | err on the side of caution = choose the safer path | insofar as = to the extent that" },
-      { id: "cv-c2-2", type: "Fill in the Blank", prompt: "Whether the deadline was realistic is now ___, since the client has already approved the extension.", answer: "a moot point | a blessing | on the fence | out of hand -> Answer: a moot point" },
-      { id: "cv-c2-3", type: "Flashcard Flip", prompt: "Err on the side of caution", answer: "C2 Collocation: Deliberately take a more careful or conservative approach when risks are uncertain." },
-      { id: "cv-c2-4", type: "Writing Prompt", prompt: "Draft a 3-sentence diplomatic rebuttal using 'insofar as' and 'err on the side of caution'.", answer: "Check measured diplomatic tone, precise hedging, and smooth formal connectors." }
-    ]
-  }
-];
-
-const CORE_CURRICULUM_COURSES = ACADEMY_CURRICULUM_COURSES;
+const CORE_CURRICULUM_LESSONS = MASTER_LESSONS;
+const CORE_CURRICULUM_COURSES = MASTER_COURSES;
+const ALL_CURRICULUM_LESSONS = MASTER_LESSONS;
+const ALL_CURRICULUM_COURSES = MASTER_COURSES;
+const LEGACY_SEED_LESSON_RE = /^(?:les-[1-5]|cam-)/;
+const LEGACY_SEED_COURSE_RE = /^(?:crs-[12]|crs-cam-|crs-fg-)/;
+const MASTER_LESSON_ORDER = new Map(ALL_CURRICULUM_LESSONS.map((l, i) => [l.id, i]));
+const MASTER_COURSE_ORDER = new Map(ALL_CURRICULUM_COURSES.map((c, i) => [c.id, i]));
 
 function sanitizeLegacyCurriculumText(val) {
   if (typeof val !== "string" || !val) return val;
   return val
-    .replace(/\bCambridge\s+/gi, "")
-    .replace(/\bEssential\s+Grammar\s+in\s+Use\b/gi, "Essential Grammar")
-    .replace(/\bEnglish\s+Grammar\s+in\s+Use\b/gi, "Intermediate Grammar")
-    .replace(/\bAdvanced\s+Grammar\s+in\s+Use\b/gi, "Advanced Grammar")
-    .replace(/\bGrammar\s+in\s+Use\b/gi, "Grammar")
-    .replace(/\bEnglish\s+Pronunciation\s+in\s+Use\s+Advanced\b/gi, "Advanced Pronunciation")
-    .replace(/\bAdvanced\s+Pronunciation\s+in\s+Use\b/gi, "Advanced Pronunciation")
-    .replace(/\bEnglish\s+Pronunciation\s+in\s+Use\b/gi, "Pronunciation")
-    .replace(/\bPronunciation\s+in\s+Use\b/gi, "Pronunciation")
-    .replace(/\bEnglish\s+Vocabulary\s+in\s+Use\b/gi, "Vocabulary")
-    .replace(/\bVocabulary\s*&\s*Business\s+Vocabulary\s+in\s+Use\b/gi, "Academic & Business Vocabulary")
-    .replace(/\bAcademic\s*&\s*Business\s+Vocabulary\s+in\s+Use\b/gi, "Academic & Business Vocabulary")
-    .replace(/\bVocabulary\s*&\s*Idioms\s+in\s+Use\b/gi, "Vocabulary & Idioms")
-    .replace(/\bVocabulary\s+in\s+Use\b/gi, "Vocabulary")
-    .replace(/\bEnglish\s+Phrasal\s+Verbs\s+in\s+Use\b/gi, "Phrasal Verbs")
-    .replace(/\bPhrasal\s+Verbs\s+in\s+Use\b/gi, "Phrasal Verbs")
-    .replace(/\bEnglish\s+Collocations\s*&\s*Idioms\s+in\s+Use\b/gi, "Collocations & Idioms")
-    .replace(/\bCollocations\s*&\s*Idioms\s+in\s+Use\b/gi, "Collocations & Idioms")
-    .replace(/\bEnglish\s+Idioms\s+in\s+Use\s+Advanced\b/gi, "Advanced Idioms")
-    .replace(/\bBusiness\s*&\s*Idioms\s+in\s+Use\b/gi, "Business & Idioms")
-    .replace(/\bIdioms\s+in\s+Use\b/gi, "Idioms")
-    .replace(/\bEssential\s+English\s+in\s+Use\b/gi, "Essential English")
-    .replace(/\bIntermediate\s+English\s+in\s+Use\b/gi, "Intermediate English")
-    .replace(/\bUpper-Intermediate\s+Fluency\s+in\s+Use\b/gi, "Upper-Intermediate Fluency")
-    .replace(/\bAdvanced\s*&\s*Business\s+Mastery\s+in\s+Use\b/gi, "Advanced & Business Mastery")
+    .replace(/\b(?:Essential|English|Advanced|Basic)\s+Grammar(?:\s+in\s+Use)?\b/gi, (m) => m.replace(/\s+in\s+Use/gi, ""))
     .replace(/\s+\bin\s+Use\b/gi, "")
     .replace(/\s{2,}/g, " ")
     .trim();
+}
+
+function sortGeniusCatalog(state) {
+  if (Array.isArray(state.genius_lessons)) {
+    state.genius_lessons.sort((a, b) => {
+      const ia = MASTER_LESSON_ORDER.has(a.id) ? MASTER_LESSON_ORDER.get(a.id) : -1;
+      const ib = MASTER_LESSON_ORDER.has(b.id) ? MASTER_LESSON_ORDER.get(b.id) : -1;
+      if (ia === -1 && ib === -1) return 0;
+      if (ia === -1) return -1;
+      if (ib === -1) return 1;
+      return ia - ib;
+    });
+  }
+  if (Array.isArray(state.genius_courses)) {
+    state.genius_courses.sort((a, b) => {
+      const ia = MASTER_COURSE_ORDER.has(a.id) ? MASTER_COURSE_ORDER.get(a.id) : 9999;
+      const ib = MASTER_COURSE_ORDER.has(b.id) ? MASTER_COURSE_ORDER.get(b.id) : 9999;
+      return ia - ib;
+    });
+  }
 }
 
 // State Store loaded from localStorage
@@ -617,26 +230,11 @@ function loadWorkspaceState() {
   if (!state) {
     state = JSON.parse(JSON.stringify(DEFAULT_WORKSPACE_DATA));
   }
-  // Ensure IDs exist on applications and bookings
   (state.student_applications || []).forEach((app, i) => {
     if (!app.id) app.id = `stu-${i}-${Date.now()}`;
   });
   (state.teacher_applications || []).forEach((app, i) => {
     if (!app.id) app.id = `tea-${i}-${Date.now()}`;
-  });
-  // Ensure Genius Courses & Learner Dispatches exist for older stored states
-  if (!Array.isArray(state.genius_courses) || state.genius_courses.length === 0) {
-    state.genius_courses = JSON.parse(JSON.stringify(DEFAULT_WORKSPACE_DATA.genius_courses));
-  }
-  // Enrich legacy starter lessons that lacked interactive exercises/notes
-  (state.genius_lessons || []).forEach((lesson) => {
-    const def = DEFAULT_WORKSPACE_DATA.genius_lessons.find(d => d.id === lesson.id);
-    if (def && (!Array.isArray(lesson.exercises) || lesson.exercises.length === 0)) {
-      lesson.exercises = JSON.parse(JSON.stringify(def.exercises));
-      if (!lesson.notes) lesson.notes = def.notes;
-    } else if (def && def.id === "les-4" && !lesson.exercises.some(x => x.type === "Match Pairs") && lesson.exercises.length === 2) {
-      lesson.exercises = JSON.parse(JSON.stringify(def.exercises));
-    }
   });
   if (!Array.isArray(state.learner_dispatches)) {
     state.learner_dispatches = [];
@@ -644,45 +242,64 @@ function loadWorkspaceState() {
   if (!state.genius_completed || typeof state.genius_completed !== "object") {
     state.genius_completed = {};
   }
-  const legacySeeded = Boolean(state.core_curriculum_seeded || state.cambridge_curriculum_seeded);
-  if ("cambridge_curriculum_seeded" in state) {
-    delete state.cambridge_curriculum_seeded;
+
+  if (!Array.isArray(state.deleted_master_lesson_ids)) {
+    state.deleted_master_lesson_ids = [];
   }
-  // Auto-seed full Core curriculum (including A1 & C2 additions) for new and existing workspaces
-  if (!legacySeeded || !state.cefr_a1_c2_seeded) {
-    state.genius_lessons = Array.isArray(state.genius_lessons) ? state.genius_lessons : [];
+  const deletedMasterSet = new Set(state.deleted_master_lesson_ids);
+
+  // Upgrade legacy sample state or quota-compacted state to full 1,026 units & 12 courses while preserving user custom items
+  const needsCatalogMigration = !state.full_1026_curriculum_seeded || state._master_omitted;
+  if (needsCatalogMigration) {
+    state.genius_lessons = Array.isArray(state.genius_lessons)
+      ? state.genius_lessons.filter(l => l && !LEGACY_SEED_LESSON_RE.test(String(l.id || "")))
+      : [];
     const existingLessonIds = new Set(state.genius_lessons.map(l => l.id));
-    CORE_CURRICULUM_LESSONS.forEach((cl) => {
-      if (!existingLessonIds.has(cl.id)) {
+    ALL_CURRICULUM_LESSONS.forEach((cl) => {
+      if (!existingLessonIds.has(cl.id) && !deletedMasterSet.has(cl.id)) {
         state.genius_lessons.push(JSON.parse(JSON.stringify(cl)));
       }
     });
-    const existingCourseIds = new Set((state.genius_courses || []).map(c => c.id));
-    CORE_CURRICULUM_COURSES.forEach((cc) => {
+
+    state.genius_courses = Array.isArray(state.genius_courses)
+      ? state.genius_courses.filter(c => c && !LEGACY_SEED_COURSE_RE.test(String(c.id || "")))
+      : [];
+    const existingCourseIds = new Set(state.genius_courses.map(c => c.id));
+    ALL_CURRICULUM_COURSES.forEach((cc) => {
       if (!existingCourseIds.has(cc.id)) {
         state.genius_courses.push(JSON.parse(JSON.stringify(cc)));
       }
     });
+
+    delete state._master_omitted;
     state.core_curriculum_seeded = true;
     state.cefr_a1_c2_seeded = true;
-  } else {
-    state.core_curriculum_seeded = true;
-    state.cefr_a1_c2_seeded = true;
+    state.foundation_grammar_116_seeded = true;
+    state.full_1026_curriculum_seeded = true;
   }
-  if (!state.book_courses_v1_seeded) {
-    state.genius_courses = JSON.parse(JSON.stringify(ACADEMY_CURRICULUM_COURSES));
-    state.book_courses_v1_seeded = true;
-  }
-  // Migrate any previously stored items so no legacy brand/book titles remain while keeping content & authors
-  const coreLessonMap = new Map(CORE_CURRICULUM_LESSONS.map(l => [l.id, l]));
+
+  // Sync canonical 1,026-unit & 12-course definitions cleanly
+  const coreLessonMap = new Map(ALL_CURRICULUM_LESSONS.map(l => [l.id, l]));
   (state.genius_lessons || []).forEach((lesson) => {
     const fresh = coreLessonMap.get(lesson.id);
-    if (fresh) {
+    if (fresh && !lesson._isCustomized) {
+      lesson.courseId = fresh.courseId;
+      lesson.courseTitle = fresh.courseTitle;
       lesson.title = fresh.title;
+      lesson.level = fresh.level;
       lesson.track = fresh.track;
       lesson.program = fresh.program;
+      lesson.duration = fresh.duration;
       lesson.notes = fresh.notes;
-      lesson.exercises = JSON.parse(JSON.stringify(fresh.exercises));
+      if (fresh.unitNumber !== undefined) lesson.unitNumber = fresh.unitNumber;
+      if (fresh.sectionKey) lesson.sectionKey = fresh.sectionKey;
+      if (fresh.sectionNum !== undefined) lesson.sectionNum = fresh.sectionNum;
+      if (fresh.sectionTitle) lesson.sectionTitle = fresh.sectionTitle;
+      if (fresh.rulesFormula) lesson.rulesFormula = fresh.rulesFormula;
+      if (fresh.rulesText) lesson.rulesText = fresh.rulesText;
+      lesson.ruleDetails = fresh.ruleDetails ? JSON.parse(JSON.stringify(fresh.ruleDetails)) : null;
+      if (fresh.examples) lesson.examples = JSON.parse(JSON.stringify(fresh.examples));
+      lesson.exercises = JSON.parse(JSON.stringify(fresh.exercises || []));
     } else {
       if (lesson.title) lesson.title = sanitizeLegacyCurriculumText(lesson.title);
       if (lesson.track) lesson.track = sanitizeLegacyCurriculumText(lesson.track);
@@ -694,12 +311,16 @@ function loadWorkspaceState() {
       });
     }
   });
-  const coreCourseMap = new Map(CORE_CURRICULUM_COURSES.map(c => [c.id, c]));
+
+  const coreCourseMap = new Map(ALL_CURRICULUM_COURSES.map(c => [c.id, c]));
   (state.genius_courses || []).forEach((course) => {
     const fresh = coreCourseMap.get(course.id);
     if (fresh) {
       course.title = fresh.title;
+      course.level = fresh.level;
       course.program = fresh.program;
+      course.track = fresh.track;
+      course.theme = fresh.theme;
       course.description = fresh.description;
       course.lessons = JSON.parse(JSON.stringify(fresh.lessons));
       course.exercises = JSON.parse(JSON.stringify(fresh.exercises));
@@ -717,6 +338,8 @@ function loadWorkspaceState() {
       });
     }
   });
+
+  sortGeniusCatalog(state);
   return state;
 }
 
@@ -768,25 +391,37 @@ async function syncAdminScheduleToServer() {
 
 function saveWorkspaceState() {
   if (isTeacherMode()) return;
+  const MAX_ITEMS = 500;
+  ['student_applications', 'teacher_applications', 'booking_requests', 'era_invoices', 'notifications'].forEach(key => {
+    if (Array.isArray(APP_STATE[key]) && APP_STATE[key].length > MAX_ITEMS) {
+      APP_STATE[key] = APP_STATE[key].slice(0, MAX_ITEMS);
+    }
+  });
+
+  // Always omit untouched canonical 1,026-unit & 12-course catalog items so localStorage stays compact (< 5 MB)
+  const buildPersistedSnapshot = (maxDispatches = 120) => ({
+    ...APP_STATE,
+    genius_lessons: (APP_STATE.genius_lessons || []).filter(l => !MASTER_LESSON_ORDER.has(l.id) || l._isCustomized),
+    genius_courses: (APP_STATE.genius_courses || []).filter(c => !MASTER_COURSE_ORDER.has(c.id)),
+    learner_dispatches: Array.isArray(APP_STATE.learner_dispatches)
+      ? APP_STATE.learner_dispatches.slice(0, maxDispatches)
+      : [],
+    _master_omitted: true
+  });
+
   try {
-    // Bound collections to prevent QuotaExceededError under extreme volume
-    const MAX_ITEMS = 500;
-    ['student_applications', 'teacher_applications', 'booking_requests', 'era_invoices', 'notifications'].forEach(key => {
-      if (Array.isArray(APP_STATE[key]) && APP_STATE[key].length > MAX_ITEMS) {
-        APP_STATE[key] = APP_STATE[key].slice(0, MAX_ITEMS);
-      }
-    });
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(APP_STATE));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(buildPersistedSnapshot(120)));
     syncAdminScheduleToServer();
   } catch (e) {
-    console.error("Save state error, attempting aggressive pruning:", e);
+    console.warn("Save state hit quota, trimming older logs:", e);
     try {
+      const compact = buildPersistedSnapshot(40);
       ['student_applications', 'teacher_applications', 'booking_requests', 'era_invoices', 'notifications'].forEach(key => {
-        if (Array.isArray(APP_STATE[key])) {
-          APP_STATE[key] = APP_STATE[key].slice(0, 100);
+        if (Array.isArray(compact[key])) {
+          compact[key] = compact[key].slice(0, 100);
         }
       });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(APP_STATE));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(compact));
       syncAdminScheduleToServer();
     } catch (err2) {
       console.error("Critical storage error:", err2);
@@ -898,6 +533,12 @@ let geniusSoundEnabled = true;
 let geniusLevelFilter = "ALL";
 let geniusTrackFilter = "ALL";
 let geniusSearchQuery = "";
+let geniusCourseSearchQuery = "";
+let geniusGridLimit = 48;
+let courseModulesLimit = 30;
+let openCourseSectionKeys = new Set(["crs-bk-01"]);
+let latestPathUnitsMap = new Map();
+let latestPathActiveTargetId = "";
 let draftLessonSteps = [];
 let lessonBuilderSeq = 1;
 let draftLessonAttachment = null;
@@ -1299,6 +940,68 @@ function escapeHtml(val) {
     .replace(/'/g, "&#39;");
 }
 
+function parseStructuredRules(rawRulesText) {
+  const raw = String(rawRulesText || "").trim();
+  if (!raw) return [];
+  const lines = raw.split(/\r?\n+/).map(line => line.trim()).filter(Boolean);
+  return lines.map((line, idx) => {
+    const cleaned = line.replace(/^\d+[.)]\s*/, "").trim();
+    const colonIdx = cleaned.indexOf(":");
+    let title = `Rule ${idx + 1}`;
+    let body = cleaned;
+    if (colonIdx > 0 && colonIdx <= 42) {
+      title = cleaned.slice(0, colonIdx).trim();
+      body = cleaned.slice(colonIdx + 1).trim();
+    }
+    const isWarning = /mistake|avoid|watch out|pitfall|common error|trap|never/i.test(title);
+    return { num: idx + 1, title, body, isWarning };
+  });
+}
+
+function renderStructuredRulesHtml(rawRulesText) {
+  const rules = parseStructuredRules(rawRulesText);
+  if (!rules.length) return "";
+  if (rules.length === 1 && !/^Rule\s+\d+$/i.test(rules[0].title)) {
+    return `
+      <div class="duo-rules-stack">
+        <div class="duo-rule-item ${rules[0].isWarning ? "is-warning" : ""}">
+          <span class="duo-rule-num">${rules[0].num}</span>
+          <div class="duo-rule-content">
+            <div class="duo-rule-title">${escapeHtml(rules[0].title)}</div>
+            <div class="duo-rule-body">${escapeHtml(rules[0].body)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if (rules.length === 1) {
+    return `<div class="duo-rule-card">${escapeHtml(rules[0].body)}</div>`;
+  }
+  return `
+    <div class="duo-rules-stack">
+      ${rules.map(r => `
+        <div class="duo-rule-item ${r.isWarning ? "is-warning" : ""}">
+          <span class="duo-rule-num">${r.num}</span>
+          <div class="duo-rule-content">
+            <div class="duo-rule-title">${escapeHtml(r.title)}</div>
+            <div class="duo-rule-body">${escapeHtml(r.body)}</div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function summarizeRulePreview(rawRulesText) {
+  const rules = parseStructuredRules(rawRulesText);
+  if (!rules.length) return "";
+  const first = rules[0];
+  const prefix = rules.length > 1 ? `${rules.length} Rules · ` : "";
+  const body = first.body || first.title;
+  const trimmed = body.length > 125 ? `${body.slice(0, 122).trim()}...` : body;
+  return `${prefix}${trimmed}`;
+}
+
 function sanitizeImportedHtml(rawHtml) {
   try {
     const parser = new DOMParser();
@@ -1437,7 +1140,7 @@ function renderFaithfulMaterialHtml(att, opts = {}) {
               ${showPills ? `<div class="genius-page-pills">${pages.map((_, idx) => `<button type="button" class="genius-page-pill ${idx === safeIdx ? "active" : ""}" data-faithful-page="${idx}" data-viewer="${escapeHtml(viewerKey)}">${idx + 1}</button>`).join("")}</div>` : ""}
               <button type="button" class="btn-xs btn-xs-neutral" data-faithful-page="${safeIdx + 1}" data-viewer="${escapeHtml(viewerKey)}" ${safeIdx === pages.length - 1 ? "disabled" : ""}>Next →</button>
             ` : ""}
-            <button type="button" class="btn-xs btn-xs-neutral" data-faithful-zoom="${escapeHtml(viewerKey)}">${zoomed ? "Fit View" : "🔍 Zoom"}</button>
+            <button type="button" class="btn-xs btn-xs-neutral" data-faithful-zoom="${escapeHtml(viewerKey)}">${zoomed ? "Fit View" : "🔍 Enlarge"}</button>
             <button type="button" class="btn-xs btn-xs-primary" data-faithful-lightbox="${escapeHtml(viewerKey)}" data-page="${safeIdx}">⤢ Full View</button>
             ${origPdfUrl ? `<a href="${origPdfUrl}" download="${escapeHtml(att.name || "lesson.pdf")}" class="btn-xs btn-xs-neutral" style="text-decoration:none;">⬇ Original PDF</a>` : ""}
           </div>
@@ -1813,33 +1516,163 @@ function getTrackBadgeHtml(track) {
 function restoreCoreCurriculum() {
   APP_STATE.genius_lessons = APP_STATE.genius_lessons || [];
   APP_STATE.genius_courses = APP_STATE.genius_courses || [];
+  APP_STATE.deleted_master_lesson_ids = [];
   const lessonIds = new Set(APP_STATE.genius_lessons.map(l => l.id));
   const courseIds = new Set(APP_STATE.genius_courses.map(c => c.id));
   let addedLessons = 0;
   let addedCourses = 0;
 
-  CORE_CURRICULUM_LESSONS.forEach(cl => {
+  ALL_CURRICULUM_LESSONS.forEach(cl => {
     if (!lessonIds.has(cl.id)) {
       APP_STATE.genius_lessons.push(JSON.parse(JSON.stringify(cl)));
       addedLessons += 1;
     }
   });
-  CORE_CURRICULUM_COURSES.forEach(cc => {
+  ALL_CURRICULUM_COURSES.forEach(cc => {
     if (!courseIds.has(cc.id)) {
       APP_STATE.genius_courses.push(JSON.parse(JSON.stringify(cc)));
       addedCourses += 1;
     }
   });
+  sortGeniusCatalog(APP_STATE);
   APP_STATE.core_curriculum_seeded = true;
+  APP_STATE.cefr_a1_c2_seeded = true;
+  APP_STATE.foundation_grammar_116_seeded = true;
+  APP_STATE.full_1026_curriculum_seeded = true;
   if (!selectedGeniusLesson && APP_STATE.genius_lessons.length) selectedGeniusLesson = APP_STATE.genius_lessons[0];
   if (!selectedGeniusCourse && APP_STATE.genius_courses.length) selectedGeniusCourse = APP_STATE.genius_courses[0];
   saveWorkspaceState();
   renderGenius();
   if (addedLessons || addedCourses) {
-    showToast(`Added ${addedLessons} curriculum lesson(s) & ${addedCourses} course(s)!`, "success");
+    showToast(`Added ${addedLessons} unit lesson(s) & ${addedCourses} course(s)!`, "success");
   } else {
-    showToast("Full core curriculum is already loaded in your library!", "success");
+    showToast("All 1,026 units across all 12 courses are already loaded!", "success");
   }
+}
+
+function openLessonCustomizer(lessonObj) {
+  if (!lessonObj) return;
+  resetNewLessonBuilderTemplate();
+  const titleEl = document.getElementById("newLessonTitle");
+  const levelEl = document.getElementById("newLessonLevel");
+  const progEl = document.getElementById("newLessonProgram");
+  const durEl = document.getElementById("newLessonDuration");
+  if (titleEl) titleEl.value = lessonObj.title || "";
+  if (levelEl && lessonObj.level) levelEl.value = lessonObj.level;
+  if (progEl) progEl.value = lessonObj.program || "Essential Grammar";
+  if (durEl) durEl.value = lessonObj.duration || "25 min";
+
+  if (Array.isArray(lessonObj.ruleDetails) && lessonObj.ruleDetails.length > 0) {
+    const builtSteps = [];
+    lessonObj.ruleDetails.forEach((r, idx) => {
+      const rulesStep = createEmptyBuilderStep("rules");
+      rulesStep.rulesFormula = idx === 0 ? (lessonObj.rulesFormula || "") : "";
+      rulesStep.rulesText = `${r.num}. ${r.title}: ${r.body}`;
+
+      const examplesStep = createEmptyBuilderStep("examples");
+      examplesStep.examples = (r.examples || []).map((exm, i) => ({
+        id: exm.id || `exm-${Date.now()}-${idx}-${i}`,
+        sentence: exm.sentence || "",
+        note: exm.note || ""
+      }));
+      examplesStep.video = idx === 0 ? (lessonObj.video || null) : null;
+
+      const exStep = createEmptyBuilderStep("exercises");
+      exStep.exercises = r.exercise ? [JSON.parse(JSON.stringify(r.exercise))] : [];
+
+      builtSteps.push(rulesStep, examplesStep, exStep);
+    });
+    draftLessonSteps = builtSteps;
+  } else {
+    const rulesStep = createEmptyBuilderStep("rules");
+    rulesStep.rulesFormula = lessonObj.rulesFormula || "";
+    rulesStep.rulesText = lessonObj.rulesText || lessonObj.notes || "";
+
+    const examplesStep = createEmptyBuilderStep("examples");
+    examplesStep.examples = Array.isArray(lessonObj.examples)
+      ? lessonObj.examples.map((exm, i) => ({
+          id: exm.id || `exm-${Date.now()}-${i}`,
+          sentence: exm.sentence || "",
+          note: exm.note || ""
+        }))
+      : [];
+    examplesStep.video = lessonObj.video || null;
+
+    const exStep = createEmptyBuilderStep("exercises");
+    exStep.exercises = Array.isArray(lessonObj.exercises)
+      ? JSON.parse(JSON.stringify(lessonObj.exercises))
+      : [];
+
+    draftLessonSteps = [rulesStep, examplesStep, exStep];
+  }
+
+  renderLessonBuilderSteps();
+  openModal("modalNewLesson");
+}
+
+function getLessonDisplayMetrics(lesson) {
+  const hasRuleDetails = Array.isArray(lesson?.ruleDetails) && lesson.ruleDetails.length > 0;
+  const ruleCount = hasRuleDetails
+    ? lesson.ruleDetails.length
+    : parseStructuredRules(lesson?.rulesText).length;
+  const exampleCount = Array.isArray(lesson?.examples) ? lesson.examples.length : 0;
+  const exCount = Array.isArray(lesson?.exercises) ? lesson.exercises.length : 0;
+  const xpTotal = (hasRuleDetails ? ruleCount * 25 : 50) + exCount * 35;
+  return { hasRuleDetails, ruleCount, exampleCount, exCount, xpTotal };
+}
+
+function renderCoursePathNodesHtml(unit, completedMap, activeTargetId) {
+  const offsetPattern = [0, 1, 2, 1, 0, 4, 5, 4];
+  return (unit.items || []).map((lesson, idx) => {
+    const isSelected = selectedGeniusLesson && selectedGeniusLesson.id === lesson.id;
+    const isDone = Boolean(completedMap[`lesson:${lesson.id}`]);
+    const isCurrent = lesson.id === activeTargetId;
+    const { ruleCount, exampleCount, exCount, xpTotal } = getLessonDisplayMetrics(lesson);
+    const offsetCls = `offset-${offsetPattern[idx % offsetPattern.length]}`;
+    const trackIcon = lesson.track?.includes("Pronunciation") ? "🎙️"
+      : (lesson.track?.includes("Vocabulary") ? "📗"
+      : (lesson.track?.includes("Idiom") ? "📙"
+      : (lesson.track?.includes("Grammar") ? "📘" : "★")));
+    const nodeIcon = isDone ? "👑" : (lesson.video ? "🎬" : (lesson.attachment ? "📖" : trackIcon));
+    const nodeColorCls = isDone
+      ? "is-done"
+      : (unit.theme === "blue" ? "is-blue" : (unit.theme === "purple" ? "is-purple" : (unit.theme === "teal" ? "is-teal" : "")));
+    return `
+      <div class="duo-node-slot ${offsetCls} ${isCurrent ? "is-current" : ""}" data-lesson-id="${escapeHtml(lesson.id)}">
+        ${isCurrent && !isDone ? `<div class="duo-start-pill">START</div>` : ""}
+        <div class="duo-node-circle-wrap">
+          <span class="duo-node-ring" aria-hidden="true"></span>
+          <button type="button"
+            class="duo-node-btn ${nodeColorCls} ${isSelected ? "is-selected-ring" : ""}"
+            data-action="play-lesson"
+            data-id="${escapeHtml(lesson.id)}"
+            title="Play ${escapeHtml(lesson.title)}">
+            ${nodeIcon}
+          </button>
+        </div>
+        <div class="duo-node-caption">
+          <div class="duo-node-caption-title">${escapeHtml(lesson.title)}</div>
+          <div class="duo-node-caption-meta">
+            <span class="badge-pill sent" style="padding:1px 7px;font-size:10.5px;">${escapeHtml(lesson.level || "B1")}</span>
+            ${lesson.track ? getTrackBadgeHtml(lesson.track) : ""}
+            <span>· ⚡ ${xpTotal} XP</span>
+            ${ruleCount > 1 ? `<span>· 📘 ${ruleCount} Rules</span>` : ((lesson.rulesFormula || lesson.rulesText) ? `<span>· 📘 Rules</span>` : "")}
+            ${exampleCount ? `<span>· 💡 ${exampleCount}</span>` : ""}
+            <span>· 🧩 ${exCount}</span>
+            ${lesson.video ? `<span>· 🎬 Video</span>` : ""}
+            ${isDone ? `<span style="color:#46a302;font-weight:800;">· ✓ Done</span>` : ""}
+          </div>
+          <div class="duo-node-caption-actions">
+            <button type="button" class="btn-xs btn-xs-success" data-action="play-lesson" data-id="${escapeHtml(lesson.id)}">▶ Play</button>
+            <button type="button" class="btn-xs btn-xs-primary" data-action="teach-live-lesson" data-id="${escapeHtml(lesson.id)}" title="Teach this lesson in Live Video Classroom">🎥 Live</button>
+            <button type="button" class="btn-xs btn-xs-neutral" data-action="customize-lesson" data-id="${escapeHtml(lesson.id)}" title="Open in Lesson Designer to customize or clone">✎ Edit</button>
+            <button type="button" class="btn-xs btn-xs-neutral" data-action="select-lesson" data-id="${escapeHtml(lesson.id)}">Select</button>
+            <button type="button" class="btn-xs btn-xs-danger" data-action="delete-lesson" data-id="${escapeHtml(lesson.id)}">Delete</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
 }
 
 function renderGenius() {
@@ -1863,7 +1696,9 @@ function renderGenius() {
       const q = geniusSearchQuery.toLowerCase();
       lessons = lessons.filter(l =>
         (l.title || "").toLowerCase().includes(q) ||
+        (l.courseTitle || "").toLowerCase().includes(q) ||
         (l.program || "").toLowerCase().includes(q) ||
+        (l.sectionTitle || "").toLowerCase().includes(q) ||
         (l.track || "").toLowerCase().includes(q) ||
         (l.rulesFormula || "").toLowerCase().includes(q) ||
         (l.rulesText || "").toLowerCase().includes(q) ||
@@ -1876,103 +1711,87 @@ function renderGenius() {
     if (lessons.length === 0) {
       grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--admin-muted);padding:28px;border:1px dashed var(--admin-border);border-radius:12px;">No matching lessons found. Try clearing filters or click "📚 Core Curriculum".</div>`;
     } else if (geniusLessonsViewMode === "path") {
-      // Group into S+ Academy CEFR Units (A1 through C2)
-      const unitOrder = [
-        { key: "beginner", label: "Unit 1 · Beginner Starter (A1)", levels: ["A1"], theme: "blue", desc: "Verb 'to be', everyday greetings, numbers, days & polite classroom phrases" },
-        { key: "foundation", label: "Unit 2 · Everyday Foundation (A2)", levels: ["A2"], theme: "indigo", desc: "Present habits, /ɪ/ vs /iː/, past -ed endings & Make/Do/Have/Take collocations" },
-        { key: "intermediate", label: "Unit 3 · Fluency & Workplace (B1)", levels: ["B1"], theme: "green", desc: "Present Perfect vs. Past, Word Stress & Schwa /ə/, Phrasal Verbs & Future forms" },
-        { key: "upper", label: "Unit 4 · Speaking & Debate (B2)", levels: ["B2"], theme: "purple", desc: "Conditionals, Modals of Deduction, Connected Speech & Idioms/Collocations" },
-        { key: "advanced", label: "Unit 5 · Executive & Academic Fluency (C1)", levels: ["C1"], theme: "amber", desc: "Inversion & Clefts, Contrastive Intonation, C1 Register & Nuanced Idioms" },
-        { key: "mastery", label: "Unit 6 · Mastery & Rhetoric (C2)", levels: ["C2"], theme: "teal", desc: "Mandative subjunctive, ellipsis, mixed conditionals, rhetorical pauses & diplomacy" }
-      ];
-      const units = unitOrder.map(u => ({
-        ...u,
-        items: lessons.filter(l => u.levels.includes((l.level || "B1").toUpperCase()))
-      })).filter(u => u.items.length > 0);
+      const isFiltered = Boolean(geniusSearchQuery || geniusLevelFilter !== "ALL" || geniusTrackFilter !== "ALL");
+      const courseLessonsMap = new Map();
+      const customLessons = [];
+      const knownCourseIds = new Set(MASTER_COURSE_DEFS.map(d => d.id));
+
+      lessons.forEach((l) => {
+        if (l.courseId && knownCourseIds.has(l.courseId)) {
+          const arr = courseLessonsMap.get(l.courseId) || [];
+          arr.push(l);
+          courseLessonsMap.set(l.courseId, arr);
+        } else {
+          customLessons.push(l);
+        }
+      });
+
+      const units = [];
+      if (customLessons.length > 0) {
+        units.push({
+          key: "custom-lessons",
+          kicker: `Custom & Imported · ${customLessons.length} Lesson${customLessons.length === 1 ? "" : "s"}`,
+          label: "Custom Academy Lessons",
+          theme: "teal",
+          desc: "Custom-created or imported lessons added beyond the 12 core curriculum tracks",
+          items: customLessons
+        });
+      }
+
+      MASTER_COURSE_DEFS.forEach((def, idx) => {
+        const items = courseLessonsMap.get(def.id) || [];
+        if (!items.length) return;
+        units.push({
+          key: def.id,
+          kicker: `${def.level} · ${def.program} · Course ${idx + 1} of 12`,
+          label: def.title,
+          theme: def.theme || "blue",
+          desc: def.description,
+          items
+        });
+      });
 
       const firstIncomplete = lessons.find(l => !completedMap[`lesson:${l.id}`]);
-      const activeTargetId = firstIncomplete ? firstIncomplete.id : lessons[0]?.id;
-      const offsetPattern = [0, 1, 2, 1, 0, 4, 5, 4];
+      const activeTargetId = firstIncomplete ? firstIncomplete.id : (lessons[0]?.id || "");
+      latestPathActiveTargetId = activeTargetId;
+      latestPathUnitsMap = new Map(units.map(u => [u.key, u]));
 
+      let renderedNodesBudget = 0;
       grid.innerHTML = `
         <div class="duo-path-wrap">
           ${units.map((unit) => {
             const doneCount = unit.items.filter(l => Boolean(completedMap[`lesson:${l.id}`])).length;
+            const shouldOpen = isFiltered
+              ? (renderedNodesBudget < 120 || openCourseSectionKeys.has(unit.key))
+              : openCourseSectionKeys.has(unit.key);
+            if (shouldOpen) renderedNodesBudget += unit.items.length;
             return `
-              <section class="duo-unit-card">
-                <div class="duo-unit-header theme-${unit.theme}">
+              <details class="duo-unit-card" data-course-section="${escapeHtml(unit.key)}" data-pending-render="${shouldOpen ? "false" : "true"}" ${shouldOpen ? "open" : ""}>
+                <summary class="duo-unit-header theme-${escapeHtml(unit.theme)}" style="cursor:pointer;list-style:none;">
                   <div>
-                    <div class="duo-unit-kicker">${escapeHtml(unit.levels.join(" / "))} · ${doneCount}/${unit.items.length} Completed</div>
+                    <div class="duo-unit-kicker">${escapeHtml(unit.kicker)} · ${doneCount}/${unit.items.length} Completed</div>
                     <div class="duo-unit-title">${escapeHtml(unit.label)}</div>
                     <div style="font-size:12.5px;opacity:0.92;margin-top:2px;">${escapeHtml(unit.desc)}</div>
                   </div>
                   <span style="background:rgba(255,255,255,0.22);padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;">
-                    ${doneCount === unit.items.length ? "👑 Unit Mastered" : "🔥 Active Path"}
+                    ${doneCount === unit.items.length ? "👑 Course Mastered" : `${unit.items.length} Unit${unit.items.length === 1 ? "" : "s"} ▾`}
                   </span>
-                </div>
+                </summary>
                 <div class="duo-path-rail">
-                  ${unit.items.map((lesson, idx) => {
-                    const isSelected = selectedGeniusLesson && selectedGeniusLesson.id === lesson.id;
-                    const isDone = Boolean(completedMap[`lesson:${lesson.id}`]);
-                    const isCurrent = lesson.id === activeTargetId;
-                    const exCount = Array.isArray(lesson.exercises) ? lesson.exercises.length : 0;
-                    const xpTotal = 50 + exCount * 35;
-                    const offsetCls = `offset-${offsetPattern[idx % offsetPattern.length]}`;
-                    const trackIcon = lesson.track?.includes("Pronunciation") ? "🎙️"
-                      : (lesson.track?.includes("Vocabulary") ? "📗"
-                      : (lesson.track?.includes("Idiom") ? "📙"
-                      : (lesson.track?.includes("Grammar") ? "📘" : "★")));
-                    const nodeIcon = isDone ? "👑" : (lesson.video ? "🎬" : (lesson.attachment ? "📖" : trackIcon));
-                    const nodeColorCls = isDone
-                      ? "is-done"
-                      : (unit.theme === "blue" ? "is-blue" : (unit.theme === "purple" ? "is-purple" : (unit.theme === "teal" ? "is-teal" : "")));
-                    return `
-                      <div class="duo-node-slot ${offsetCls} ${isCurrent ? "is-current" : ""}" data-lesson-id="${escapeHtml(lesson.id)}">
-                        ${isCurrent && !isDone ? `<div class="duo-start-pill">START</div>` : ""}
-                        <div class="duo-node-circle-wrap">
-                          <span class="duo-node-ring" aria-hidden="true"></span>
-                          <button type="button"
-                            class="duo-node-btn ${nodeColorCls} ${isSelected ? "is-selected-ring" : ""}"
-                            data-action="play-lesson"
-                            data-id="${escapeHtml(lesson.id)}"
-                            title="Play ${escapeHtml(lesson.title)}">
-                            ${nodeIcon}
-                          </button>
-                        </div>
-                        <div class="duo-node-caption">
-                          <div class="duo-node-caption-title">${escapeHtml(lesson.title)}</div>
-                          <div class="duo-node-caption-meta">
-                            <span class="badge-pill sent" style="padding:1px 7px;font-size:10.5px;">${escapeHtml(lesson.level || "B1")}</span>
-                            ${lesson.track ? getTrackBadgeHtml(lesson.track) : ""}
-                            <span>· ⚡ ${xpTotal} XP</span>
-                            <span>· 🧩 ${exCount}</span>
-                            ${(lesson.rulesFormula || lesson.rulesText) ? `<span>· 📘 Rules</span>` : ""}
-                            ${Array.isArray(lesson.examples) && lesson.examples.length ? `<span>· 💡 ${lesson.examples.length}</span>` : ""}
-                            ${lesson.video ? `<span>· 🎬 Video</span>` : ""}
-                            ${isDone ? `<span style="color:#46a302;font-weight:800;">· ✓ Done</span>` : ""}
-                          </div>
-                          <div class="duo-node-caption-actions">
-                            <button type="button" class="btn-xs btn-xs-success" data-action="play-lesson" data-id="${escapeHtml(lesson.id)}">▶ Play</button>
-                            <button type="button" class="btn-xs btn-xs-primary" data-action="teach-live-lesson" data-id="${escapeHtml(lesson.id)}" title="Teach this lesson in Live Zoom Classroom">🎥 Live</button>
-                            <button type="button" class="btn-xs btn-xs-neutral" data-action="select-lesson" data-id="${escapeHtml(lesson.id)}">Select</button>
-                            <button type="button" class="btn-xs btn-xs-danger" data-action="delete-lesson" data-id="${escapeHtml(lesson.id)}">Delete</button>
-                          </div>
-                        </div>
-                      </div>
-                    `;
-                  }).join("")}
+                  ${shouldOpen ? renderCoursePathNodesHtml(unit, completedMap, activeTargetId) : ""}
                 </div>
-              </section>
+              </details>
             `;
           }).join("")}
         </div>
       `;
     } else {
-      grid.innerHTML = lessons.map((lesson) => {
+      const visibleLessons = lessons.slice(0, geniusGridLimit);
+      const remaining = Math.max(0, lessons.length - visibleLessons.length);
+      grid.innerHTML = visibleLessons.map((lesson) => {
         const isSelected = selectedGeniusLesson && selectedGeniusLesson.id === lesson.id;
         const isDone = Boolean(completedMap[`lesson:${lesson.id}`]);
-        const exCount = Array.isArray(lesson.exercises) ? lesson.exercises.length : 0;
-        const xpTotal = 50 + exCount * 35;
+        const { ruleCount, exampleCount, exCount, xpTotal } = getLessonDisplayMetrics(lesson);
         return `
           <article class="genius-lesson-card ${isSelected ? 'is-selected' : ''}" data-lesson-id="${escapeHtml(lesson.id)}">
             <div>
@@ -1980,8 +1799,10 @@ function renderGenius() {
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   <span class="badge-pill sent">${escapeHtml(lesson.level || "B1")}</span>
                   ${lesson.track ? getTrackBadgeHtml(lesson.track) : `<span style="font-size:12px;font-weight:600;color:var(--admin-muted);">${escapeHtml(lesson.program || "English")}</span>`}
-                  ${(lesson.rulesFormula || lesson.rulesText) ? `<span class="badge-pill" style="background:#ddf4ff;color:#0369a1;">📘 Rules &amp; Form</span>` : ""}
-                  ${Array.isArray(lesson.examples) && lesson.examples.length ? `<span class="badge-pill" style="background:#f3e8ff;color:#7e22ce;">💡 ${lesson.examples.length} Example${lesson.examples.length === 1 ? "" : "s"}</span>` : ""}
+                  ${ruleCount > 1
+                    ? `<span class="badge-pill" style="background:#ddf4ff;color:#0369a1;">📘 ${ruleCount} Rules</span>`
+                    : ((lesson.rulesFormula || lesson.rulesText) ? `<span class="badge-pill" style="background:#ddf4ff;color:#0369a1;">📘 Rules &amp; Form</span>` : "")}
+                  ${exampleCount ? `<span class="badge-pill" style="background:#f3e8ff;color:#7e22ce;">💡 ${exampleCount} Example${exampleCount === 1 ? "" : "s"}</span>` : ""}
                   ${lesson.attachment ? `<span class="genius-material-badge">${escapeHtml(getAttachmentBadge(lesson.attachment))}</span>` : ""}
                   ${lesson.video ? `<span class="genius-video-badge">🎬 Video${lesson.video.durationStr ? ` · ${escapeHtml(lesson.video.durationStr)}` : ""}</span>` : ""}
                   ${isDone ? `<span class="badge-pill confirmed">✓ Mastered</span>` : ""}
@@ -1989,6 +1810,7 @@ function renderGenius() {
                 <span class="genius-xp-pill">⚡ ${xpTotal} XP</span>
               </div>
               <h3 class="genius-lesson-title" style="margin-top:10px;">${escapeHtml(lesson.title)}</h3>
+              ${lesson.courseTitle ? `<div style="font-size:11.5px;color:var(--admin-muted);margin-top:3px;">${escapeHtml(lesson.courseTitle)}</div>` : ""}
               ${(() => {
                 const pages = getAttachmentPages(lesson.attachment);
                 const thumb = pages.length ? resolveMediaValue(pages[0]) : "";
@@ -2008,14 +1830,20 @@ function renderGenius() {
               <span style="font-size:12px;color:var(--admin-muted);">⏱ ${escapeHtml(lesson.duration || "45 min")} · 🧩 ${exCount} ${exCount === 1 ? "activity" : "activities"}</span>
               <div class="table-actions-cell">
                 <button type="button" class="btn-xs btn-xs-success" data-action="play-lesson" data-id="${escapeHtml(lesson.id)}">▶ Play</button>
-                <button type="button" class="btn-xs btn-xs-primary" data-action="teach-live-lesson" data-id="${escapeHtml(lesson.id)}" title="Teach this lesson in Live Zoom Classroom">🎥 Live</button>
+                <button type="button" class="btn-xs btn-xs-primary" data-action="teach-live-lesson" data-id="${escapeHtml(lesson.id)}" title="Teach this lesson in Live Video Classroom">🎥 Live</button>
+                <button type="button" class="btn-xs btn-xs-neutral" data-action="customize-lesson" data-id="${escapeHtml(lesson.id)}" title="Open in Lesson Designer to customize">✎ Edit</button>
                 <button type="button" class="btn-xs btn-xs-neutral" data-action="select-lesson" data-id="${escapeHtml(lesson.id)}">Select</button>
                 <button type="button" class="btn-xs btn-xs-danger" data-action="delete-lesson" data-id="${escapeHtml(lesson.id)}">Delete</button>
               </div>
             </div>
           </article>
         `;
-      }).join("");
+      }).join("") + (remaining > 0 ? `
+        <div style="grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:12px;padding:14px 0;flex-wrap:wrap;">
+          <button type="button" class="btn-admin-outline" data-genius-load-more>Show 48 more units (${remaining} remaining)</button>
+          <span style="font-size:12.5px;color:var(--admin-muted);">Showing ${visibleLessons.length} of ${lessons.length} units</span>
+        </div>
+      ` : "");
     }
   }
 
@@ -2044,10 +1872,12 @@ function updateGeniusSelection(syncInput = false) {
     if (titleEl) titleEl.textContent = selectedGeniusLesson ? `Selected: ${selectedGeniusLesson.title}` : `Custom lesson`;
     if (previewTitle) previewTitle.textContent = `New lesson: ${effectiveTitle}`;
     const dur = selectedGeniusLesson ? selectedGeniusLesson.duration : "45 min";
-    const exCount = selectedGeniusLesson && Array.isArray(selectedGeniusLesson.exercises) ? selectedGeniusLesson.exercises.length : 0;
-    const xpTotal = 50 + exCount * 35;
+    const { ruleCount, exampleCount, exCount, xpTotal } = selectedGeniusLesson
+      ? getLessonDisplayMetrics(selectedGeniusLesson)
+      : { ruleCount: 0, exampleCount: 0, exCount: 0, xpTotal: 50 };
+    const rLabel = ruleCount > 1 ? ` · ${ruleCount} rules (${exampleCount} examples)` : "";
     const exLabel = exCount > 0 ? ` · ${exCount} interactive activit${exCount > 1 ? "ies" : "y"}` : "";
-    if (previewMeta) previewMeta.textContent = `About ${dur}${exLabel} · ⚡ ${xpTotal} XP · due ${dueVal}`;
+    if (previewMeta) previewMeta.textContent = `About ${dur}${rLabel}${exLabel} · ⚡ ${xpTotal} XP · due ${dueVal}`;
   } else {
     if (titleEl) titleEl.textContent = `No lesson selected`;
     if (previewTitle) previewTitle.textContent = `Enter a lesson name above`;
@@ -2058,13 +1888,22 @@ function updateGeniusSelection(syncInput = false) {
 function renderGeniusCourses() {
   const listEl = document.getElementById("geniusCoursesList");
   if (!listEl) return;
-  const courses = APP_STATE.genius_courses || [];
+  let courses = APP_STATE.genius_courses || [];
+  if (geniusCourseSearchQuery) {
+    const q = geniusCourseSearchQuery.toLowerCase();
+    courses = courses.filter(c =>
+      (c.title || "").toLowerCase().includes(q) ||
+      (c.program || "").toLowerCase().includes(q) ||
+      (c.description || "").toLowerCase().includes(q) ||
+      (c.lessons || []).some(m => (m.title || "").toLowerCase().includes(q))
+    );
+  }
   if (!selectedGeniusCourse && courses.length > 0) {
     selectedGeniusCourse = courses[0];
   }
 
   if (courses.length === 0) {
-    listEl.innerHTML = `<div style="font-size:13px;color:var(--admin-muted);padding:12px 0;">No courses loaded in the library yet. Click "Restore Library" above to reload the existing courses.</div>`;
+    listEl.innerHTML = `<div style="font-size:13px;color:var(--admin-muted);padding:12px 0;">No matching courses in the library. Clear search or click "Restore Library" above.</div>`;
   } else {
     listEl.innerHTML = courses.map(c => {
       const isSelected = selectedGeniusCourse && selectedGeniusCourse.id === c.id;
@@ -2077,7 +1916,7 @@ function renderGeniusCourses() {
             <strong style="font-size:13.5px;color:var(--admin-text);">${escapeHtml(c.title)}</strong>
             <span class="badge-pill sent">${escapeHtml(c.level || "B1")}</span>
           </div>
-          <div style="font-size:12px;color:var(--admin-muted);margin-top:4px;">${escapeHtml(c.program || "English")} · ${lCount} modules · ${eCount} activities</div>
+          <div style="font-size:12px;color:var(--admin-muted);margin-top:4px;">${escapeHtml(c.program || "English")} · ${lCount} unit${lCount === 1 ? "" : "s"} · ${eCount} activities</div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
             <span class="genius-xp-pill">⚡ ${xpTotal} XP</span>
             <button type="button" class="btn-xs btn-xs-success" data-action="play-course" data-id="${escapeHtml(c.id)}">▶ Play</button>
@@ -2112,7 +1951,7 @@ function updateCourseBanner(course) {
   const xpTotal = lCount * 50 + eCount * 35;
   metaEl.textContent = `${course.level || "B1"} · ${course.program || "English"}`;
   titleEl.textContent = course.title || "Untitled Course";
-  statsEl.textContent = `${lCount} module${lCount === 1 ? "" : "s"} · ${eCount} interactive activit${eCount === 1 ? "y" : "ies"} · ⚡ ${xpTotal} XP total`;
+  statsEl.textContent = `${lCount} unit${lCount === 1 ? "" : "s"} · ${eCount} interactive activit${eCount === 1 ? "y" : "ies"} · ⚡ ${xpTotal} XP total`;
 }
 
 function loadCourseIntoEditor(course) {
@@ -2135,20 +1974,49 @@ function loadCourseIntoEditor(course) {
 
   if (lessonsEl) {
     const lessons = course.lessons || [];
+    const lessonLookup = new Map((APP_STATE.genius_lessons || []).map(u => [u.id, u]));
+    const visibleModules = lessons.slice(0, courseModulesLimit);
+    const remainingModules = Math.max(0, lessons.length - visibleModules.length);
     lessonsEl.innerHTML = lessons.length === 0
       ? `<div style="font-size:12.5px;color:var(--admin-muted);">No modules listed in this course.</div>`
-      : lessons.map((l, idx) => `
-          <div class="genius-item-row">
-            <div>
-              <strong style="font-size:13.5px;color:var(--admin-text);">${idx + 1}. ${escapeHtml(l.title)}</strong>
-              <span class="genius-xp-pill" style="margin-left:6px;">+50 XP</span>
-              ${l.attachment ? `<span class="genius-material-badge" style="margin-left:6px;">${escapeHtml(getAttachmentBadge(l.attachment))}</span>` : ""}
-              ${l.video ? `<span class="genius-video-badge" style="margin-left:6px;">🎬 Video</span>` : ""}
-              <span style="font-size:12px;color:var(--admin-muted);margin-left:6px;">(${escapeHtml(l.duration || "45 min")})</span>
-              ${l.notes ? `<div style="font-size:12px;color:#475569;margin-top:3px;">${escapeHtml(l.notes)}</div>` : ""}
+      : visibleModules.map((l, idx) => {
+          const matchingUnitId = l.lessonId || (String(l.id || "").startsWith("fg-mod-")
+            ? `fg-u${String(l.id).replace("fg-mod-", "").padStart(3, "0")}`
+            : "");
+          const linkedUnit = matchingUnitId ? lessonLookup.get(matchingUnitId) : null;
+          const formula = l.rulesFormula || linkedUnit?.rulesFormula || "";
+          const rawNotes = l.rulesText || l.notes || linkedUnit?.rulesText || linkedUnit?.notes || "";
+          const previewNote = summarizeRulePreview(rawNotes) || rawNotes;
+          const att = l.attachment || linkedUnit?.attachment || null;
+          const vid = l.video || linkedUnit?.video || null;
+          return `
+            <div class="genius-item-row" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <div>
+                <strong style="font-size:13.5px;color:var(--admin-text);">${idx + 1}. ${escapeHtml(l.title)}</strong>
+                <span class="genius-xp-pill" style="margin-left:6px;">+50 XP</span>
+                ${att ? `<span class="genius-material-badge" style="margin-left:6px;">${escapeHtml(getAttachmentBadge(att))}</span>` : ""}
+                ${vid ? `<span class="genius-video-badge" style="margin-left:6px;">🎬 Video</span>` : ""}
+                <span style="font-size:12px;color:var(--admin-muted);margin-left:6px;">(${escapeHtml(l.duration || linkedUnit?.duration || "20 min")})</span>
+                ${formula ? `<div style="font-size:12px;color:#0369a1;font-weight:650;margin-top:4px;">🧩 ${escapeHtml(formula)}</div>` : ""}
+                ${previewNote ? `<div style="font-size:12px;color:#475569;margin-top:3px;">${escapeHtml(previewNote)}</div>` : ""}
+              </div>
+              ${matchingUnitId ? `
+                <div style="display:flex;gap:6px;flex-shrink:0;">
+                  <button type="button" class="btn-xs btn-xs-success" data-action="play-lesson" data-id="${escapeHtml(matchingUnitId)}">▶ Play</button>
+                  <button type="button" class="btn-xs btn-xs-neutral" data-action="customize-lesson" data-id="${escapeHtml(matchingUnitId)}">✎ Edit</button>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("") + (remainingModules > 0 ? `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;flex-wrap:wrap;">
+            <span style="font-size:12px;color:var(--admin-muted);">Showing ${visibleModules.length} of ${lessons.length} units</span>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn-xs btn-xs-neutral" data-course-modules-more>Show 30 more</button>
+              <button type="button" class="btn-xs btn-xs-primary" data-course-modules-all>Show all ${lessons.length}</button>
             </div>
           </div>
-        `).join("");
+        ` : "");
   }
 
   if (exEl) {
@@ -2558,8 +2426,8 @@ function renderLessonBuilderSteps() {
             <input type="text" id="stepFormula-${sid}" data-step-formula="${sid}" class="admin-input" value="${escapeHtml(step.rulesFormula || "")}" placeholder="e.g. Subject + am / is / are + verb-ing (happening now)" style="background:#f8fbff;border-color:#bae6fd;font-weight:700;">
           </div>
           <div class="admin-field-group" style="margin-bottom:0;">
-            <label for="stepRules-${sid}">Rules Breakdown</label>
-            <textarea id="stepRules-${sid}" data-step-rules="${sid}" class="admin-input" rows="3" placeholder="Explain when &amp; how to use this form, key signal words, or common exceptions..." style="background:#f8fbff;border-color:#bae6fd;">${escapeHtml(step.rulesText || "")}</textarea>
+            <label for="stepRules-${sid}">Rules Breakdown (One rule per line: <code>1. Rule Title: Clear explanation</code>)</label>
+            <textarea id="stepRules-${sid}" data-step-rules="${sid}" class="admin-input" rows="6" placeholder="1. When to Use: ...&#10;2. Form &amp; Word Order: ...&#10;3. Key Contrast: ...&#10;4. Avoid This Mistake: ..." style="background:#f8fbff;border-color:#bae6fd;line-height:1.5;">${escapeHtml(step.rulesText || "")}</textarea>
           </div>
         </div>
       `;
@@ -2810,20 +2678,123 @@ function loadPlayerDefault() {
 function buildStepsForSource(kind, item) {
   const steps = [];
   if (kind === "course") {
+    const lessonLookup = new Map((APP_STATE.genius_lessons || []).map(l => [l.id, l]));
     (item.lessons || []).forEach((mod, i) => {
-      steps.push({
-        kind: "module",
-        badge: `Module ${i + 1} · ${mod.duration || "45 min"}`,
-        title: mod.title,
-        notes: "",
-        attachment: mod.attachment || null,
-        video: mod.video || null
-      });
+      const resolvedUnit = mod.lessonId ? lessonLookup.get(mod.lessonId) : null;
+      const eff = resolvedUnit ? { ...resolvedUnit, ...mod } : mod;
+      const unitCustomSteps = Array.isArray(mod.customSteps) && mod.customSteps.length
+        ? mod.customSteps
+        : (Array.isArray(resolvedUnit?.customSteps) && resolvedUnit.customSteps.length ? resolvedUnit.customSteps : null);
+      const unitRuleDetails = Array.isArray(mod.ruleDetails) && mod.ruleDetails.length
+        ? mod.ruleDetails
+        : (Array.isArray(resolvedUnit?.ruleDetails) && resolvedUnit.ruleDetails.length ? resolvedUnit.ruleDetails : null);
+      const rulesFormula = mod.rulesFormula || resolvedUnit?.rulesFormula || "";
+      const video = mod.video || resolvedUnit?.video || null;
+      const attachment = mod.attachment || resolvedUnit?.attachment || null;
+
+      if (unitCustomSteps) {
+        let attachmentConsumed = false;
+        let stepNum = 0;
+        unitCustomSteps.forEach((cStep) => {
+          if (cStep.kind === "rules" && ((cStep.rulesFormula || "").trim() || (cStep.rulesText || "").trim())) {
+            stepNum += 1;
+            steps.push({
+              kind: "rules",
+              badge: `Unit ${i + 1} · Step ${stepNum} · Rules · ${item.level || eff.level || "A2"}`,
+              title: eff.title,
+              rulesFormula: cStep.rulesFormula || "",
+              rulesText: cStep.rulesText || ""
+            });
+          } else if (cStep.kind === "examples") {
+            const exs = Array.isArray(cStep.examples) ? cStep.examples : [];
+            const useAtt = !attachmentConsumed && attachment ? attachment : null;
+            if (exs.length || cStep.video || useAtt) {
+              if (useAtt) attachmentConsumed = true;
+              stepNum += 1;
+              steps.push({
+                kind: "examples",
+                badge: `Unit ${i + 1} · Step ${stepNum} · Examples · ${eff.duration || "20 min"}`,
+                title: eff.title,
+                examples: exs,
+                video: cStep.video || null,
+                attachment: useAtt
+              });
+            }
+          } else if (cStep.kind === "exercises") {
+            (cStep.exercises || []).forEach((ex) => {
+              stepNum += 1;
+              steps.push({
+                kind: "exercise",
+                badge: `Unit ${i + 1} · Step ${stepNum} · ${ex.type}`,
+                ex
+              });
+            });
+          }
+        });
+      } else if (unitRuleDetails) {
+        const totalRules = unitRuleDetails.length;
+        unitRuleDetails.forEach((rule) => {
+          steps.push({
+            kind: "rule_study",
+            badge: `Unit ${i + 1} · Rule ${rule.num} of ${totalRules} · ${item.level || eff.level || "A2"}`,
+            title: eff.title,
+            rule,
+            rulesFormula: rule.num === 1 ? rulesFormula : "",
+            video: rule.num === 1 ? video : null,
+            attachment: rule.num === 1 ? attachment : null
+          });
+          if (rule.exercise) {
+            steps.push({
+              kind: "exercise",
+              badge: `Unit ${i + 1} · Rule ${rule.num} Practice · ${rule.exercise.type}`,
+              ex: rule.exercise,
+              ruleNum: rule.num,
+              ruleTitle: rule.title
+            });
+          }
+        });
+      } else {
+        const examples = Array.isArray(mod.examples) && mod.examples.length
+          ? mod.examples
+          : (Array.isArray(resolvedUnit?.examples) ? resolvedUnit.examples : []);
+        const rulesText = mod.rulesText || mod.notes || resolvedUnit?.rulesText || resolvedUnit?.notes || "";
+        const hasRichUnit = Boolean(rulesFormula || rulesText || examples.length);
+        if (hasRichUnit) {
+          if (rulesFormula || rulesText) {
+            steps.push({
+              kind: "rules",
+              badge: `Unit ${i + 1} · Rules & Form · ${item.level || eff.level || "A2"}`,
+              title: eff.title,
+              rulesFormula,
+              rulesText
+            });
+          }
+          if (examples.length || video || attachment) {
+            steps.push({
+              kind: "examples",
+              badge: `Unit ${i + 1} · Examples · ${eff.duration || "20 min"}`,
+              title: eff.title,
+              examples,
+              video,
+              attachment
+            });
+          }
+        } else {
+          steps.push({
+            kind: "module",
+            badge: `Module ${i + 1} · ${eff.duration || "45 min"}`,
+            title: eff.title,
+            notes: rulesText,
+            attachment,
+            video
+          });
+        }
+      }
     });
     (item.exercises || []).forEach((ex, i) => {
       steps.push({
         kind: "exercise",
-        badge: `Challenge ${i + 1} · ${ex.type}`,
+        badge: `Course Challenge ${i + 1} · ${ex.type}`,
         ex
       });
     });
@@ -2888,6 +2859,28 @@ function buildStepsForSource(kind, item) {
         video: item.video || null
       });
     }
+  } else if (Array.isArray(item.ruleDetails) && item.ruleDetails.length > 0) {
+    const totalRules = item.ruleDetails.length;
+    item.ruleDetails.forEach((rule) => {
+      steps.push({
+        kind: "rule_study",
+        badge: `Rule ${rule.num} of ${totalRules} · ${item.level || "B1"}`,
+        title: item.title,
+        rule,
+        rulesFormula: rule.num === 1 ? (item.rulesFormula || "") : "",
+        video: rule.num === 1 ? (item.video || null) : null,
+        attachment: rule.num === 1 ? (item.attachment || null) : null
+      });
+      if (rule.exercise) {
+        steps.push({
+          kind: "exercise",
+          badge: `Rule ${rule.num} Practice · ${rule.exercise.type}`,
+          ex: rule.exercise,
+          ruleNum: rule.num,
+          ruleTitle: rule.title
+        });
+      }
+    });
   } else {
     const hasRules = Boolean((item.rulesFormula || "").trim() || (item.rulesText || "").trim());
     const examples = Array.isArray(item.examples) ? item.examples : [];
@@ -3048,9 +3041,10 @@ function prepareCurrentStepState() {
 }
 
 function parseChoiceString(raw) {
-  const parts = String(raw || "").split("->");
-  const optionsRaw = (parts[0] || "").trim();
-  const ansPart = (parts[1] || "").replace(/Answer\s*:/i, "").trim();
+  const str = String(raw || "");
+  const arrowIdx = str.lastIndexOf("->");
+  const optionsRaw = (arrowIdx !== -1 ? str.slice(0, arrowIdx) : str).trim();
+  const ansPart = (arrowIdx !== -1 ? str.slice(arrowIdx + 2) : "").replace(/Answer\s*:/i, "").trim();
 
   if (optionsRaw.includes("|")) {
     const tiles = optionsRaw.split("|").map(s => s.trim()).filter(Boolean);
@@ -3073,8 +3067,16 @@ function parseChoiceString(raw) {
 
 function getStepAudioText(step) {
   if (!step) return "";
+  if (step.kind === "rule_study") {
+    const r = step.rule || {};
+    const exmText = (r.examples || []).map(x => x.sentence).filter(Boolean).join(". ");
+    return [r.title, r.body, exmText].filter(Boolean).join(". ").trim();
+  }
   if (step.kind === "rules") {
-    return [step.title, step.rulesFormula, step.rulesText].filter(Boolean).join(". ").trim();
+    const spokenRules = parseStructuredRules(step.rulesText)
+      .map(r => `${r.title}: ${r.body}`)
+      .join(". ");
+    return [step.title, step.rulesFormula, spokenRules || step.rulesText].filter(Boolean).join(". ").trim();
   }
   if (step.kind === "examples") {
     const exmText = (step.examples || []).map(x => x.sentence).filter(Boolean).join(". ");
@@ -3117,6 +3119,8 @@ function awardPlayerXp(amount, isGraded = false, isCorrect = true, step = null) 
           kind: "exercise",
           badge: `Review · ${step.ex.type}`,
           ex: step.ex,
+          ruleNum: step.ruleNum,
+          ruleTitle: step.ruleTitle,
           isReview: true
         });
       }
@@ -3195,6 +3199,82 @@ function renderInteractivePlayer() {
   const isLast = idx === total - 1;
   const audioText = getStepAudioText(step);
 
+  if (step.kind === "rule_study") {
+    const mood = playerState.stepCompleted ? "happy" : "idle";
+    const r = step.rule || {};
+    const ruleExamples = Array.isArray(r.examples) ? r.examples : [];
+    const videoHtml = step.video ? renderLessonVideoHtml(step.video) : "";
+    const materialHtml = step.attachment
+      ? renderFaithfulMaterialHtml(step.attachment, {
+          viewerKey: "player",
+          pageIdx: playerState.materialPageIdx,
+          zoomed: playerState.materialZoomed
+        })
+      : "";
+    stage.innerHTML = `
+      <div class="genius-stage-card">
+        <div class="genius-stage-kicker" style="background:#ddf4ff;color:#0284c7;">📘 ${escapeHtml(step.badge)}</div>
+        <div class="duo-prompt-row">
+          <div class="duo-mascot-avatar">${renderDuoMascotSvg(mood)}</div>
+          <div class="duo-speech-bubble">
+            <h3 class="genius-stage-title" style="margin-bottom:4px;">${escapeHtml(step.title)}</h3>
+            ${audioText ? `
+              <div class="duo-audio-toolbar">
+                <button type="button" class="duo-audio-btn" data-duo-speak="normal">🔊 Listen All</button>
+                <button type="button" class="duo-audio-btn" data-duo-speak="slow">🐢 Slow</button>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+        ${step.rulesFormula ? `<div class="duo-formula-pill">🧩 ${escapeHtml(step.rulesFormula)}</div>` : ""}
+        <div class="duo-rules-stack">
+          <div class="duo-rule-item ${r.isWarning ? "is-warning" : ""}">
+            <span class="duo-rule-num">${r.num || 1}</span>
+            <div class="duo-rule-content">
+              <div class="duo-rule-title">${escapeHtml(r.title || `Rule ${r.num || 1}`)}</div>
+              <div class="duo-rule-body">${escapeHtml(r.body || "")}</div>
+            </div>
+          </div>
+        </div>
+        ${ruleExamples.length ? `
+          <div class="duo-rule-examples-label">💡 Examples (${ruleExamples.length})</div>
+          <div class="duo-example-list">
+            ${ruleExamples.map((exm, i) => `
+              <div class="duo-example-item">
+                <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;">
+                  <span class="duo-example-num">${i + 1}</span>
+                  <div style="min-width:0;">
+                    <div class="duo-example-sentence">${escapeHtml(exm.sentence)}</div>
+                    ${exm.note ? `<div class="duo-example-note">${escapeHtml(exm.note)}</div>` : ""}
+                  </div>
+                </div>
+                <button type="button" class="duo-audio-btn" data-duo-speak-text="${escapeHtml(exm.sentence)}" title="Listen to example">🔊</button>
+              </div>
+            `).join("")}
+          </div>
+        ` : ""}
+        ${videoHtml}
+        ${materialHtml}
+        <div class="duo-bottom-bar ${playerState.stepCompleted ? "is-correct" : ""}">
+          ${playerState.stepCompleted ? `
+            <div class="duo-feedback-badge-row">
+              <div class="duo-feedback-circle">✓</div>
+              <div>
+                <div style="font-weight:850;font-size:16px;">Rule ${r.num || 1} Studied! +25 XP</div>
+                <div style="font-size:13px;opacity:0.9;">Next up: practice Rule ${r.num || 1} with an interactive exercise.</div>
+              </div>
+            </div>
+            <button type="button" class="duo-btn-green" data-player-nav="next">${isLast ? "Finish & View Score 🏆" : "Practice This Rule →"}</button>
+          ` : `
+            <button type="button" class="duo-btn-ghost" data-player-nav="prev" ${idx === 0 ? "disabled" : ""}>← Previous</button>
+            <button type="button" class="duo-btn-green" id="btnCompleteModuleStep">Got Rule ${r.num || 1}! +25 XP →</button>
+          `}
+        </div>
+      </div>
+    `;
+    return;
+  }
+
   if (step.kind === "rules") {
     const mood = playerState.stepCompleted ? "happy" : "idle";
     stage.innerHTML = `
@@ -3213,7 +3293,7 @@ function renderInteractivePlayer() {
           </div>
         </div>
         ${step.rulesFormula ? `<div class="duo-formula-pill">🧩 ${escapeHtml(step.rulesFormula)}</div>` : ""}
-        ${step.rulesText ? `<div class="duo-rule-card">${escapeHtml(step.rulesText)}</div>` : ""}
+        ${renderStructuredRulesHtml(step.rulesText)}
         <div class="duo-bottom-bar ${playerState.stepCompleted ? "is-correct" : ""}">
           ${playerState.stepCompleted ? `
             <div class="duo-feedback-badge-row">
@@ -3523,6 +3603,7 @@ function renderInteractivePlayer() {
     <div class="genius-stage-card">
       <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <span class="genius-stage-kicker" style="margin-bottom:0;">🎮 ${escapeHtml(step.badge)}</span>
+        ${step.ruleNum && step.ruleTitle ? `<span class="duo-rule-context-pill">📘 Rule ${step.ruleNum}: ${escapeHtml(step.ruleTitle)}</span>` : ""}
         ${step.isReview ? `<span class="duo-review-pill">🔁 Previous Mistake · Review</span>` : ""}
       </div>
 
@@ -3884,21 +3965,13 @@ function renderApplications() {
 function renderClassSlots() {
   const tbody = document.querySelector('[data-tbody="class_slots"]');
   if (!tbody) return;
-  const slots = Array.isArray(APP_STATE.class_slots) ? APP_STATE.class_slots : [];
-  if (!slots.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--admin-muted);padding:20px;">No class slots configured yet. Click + Add Class to create one.</td></tr>`;
-    return;
-  }
-  tbody.innerHTML = slots.map((slot, idx) => `
+  tbody.innerHTML = APP_STATE.class_slots.map(slot => `
     <tr>
-      <td style="font-weight: 600;">${escapeHtml(slot.program)}</td>
-      <td>${escapeHtml(slot.starts)}</td>
-      <td>${escapeHtml(slot.ends)}</td>
-      <td>${escapeHtml(slot.capacity)}</td>
-      <td><span class="badge-pill ${slot.status === 'Active' ? 'confirmed' : 'overdue'}">${escapeHtml(slot.status)}</span></td>
-      <td>
-        <button type="button" class="btn-xs btn-danger" data-action="delete-class-slot" data-index="${idx}">Delete</button>
-      </td>
+      <td style="font-weight: 600;">${slot.program}</td>
+      <td>${slot.starts}</td>
+      <td>${slot.ends}</td>
+      <td>${slot.capacity}</td>
+      <td><span class="badge-pill ${slot.status === 'Active' ? 'confirmed' : 'overdue'}">${slot.status}</span></td>
     </tr>
   `).join("");
 }
@@ -3986,11 +4059,13 @@ function setupEvents() {
         showToast("Cleared fictitious data! You now have an empty, real workspace ready for your entries.", "success");
       } else {
         APP_STATE = JSON.parse(JSON.stringify(DEFAULT_WORKSPACE_DATA));
-        selectedGeniusLesson = APP_STATE.genius_lessons[0];
-        selectedEraInvoice = APP_STATE.era_invoices[0];
+        APP_STATE.full_1026_curriculum_seeded = true;
+        selectedGeniusCourse = APP_STATE.genius_courses[0] || null;
+        selectedGeniusLesson = APP_STATE.genius_lessons[0] || null;
+        selectedEraInvoice = APP_STATE.era_invoices[0] || null;
         saveWorkspaceState();
         renderCurrentView();
-        showToast("Reset to sample demonstration data.", "success");
+        showToast("Reset to all 1,026 curriculum lessons and 12 courses.", "success");
       }
     });
   });
@@ -4009,20 +4084,6 @@ function setupEvents() {
         saveWorkspaceState();
         renderCurrentView();
         showToast(`Session for ${removed.student} (${removed.time}) deleted successfully!`, "success");
-      }
-      return;
-    }
-
-    // 1b. Delete Class Slot
-    const btnDelSlot = e.target.closest('[data-action="delete-class-slot"]');
-    if (btnDelSlot) {
-      e.stopPropagation();
-      const idx = Number(btnDelSlot.dataset.index);
-      if (Number.isInteger(idx) && Array.isArray(APP_STATE.class_slots) && APP_STATE.class_slots[idx]) {
-        const removed = APP_STATE.class_slots.splice(idx, 1)[0];
-        saveWorkspaceState();
-        renderClassSlots();
-        showToast(`Class slot "${removed.program}" deleted!`, "success");
       }
       return;
     }
@@ -4198,7 +4259,19 @@ function setupEvents() {
       return;
     }
 
-    // 10. Delete Lesson
+    // 10. Customize Lesson in Lesson Designer
+    const btnCustomizeLesson = e.target.closest('[data-action="customize-lesson"]');
+    if (btnCustomizeLesson) {
+      e.stopPropagation();
+      const id = btnCustomizeLesson.dataset.id;
+      const target = (APP_STATE.genius_lessons || []).find(l => l.id === id);
+      if (target) {
+        openLessonCustomizer(target);
+      }
+      return;
+    }
+
+    // 11. Delete Lesson
     const btnDelLesson = e.target.closest('[data-action="delete-lesson"]');
     if (btnDelLesson) {
       e.stopPropagation();
@@ -4206,6 +4279,12 @@ function setupEvents() {
       const idx = APP_STATE.genius_lessons.findIndex(l => l.id === id);
       if (idx !== -1) {
         const removed = APP_STATE.genius_lessons.splice(idx, 1)[0];
+        if (MASTER_LESSON_ORDER.has(id)) {
+          APP_STATE.deleted_master_lesson_ids = APP_STATE.deleted_master_lesson_ids || [];
+          if (!APP_STATE.deleted_master_lesson_ids.includes(id)) {
+            APP_STATE.deleted_master_lesson_ids.push(id);
+          }
+        }
         if (selectedGeniusLesson && selectedGeniusLesson.id === id) {
           selectedGeniusLesson = APP_STATE.genius_lessons[0] || null;
         }
@@ -4714,7 +4793,16 @@ function setupEvents() {
   if (lessonSearchEl) {
     lessonSearchEl.addEventListener("input", (e) => {
       geniusSearchQuery = e.target.value.trim();
+      geniusGridLimit = 48;
       renderGenius();
+    });
+  }
+
+  const courseSearchEl = document.getElementById("geniusCourseSearch");
+  if (courseSearchEl) {
+    courseSearchEl.addEventListener("input", (e) => {
+      geniusCourseSearchQuery = e.target.value.trim();
+      renderGeniusCourses();
     });
   }
 
@@ -4859,10 +4947,51 @@ function setupEvents() {
     });
   }
 
+  document.addEventListener("toggle", (e) => {
+    const detailsEl = e.target;
+    if (!detailsEl || !detailsEl.matches || !detailsEl.matches("details.duo-unit-card[data-course-section]")) return;
+    const secKey = detailsEl.dataset.courseSection;
+    if (detailsEl.open) {
+      openCourseSectionKeys.add(secKey);
+      if (detailsEl.dataset.pendingRender === "true") {
+        const unit = latestPathUnitsMap.get(secKey);
+        const rail = detailsEl.querySelector(".duo-path-rail");
+        if (unit && rail) {
+          rail.innerHTML = renderCoursePathNodesHtml(unit, APP_STATE.genius_completed || {}, latestPathActiveTargetId);
+        }
+        detailsEl.dataset.pendingRender = "false";
+      }
+    } else {
+      openCourseSectionKeys.delete(secKey);
+    }
+  }, true);
+
   document.addEventListener("click", (e) => {
+    const loadMoreBtn = e.target.closest("[data-genius-load-more]");
+    if (loadMoreBtn) {
+      geniusGridLimit += 48;
+      renderGenius();
+      return;
+    }
+
+    const courseMoreBtn = e.target.closest("[data-course-modules-more]");
+    if (courseMoreBtn) {
+      courseModulesLimit += 30;
+      loadCourseIntoEditor(selectedGeniusCourse);
+      return;
+    }
+
+    const courseAllBtn = e.target.closest("[data-course-modules-all]");
+    if (courseAllBtn) {
+      courseModulesLimit = (selectedGeniusCourse?.lessons || []).length || 500;
+      loadCourseIntoEditor(selectedGeniusCourse);
+      return;
+    }
+
     const viewBtn = e.target.closest("[data-genius-view]");
     if (viewBtn) {
       geniusLessonsViewMode = viewBtn.dataset.geniusView === "grid" ? "grid" : "path";
+      geniusGridLimit = 48;
       renderGenius();
       return;
     }
@@ -4870,6 +4999,7 @@ function setupEvents() {
     const levelChip = e.target.closest("[data-genius-level]");
     if (levelChip) {
       geniusLevelFilter = levelChip.dataset.geniusLevel;
+      geniusGridLimit = 48;
       document.querySelectorAll("[data-genius-level]").forEach(c => c.classList.toggle("active", c === levelChip));
       renderGenius();
       return;
@@ -4878,6 +5008,7 @@ function setupEvents() {
     const trackChip = e.target.closest("[data-genius-track]");
     if (trackChip) {
       geniusTrackFilter = trackChip.dataset.geniusTrack;
+      geniusGridLimit = 48;
       document.querySelectorAll("[data-genius-track]").forEach(c => c.classList.toggle("active", c === trackChip));
       renderGenius();
       return;
@@ -4902,6 +5033,7 @@ function setupEvents() {
     if (courseItem) {
       const cId = courseItem.dataset.selectCourse;
       selectedGeniusCourse = (APP_STATE.genius_courses || []).find(c => c.id === cId) || null;
+      courseModulesLimit = 30;
       renderGeniusCourses();
       return;
     }
@@ -5141,9 +5273,14 @@ function setupEvents() {
         const xpAmt = curStep && curStep.kind === "module" ? 50 : 25;
         playerState.stepCompleted = true;
         awardPlayerXp(xpAmt, false, true);
+        const labelMsg = curStep?.kind === "rule_study"
+          ? `Rule ${curStep.rule?.num || ""} studied!`
+          : (curStep?.kind === "rules"
+            ? "Rules mastered!"
+            : (curStep?.kind === "examples" ? "Examples reviewed!" : "Module completed!"));
         playerState.feedback = {
           ok: true,
-          message: `${curStep?.kind === "rules" ? "Rules mastered!" : (curStep?.kind === "examples" ? "Examples reviewed!" : "Module completed!")} +${xpAmt} XP earned.`
+          message: `${labelMsg} +${xpAmt} XP earned.`
         };
         renderInteractivePlayer();
       }
@@ -5535,6 +5672,7 @@ function setupEvents() {
         notes: "",
         rulesFormula: selectedGeniusLesson?.rulesFormula || "",
         rulesText: selectedGeniusLesson?.rulesText || "",
+        ruleDetails: selectedGeniusLesson?.ruleDetails ? JSON.parse(JSON.stringify(selectedGeniusLesson.ruleDetails)) : null,
         examples: selectedGeniusLesson?.examples ? JSON.parse(JSON.stringify(selectedGeniusLesson.examples)) : [],
         customSteps: selectedGeniusLesson?.customSteps ? JSON.parse(JSON.stringify(selectedGeniusLesson.customSteps)) : null,
         attachment: selectedGeniusLesson?.attachment ? JSON.parse(JSON.stringify(selectedGeniusLesson.attachment)) : null,
@@ -5624,10 +5762,11 @@ function setupEvents() {
         })
       : "";
     const hasCustomSteps = Array.isArray(d.customSteps) && d.customSteps.length > 0;
+    const hasRuleDetails = !hasCustomSteps && Array.isArray(d.ruleDetails) && d.ruleDetails.length > 0;
     const customStepsHtml = hasCustomSteps
       ? d.customSteps.map((s, idx) => {
           if (s.kind === "rules" && ((s.rulesFormula || "").trim() || (s.rulesText || "").trim())) {
-            return `<div style="margin-top:12px;"><h4 style="margin:0 0 6px;">Step ${idx + 1} · Rules &amp; Form</h4>${s.rulesFormula ? `<div class="duo-formula-pill">🧩 ${escapeHtml(s.rulesFormula)}</div>` : ""}${s.rulesText ? `<div class="duo-rule-card">${escapeHtml(s.rulesText)}</div>` : ""}</div>`;
+            return `<div style="margin-top:12px;"><h4 style="margin:0 0 6px;">Step ${idx + 1} · Rules &amp; Form</h4>${s.rulesFormula ? `<div class="duo-formula-pill">🧩 ${escapeHtml(s.rulesFormula)}</div>` : ""}${renderStructuredRulesHtml(s.rulesText)}</div>`;
           }
           if (s.kind === "examples" && ((s.examples || []).length || s.video)) {
             const exmList = (s.examples || []).map((exm, i) => `<div class="duo-example-item"><div style="display:flex;align-items:flex-start;gap:10px;"><span class="duo-example-num">${i + 1}</span><div><div class="duo-example-sentence">${escapeHtml(exm.sentence)}</div>${exm.note ? `<div class="duo-example-note">${escapeHtml(exm.note)}</div>` : ""}</div></div></div>`).join("");
@@ -5639,22 +5778,59 @@ function setupEvents() {
           return "";
         }).join("")
       : "";
-    const rulesHtml = !hasCustomSteps && (d.rulesFormula || d.rulesText)
-      ? `<div style="margin-top:12px;"><h4 style="margin:0 0 6px;">Step 1 · Rules &amp; Form</h4>${d.rulesFormula ? `<div class="duo-formula-pill">🧩 ${escapeHtml(d.rulesFormula)}</div>` : ""}${d.rulesText ? `<div class="duo-rule-card">${escapeHtml(d.rulesText)}</div>` : ""}</div>`
+    const ruleDetailsHtml = hasRuleDetails
+      ? `${d.rulesFormula ? `<div class="duo-formula-pill" style="margin-top:12px;">🧩 ${escapeHtml(d.rulesFormula)}</div>` : ""}
+         ${d.ruleDetails.map(r => `
+           <div class="duo-dispatch-rule-block">
+             <div class="duo-rule-item ${r.isWarning ? "is-warning" : ""}" style="margin-bottom:8px;">
+               <span class="duo-rule-num">${r.num}</span>
+               <div class="duo-rule-content">
+                 <div class="duo-rule-title">${escapeHtml(r.title)}</div>
+                 <div class="duo-rule-body">${escapeHtml(r.body)}</div>
+               </div>
+             </div>
+             ${(r.examples || []).length ? `
+               <div class="duo-example-list" style="margin:6px 0 8px;">
+                 ${r.examples.map((exm, i) => `
+                   <div class="duo-example-item">
+                     <div style="display:flex;align-items:flex-start;gap:10px;">
+                       <span class="duo-example-num">${i + 1}</span>
+                       <div>
+                         <div class="duo-example-sentence">${escapeHtml(exm.sentence)}</div>
+                         ${exm.note ? `<div class="duo-example-note">${escapeHtml(exm.note)}</div>` : ""}
+                       </div>
+                     </div>
+                   </div>
+                 `).join("")}
+               </div>
+             ` : ""}
+             ${r.exercise ? `
+               <div style="font-size:13px;padding:8px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;">
+                 <span class="badge-pill sent">${escapeHtml(r.exercise.type)}</span>
+                 <strong style="margin-left:6px;">${escapeHtml(r.exercise.prompt)}</strong>
+                 ${r.exercise.answer ? `<div style="color:var(--admin-muted);font-size:12px;margin-top:4px;">Answer/Options: ${escapeHtml(r.exercise.answer)}</div>` : ""}
+               </div>
+             ` : ""}
+           </div>
+         `).join("")}`
       : "";
-    const examplesHtml = !hasCustomSteps && Array.isArray(d.examples) && d.examples.length
+    const rulesHtml = !hasCustomSteps && !hasRuleDetails && (d.rulesFormula || d.rulesText)
+      ? `<div style="margin-top:12px;"><h4 style="margin:0 0 6px;">Step 1 · Rules &amp; Form</h4>${d.rulesFormula ? `<div class="duo-formula-pill">🧩 ${escapeHtml(d.rulesFormula)}</div>` : ""}${renderStructuredRulesHtml(d.rulesText)}</div>`
+      : "";
+    const examplesHtml = !hasCustomSteps && !hasRuleDetails && Array.isArray(d.examples) && d.examples.length
       ? `<div style="margin-top:12px;"><h4 style="margin:0 0 6px;">Step 2 · Examples</h4><div class="duo-example-list">${d.examples.map((exm, i) => `<div class="duo-example-item"><div style="display:flex;align-items:flex-start;gap:10px;"><span class="duo-example-num">${i + 1}</span><div><div class="duo-example-sentence">${escapeHtml(exm.sentence)}</div>${exm.note ? `<div class="duo-example-note">${escapeHtml(exm.note)}</div>` : ""}</div></div></div>`).join("")}</div></div>`
       : "";
     bodyEl.innerHTML = `
       <div><strong>Learner:</strong> ${escapeHtml(d.learner)} · <strong>Level:</strong> ${escapeHtml(d.level || "B1")} · <strong>Due:</strong> ${escapeHtml(d.dueDate || "—")}</div>
       ${d.format ? `<div style="color:var(--admin-muted);margin-top:4px;">Format: ${escapeHtml(d.format)}</div>` : ""}
       ${customStepsHtml}
+      ${ruleDetailsHtml}
       ${rulesHtml}
       ${examplesHtml}
       ${!hasCustomSteps ? videoHtml : ""}
       ${attHtml}
       ${lessonsHtml}
-      ${!hasCustomSteps ? exHtml : ""}
+      ${!hasCustomSteps && !hasRuleDetails ? exHtml : ""}
     `;
   }
 
@@ -6487,15 +6663,44 @@ function setupEvents() {
       const allExamples = [];
       let primaryVideo = null;
       const allExercises = [];
+      const derivedRuleDetails = [];
+      let activeRuleBlock = null;
 
       customSteps.forEach(s => {
-        if (s.kind === "examples") {
-          if (Array.isArray(s.examples)) allExamples.push(...s.examples);
+        if (s.kind === "rules" && ((s.rulesFormula || "").trim() || (s.rulesText || "").trim())) {
+          const parsedRules = parseStructuredRules(s.rulesText || "");
+          const rObj = parsedRules[0] || {
+            num: derivedRuleDetails.length + 1,
+            title: `Rule ${derivedRuleDetails.length + 1}`,
+            body: (s.rulesText || "").trim(),
+            isWarning: false
+          };
+          activeRuleBlock = {
+            num: derivedRuleDetails.length + 1,
+            title: rObj.title || `Rule ${derivedRuleDetails.length + 1}`,
+            body: rObj.body || (s.rulesText || "").trim(),
+            isWarning: Boolean(rObj.isWarning),
+            examples: [],
+            exercise: null
+          };
+          derivedRuleDetails.push(activeRuleBlock);
+        } else if (s.kind === "examples") {
+          if (Array.isArray(s.examples)) {
+            allExamples.push(...s.examples);
+            if (activeRuleBlock) activeRuleBlock.examples.push(...JSON.parse(JSON.stringify(s.examples)));
+          }
           if (!primaryVideo && s.video) primaryVideo = s.video;
         } else if (s.kind === "exercises" && Array.isArray(s.exercises)) {
           allExercises.push(...s.exercises);
+          if (activeRuleBlock && !activeRuleBlock.exercise && s.exercises[0]) {
+            activeRuleBlock.exercise = JSON.parse(JSON.stringify(s.exercises[0]));
+          }
         }
       });
+
+      const mergedRulesText = derivedRuleDetails.length
+        ? derivedRuleDetails.map(r => `${r.num}. ${r.title}: ${r.body}`).join("\n")
+        : (firstRules?.rulesText?.trim() || "");
 
       const newLesson = {
         id: `les-${Date.now()}`,
@@ -6506,7 +6711,8 @@ function setupEvents() {
         duration,
         notes: "",
         rulesFormula: firstRules?.rulesFormula?.trim() || "",
-        rulesText: firstRules?.rulesText?.trim() || "",
+        rulesText: mergedRulesText,
+        ...(derivedRuleDetails.length ? { ruleDetails: derivedRuleDetails } : {}),
         examples: allExamples,
         customSteps,
         attachment: draftLessonAttachment ? JSON.parse(JSON.stringify(draftLessonAttachment)) : null,
@@ -6585,60 +6791,6 @@ function setupEvents() {
   setupFluencyGradingEvents();
   setupFreeTrialEvents();
   setupIrisEvents();
-
-  const btnAddClassSlot = document.getElementById("btnAddClassSlot");
-  const addClassSlotCard = document.getElementById("addClassSlotCard");
-  const btnCancelAddClassSlot = document.getElementById("btnCancelAddClassSlot");
-  const addClassSlotForm = document.getElementById("addClassSlotForm");
-
-  if (btnAddClassSlot && addClassSlotCard) {
-    btnAddClassSlot.addEventListener("click", () => {
-      addClassSlotCard.hidden = !addClassSlotCard.hidden;
-      if (!addClassSlotCard.hidden) {
-        document.getElementById("slotProgramInput")?.focus();
-      }
-    });
-  }
-  if (btnCancelAddClassSlot && addClassSlotCard) {
-    btnCancelAddClassSlot.addEventListener("click", () => {
-      addClassSlotCard.hidden = true;
-      addClassSlotForm?.reset();
-    });
-  }
-  if (addClassSlotForm) {
-    addClassSlotForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const program = String(document.getElementById("slotProgramInput")?.value || "").trim();
-      const starts = String(document.getElementById("slotStartsInput")?.value || "").trim();
-      const ends = String(document.getElementById("slotEndsInput")?.value || "").trim();
-      const capNum = parseInt(document.getElementById("slotCapacityInput")?.value || "10", 10);
-      const status = String(document.getElementById("slotStatusInput")?.value || "Active");
-
-      if (program.length < 2) {
-        showToast("Please enter a class or program name.", "error");
-        return;
-      }
-      if (!starts || !ends || ends <= starts) {
-        showToast("End time must be after start time.", "error");
-        return;
-      }
-      const capacity = Number.isFinite(capNum) && capNum >= 1 && capNum <= 200 ? capNum : 10;
-      if (!Array.isArray(APP_STATE.class_slots)) APP_STATE.class_slots = [];
-      APP_STATE.class_slots.push({
-        id: `slot-${Date.now()}`,
-        program,
-        starts,
-        ends,
-        capacity: status === "Full" ? `${capacity} / ${capacity} (Full)` : `0 / ${capacity}`,
-        status
-      });
-      saveWorkspaceState();
-      renderClassSlots();
-      addClassSlotForm.reset();
-      if (addClassSlotCard) addClassSlotCard.hidden = true;
-      showToast(`Class slot "${program}" added!`, "success");
-    });
-  }
 }
 
 function openModal(id) {
@@ -7595,7 +7747,7 @@ function renderIrisOverviewHtml(overviewGuide) {
     let scope = planned.description || "Operational support guide.";
     if (g.slug === "access") {
       audience = "Owner & Teachers";
-      scope = "Student login failures, password resets, and missing Zoom / live classroom links.";
+      scope = "Student login failures, password resets, and missing live video classroom links.";
     }
     const statusBadge = g.ready
       ? `<span class="badge-pill confirmed">Ready</span>`
@@ -7845,16 +7997,6 @@ function renderIrisView() {
   mountEl.innerHTML = renderIrisGuideIssuesHtml(selectedGuide);
 }
 
-const IRIS_GUIDE_ORDER = ["overview", "access", "payment", "scheduling", "lessons", "technical", "faq"];
-
-function sortIrisGuides(list) {
-  return [...list].sort((a, b) => {
-    const ai = IRIS_GUIDE_ORDER.indexOf(a.slug);
-    const bi = IRIS_GUIDE_ORDER.indexOf(b.slug);
-    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
-  });
-}
-
 async function loadIrisGuides() {
   if (!currentStaffRole) return;
   let loaded = [];
@@ -7881,7 +8023,8 @@ async function loadIrisGuides() {
     try {
       const { data: rows } = await supabase
         .from("iris_guides")
-        .select("slug, title, category, audience, content_md");
+        .select("slug, title, category, audience, content_md")
+        .order("sort_order", { ascending: true });
       if (Array.isArray(rows) && rows.length > 0) {
         loaded = rows.map((r) => ({
           slug: r.slug,
@@ -7893,48 +8036,15 @@ async function loadIrisGuides() {
         }));
       }
     } catch {
-      // Fallback to static docs below if table is empty or migration hasn't been applied yet
+      // Table optional if migration hasn't been applied yet
     }
-  }
-
-  if (!loaded.length) {
-    const staticSpecs = [
-      { slug: "overview", title: "Overview & Guidelines", category: "guidelines", audience: "staff", path: "docs/iris/README.md" },
-      { slug: "access", title: "Access", category: "access", audience: "staff", path: "docs/iris/access.md" }
-    ];
-    const fetched = await Promise.all(staticSpecs.map(async (spec) => {
-      try {
-        const resp = await fetch(spec.path, { cache: "no-store" });
-        const md = resp.ok ? await resp.text() : "";
-        return {
-          slug: spec.slug,
-          title: spec.title,
-          category: spec.category,
-          audience: spec.audience,
-          ready: md.trim().length > 0,
-          contentMd: md
-        };
-      } catch {
-        return { slug: spec.slug, title: spec.title, category: spec.category, audience: spec.audience, ready: false, contentMd: "" };
-      }
-    }));
-
-    const pendingSpecs = [
-      { slug: "payment", title: "Payment", category: "payment", audience: "admin_only" },
-      { slug: "scheduling", title: "Scheduling", category: "scheduling", audience: "staff" },
-      { slug: "lessons", title: "Lessons", category: "lessons", audience: "staff" },
-      { slug: "technical", title: "Technical", category: "technical", audience: "staff" },
-      { slug: "faq", title: "Student FAQ (Draft)", category: "faq", audience: "admin_only" }
-    ].map((spec) => ({ ...spec, ready: false, contentMd: "" }));
-
-    loaded = [...fetched, ...pendingSpecs];
   }
 
   if (isTeacherMode()) {
     loaded = loaded.filter((g) => g.audience !== "admin_only" && g.category !== "payment");
   }
 
-  irisGuides = sortIrisGuides(loaded);
+  irisGuides = loaded;
   renderIrisView();
 }
 
@@ -8147,7 +8257,7 @@ async function verifyBackendAccess() {
 }
 
 // ============================================================
-// LIVE CLASSROOM (ZOOM-INTEGRATED TEACHING STUDIO)
+// LIVE CLASSROOM (INTEGRATED VIDEO TEACHING STUDIO)
 // ============================================================
 let activeOverlayRoomCode = "";
 
@@ -8274,6 +8384,7 @@ async function openIntegratedLiveClassroom(opts = {}) {
         title,
         lessonId: lesson?.id || "",
         lesson,
+        availableLessons: APP_STATE.genius_lessons || [],
         waitingRoomEnabled,
         initialStream,
         onClose: closeIntegratedLiveClassroom,
