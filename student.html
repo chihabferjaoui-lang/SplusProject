@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/portal.css?v=20261202e">
-  <link rel="stylesheet" href="css/live-classroom.css?v=20261130b">
+  <link rel="stylesheet" href="css/portal.css?v=20261213a">
+  <link rel="stylesheet" href="css/live-classroom.css?v=20261213a">
 </head>
 <body class="sp-body">
   <header class="portal-header sp-header">
@@ -193,6 +193,16 @@
             <button type="button" data-level="B2" aria-pressed="false">B2</button>
             <button type="button" data-level="C1" aria-pressed="false">C1</button>
             <button type="button" data-level="C2" aria-pressed="false">C2</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 16px;">
+          <input type="search" id="spModuleSearchInput" placeholder="Search 1,026 unit lessons (e.g. present perfect, idioms, stress)..." style="flex:1;min-width:220px;padding:9px 12px;border:1px solid var(--portal-border);border-radius:10px;font-size:14px;">
+          <div class="sp-segmented" role="group" aria-label="Filter modules by skill track" id="spModuleSkillFilter">
+            <button type="button" data-skill="ALL" aria-pressed="true">All Tracks</button>
+            <button type="button" data-skill="Grammar" aria-pressed="false">Grammar</button>
+            <button type="button" data-skill="Vocabulary" aria-pressed="false">Vocabulary</button>
+            <button type="button" data-skill="Pronunciation" aria-pressed="false">Pronunciation</button>
+            <button type="button" data-skill="Idioms" aria-pressed="false">Idioms</button>
           </div>
         </div>
         <div class="sp-card-grid" id="spModulesGrid"></div>
@@ -453,7 +463,7 @@
   <script src="js/question-bank-a1-a2.js"></script>
   <script src="js/question-bank-b1-b2.js"></script>
   <script src="js/question-bank-c1-c2.js"></script>
-  <script src="js/live-classroom.js?v=20261202"></script>
-  <script type="module" src="js/student.js?v=20261203c"></script>
+  <script src="js/live-classroom.js?v=20261213a"></script>
+  <script type="module" src="js/student.js?v=20261213a"></script>
 </body>
 </html>

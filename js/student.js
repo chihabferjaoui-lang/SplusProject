@@ -28,6 +28,8 @@ let teacherFluencyGradeCache = null;
 let teacherFluencyHistoryCache = [];
 let activeScheduleFilter = "upcoming";
 let activeModuleLevelFilter = "ALL";
+let activeModuleSkillFilter = "ALL";
+let activeModuleSearch = "";
 let activeCourseTab = "all";
 let activeModuleTrackFilter = "";
 let visibleModuleCount = 24;
@@ -948,6 +950,17 @@ function renderModulesGrid() {
   let list = NEW_MODULES;
   if (activeModuleLevelFilter !== "ALL") {
     list = list.filter((m) => m.level === activeModuleLevelFilter);
+  }
+  if (activeModuleSkillFilter !== "ALL") {
+    list = list.filter((m) => (m.track || "").toLowerCase().includes(activeModuleSkillFilter.toLowerCase()));
+  }
+  if (activeModuleSearch) {
+    const q = activeModuleSearch.toLowerCase();
+    list = list.filter((m) =>
+      (m.title || "").toLowerCase().includes(q) ||
+      (m.program || "").toLowerCase().includes(q) ||
+      (m.summary || "").toLowerCase().includes(q)
+    );
   }
   if (activeModuleTrackFilter) {
     const byTrack = list.filter((m) => m.courseId === activeModuleTrackFilter);
@@ -2217,14 +2230,28 @@ function setupPortalInteractions() {
   document.getElementById("btnToggleBookDrawer")?.addEventListener("click", () => toggleBookDrawer());
   document.getElementById("btnCancelBookDrawer")?.addEventListener("click", () => toggleBookDrawer(false));
 
-  // New Modules level filters
+  // New Modules level, skill & search filters
   document.querySelectorAll("#spModuleLevelFilter button").forEach((btn) => {
     btn.addEventListener("click", () => {
       activeModuleLevelFilter = btn.dataset.level || "ALL";
       activeModuleTrackFilter = "";
+      visibleModuleCount = 24;
       syncSegmentedButtons("#spModuleLevelFilter", "data-level", activeModuleLevelFilter);
       renderModulesGrid();
     });
+  });
+  document.querySelectorAll("#spModuleSkillFilter button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeModuleSkillFilter = btn.dataset.skill || "ALL";
+      visibleModuleCount = 24;
+      syncSegmentedButtons("#spModuleSkillFilter", "data-skill", activeModuleSkillFilter);
+      renderModulesGrid();
+    });
+  });
+  document.getElementById("spModuleSearchInput")?.addEventListener("input", (e) => {
+    activeModuleSearch = (e.target.value || "").trim();
+    visibleModuleCount = 24;
+    renderModulesGrid();
   });
 
   // Saved Courses tabs
