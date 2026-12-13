@@ -3140,9 +3140,27 @@
       }
 
       if (stageLessonExercises) {
+        const trackHay = `${lesson.track || ""} ${lesson.program || ""} ${lesson.title || ""}`.toLowerCase();
+        const themePair = trackHay.includes("pronun")
+          ? ["#e11d48", "#f97316", "Voice & Rhythm"]
+          : trackHay.includes("vocab")
+            ? ["#0d9488", "#10b981", "Word Power"]
+            : trackHay.includes("idiom")
+              ? ["#d97706", "#eab308", "Natural Expressions"]
+              : ["#4f46e5", "#06b6d4", "Grammar Blueprint"];
+        const visualBanner = `
+          <div style="margin-bottom:14px;padding:14px 18px;border-radius:14px;background:linear-gradient(135deg,${themePair[0]},${themePair[1]});color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 8px 20px -10px rgba(15,23,42,0.35);">
+            <div>
+              <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.9;">${escapeHtml(lesson.level || "B1")} · ${themePair[2]}</div>
+              <div style="font-size:16px;font-weight:800;margin-top:2px;">${escapeHtml(lesson.title || "S+ Live Lesson")}</div>
+            </div>
+            <div style="font-size:12px;font-weight:700;background:rgba(255,255,255,0.2);padding:6px 12px;border-radius:999px;white-space:nowrap;">${Array.isArray(lesson.ruleDetails) ? `${lesson.ruleDetails.length} Rules · ${lesson.ruleDetails.length * 2} Examples` : "Interactive Lesson"}</div>
+          </div>
+        `;
         stageLessonExercises.innerHTML =
-          orderedHtml ||
-          `<div class="lc-muted-text" style="color:#64748b;">Use live chat or spoken practice to work through this topic.</div>`;
+          visualBanner +
+          (orderedHtml ||
+          `<div class="lc-muted-text" style="color:#64748b;">Use live chat or spoken practice to work through this topic.</div>`);
       }
     }
 

@@ -4,6 +4,8 @@ import {
   getSupabaseClient
 } from "./supabase-client.js";
 import { submitPublicRequest } from "./public-submissions.js";
+import { MASTER_COURSES, MASTER_LESSONS } from "./curriculum-catalog.js?v=20261208a";
+import { getLessonIllustrationSvg, buildBonusExerciseForLesson } from "./lesson-visuals.js";
 
 const message = document.querySelector("[data-portal-message]");
 const loading = document.querySelector("[data-loading]");
@@ -26,8 +28,9 @@ let teacherFluencyGradeCache = null;
 let teacherFluencyHistoryCache = [];
 let activeScheduleFilter = "upcoming";
 let activeModuleLevelFilter = "ALL";
-let activeCourseTab = "saved";
+let activeCourseTab = "all";
 let activeModuleTrackFilter = "";
+let visibleModuleCount = 24;
 let activeQuizState = null;
 
 // Speaking Practice Studio state
@@ -41,291 +44,54 @@ let recordedAudioUrl = "";
 const LOCAL_NOTIFICATIONS_KEY = "splus_student_notifications_v1";
 const LOCAL_GAMIFICATION_PREFIX = "splus_student_gamification_v1:";
 
-const COURSE_CATALOG = [
-  {
-    id: "business-english",
-    title: "Business English",
-    category: "Professional Fluency",
-    levels: "B1 – C1",
-    summary: "Meetings, executive emails, presentations, and client negotiations with live coaching.",
-    moduleIds: ["mod-exec-email", "mod-meeting-vocab", "mod-persuasive-pitch", "mod-exec-debate"]
-  },
-  {
-    id: "exam-preparation",
-    title: "Exam Preparation (IELTS / TOEFL)",
-    category: "Target Score Track",
-    levels: "B1 – C2",
-    summary: "Timed speaking Part 2 storytelling, academic precision, and high-band structure drills.",
-    moduleIds: ["mod-ielts-part2", "mod-c2-rhetoric"]
-  },
-  {
-    id: "day-to-day-english",
-    title: "Day-to-Day English",
-    category: "Everyday Confidence",
-    levels: "A1 – B1",
-    summary: "Natural small talk, travel situations, café ordering, and confident real-world conversation.",
-    moduleIds: ["mod-a1-greetings", "mod-fluency-cafes"]
-  },
-  {
-    id: "speaking-accelerator",
-    title: "Speaking Fluency Accelerator",
-    category: "Live Voice Practice",
-    levels: "A2 – C1",
-    summary: "Rapid-response speaking drills, pronunciation rhythm, and conversation stamina.",
-    moduleIds: ["mod-fluency-cafes", "mod-meeting-vocab", "mod-ielts-part2", "mod-persuasive-pitch"]
-  },
-  {
-    id: "private-tutoring",
-    title: "1-on-1 Private Tutoring",
-    category: "Custom Coaching",
-    levels: "A1 – C2",
-    summary: "Tailored grammar repair, pronunciation feedback, and career-specific roleplay.",
-    moduleIds: ["mod-a1-greetings", "mod-exec-email", "mod-exec-debate", "mod-c2-rhetoric"]
-  }
-];
+const COURSE_CATALOG = MASTER_COURSES.map((course) => ({
+  id: course.id,
+  title: course.title,
+  category: course.track || course.program || "Curriculum",
+  levels: course.level || "B1",
+  summary: course.description || `${(course.lessons || []).length} structured units.`,
+  moduleIds: (course.lessons || []).map((l) => l.id)
+}));
 
-const NEW_MODULES = [
-  {
-    id: "mod-a1-greetings",
-    courseId: "day-to-day-english",
-    level: "A1",
-    program: "Day-to-Day English",
-    title: "Confident First Introductions",
-    duration: "15 min",
-    xp: 90,
-    summary: "Master warm greetings, names, origins, and natural follow-up questions.",
-    stages: [
-      {
-        heading: "Stage 1 · Core Greeting Phrases",
-        phrase: "Hi, I'm pleased to meet you. What brings you to Casablanca?",
-        tip: "Keep your tone open and connect your greeting with one easy question.",
-        task: "Say the phrase out loud twice, stressing 'pleased' and 'brings'."
-      },
-      {
-        heading: "Stage 2 · Mini Dialogue Flow",
-        phrase: "A: How is your week going so far? — B: Really well, thanks! I started a new English course.",
-        tip: "Avoid stopping at just 'Fine, thank you.' Add one short detail to keep the conversation alive.",
-        task: "Practice answering with your own real job or study detail."
-      },
-      {
-        heading: "Stage 3 · Warm Sign-Off",
-        phrase: "It was great talking with you. Let's catch up again soon!",
-        tip: "Use a friendly falling intonation at the end of 'again soon.'",
-        task: "Complete this stage to bank your full module XP."
-      }
-    ]
-  },
-  {
-    id: "mod-fluency-cafes",
-    courseId: "day-to-day-english",
-    level: "A2",
-    program: "Day-to-Day English",
-    title: "Natural Café & Travel Requests",
-    duration: "20 min",
-    xp: 100,
-    summary: "Order smoothly, ask polite follow-ups, and handle quick changes without hesitation.",
-    stages: [
-      {
-        heading: "Stage 1 · Polite Softening",
-        phrase: "Could I possibly get an iced latte with oat milk, please?",
-        tip: "'Could I possibly' or 'Could I get' sounds much more natural than 'Give me.'",
-        task: "Listen to the rhythm and practice making two café requests."
-      },
-      {
-        heading: "Stage 2 · Clarifying Details",
-        phrase: "Excuse me, does this sandwich come with a side salad or fries?",
-        tip: "Group 'come with a' smoothly together as one connected phrase.",
-        task: "Speak the question clearly at steady conversation speed."
-      },
-      {
-        heading: "Stage 3 · Handling Mistakes Gracefully",
-        phrase: "No problem at all—could we swap this for the sparkling water when you have a moment?",
-        tip: "Calm, polite phrasing resolves issues effortlessly.",
-        task: "Wrap up the module to claim your completion bonus."
-      }
-    ]
-  },
-  {
-    id: "mod-exec-email",
-    courseId: "business-english",
-    level: "B1",
-    program: "Business English",
-    title: "Writing Clear Business Updates",
-    duration: "25 min",
-    xp: 120,
-    summary: "Turn long, hesitant messages into crisp action-focused updates for clients and teams.",
-    stages: [
-      {
-        heading: "Stage 1 · Direct Opening Line",
-        phrase: "I am writing to share a brief update on Thursday's client timeline and next steps.",
-        tip: "State your purpose in the very first sentence so busy readers immediately follow.",
-        task: "Read the sentence aloud and draft a 1-line update for your own work."
-      },
-      {
-        heading: "Stage 2 · Requesting Action Clearly",
-        phrase: "Could you please confirm your availability by Wednesday at 3:00 PM?",
-        tip: "Always pair requests with a clear deadline rather than writing 'as soon as possible.'",
-        task: "Practice turning 'Reply fast please' into this polite professional ask."
-      },
-      {
-        heading: "Stage 3 · Confident Closing",
-        phrase: "Please let me know if any adjustments are needed before we finalize.",
-        tip: "Short closings sound assured and cooperative.",
-        task: "Mark this stage done to complete the module."
-      }
-    ]
-  },
-  {
-    id: "mod-meeting-vocab",
-    courseId: "business-english",
-    level: "B1",
-    program: "Business English",
-    title: "High-Impact Meeting Phrases",
-    duration: "25 min",
-    xp: 120,
-    summary: "Interrupt politely, transition topics smoothly, and summarize team decisions aloud.",
-    stages: [
-      {
-        heading: "Stage 1 · Jumping In Politely",
-        phrase: "If I could just add one quick point here before we move on...",
-        tip: "Use a rising-then-level tone so teammates welcome your contribution.",
-        task: "Repeat this bridge phrase three times at natural speed."
-      },
-      {
-        heading: "Stage 2 · Aligning Decisions",
-        phrase: "Just to make sure we are aligned, the product team will lead the draft and engineering will review Friday.",
-        tip: "Recapping owners + dates prevents misunderstandings and shows leadership.",
-        task: "Practice summarizing a real meeting task using this structure."
-      },
-      {
-        heading: "Stage 3 · Guiding Next Steps",
-        phrase: "Let's circle back on the budget figures once the updated quote arrives.",
-        tip: "'Circle back' is natural everyday business English.",
-        task: "Finish the final stage to unlock XP."
-      }
-    ]
-  },
-  {
-    id: "mod-ielts-part2",
-    courseId: "exam-preparation",
-    level: "B2",
-    program: "Exam Preparation",
-    title: "IELTS Speaking Part 2 Storytelling",
-    duration: "30 min",
-    xp: 140,
-    summary: "Structure a vivid 2-minute story effortlessly with strong transitions and sensory detail.",
-    stages: [
-      {
-        heading: "Stage 1 · Instant Hook Opening",
-        phrase: "One memorable experience that genuinely changed my perspective happened two summers ago.",
-        tip: "Never start with 'Today I will talk about...' — open directly with vivid framing.",
-        task: "Deliver your opening hook cleanly in under 5 seconds."
-      },
-      {
-        heading: "Stage 2 · Building Rich Contrast",
-        phrase: "At first I felt slightly overwhelmed; however, within an hour I found my rhythm.",
-        tip: "Using contrast markers ('however', 'nevertheless') boosts Coherence & Cohesion scores.",
-        task: "Speak a two-sentence contrast story from your own experience."
-      },
-      {
-        heading: "Stage 3 · Reflective Ending",
-        phrase: "Looking back, that challenge taught me why consistent practice beats last-minute cramming.",
-        tip: "End calmly on a clear takeaway instead of running out of things to say.",
-        task: "Complete this stage to earn full B2 storytelling credit."
-      }
-    ]
-  },
-  {
-    id: "mod-persuasive-pitch",
-    courseId: "speaking-accelerator",
-    level: "B2",
-    program: "Speaking Fluency",
-    title: "Persuasive Client Proposals",
-    duration: "30 min",
-    xp: 140,
-    summary: "Present benefits over features, handle pricing objections calmly, and win agreement.",
-    stages: [
-      {
-        heading: "Stage 1 · Outcome-First Framing",
-        phrase: "What this approach solves for your team is the three-hour weekly reporting bottleneck.",
-        tip: "Anchor on the problem solved before naming any product details.",
-        task: "Deliver this sentence with confident pauses around 'for your team'."
-      },
-      {
-        heading: "Stage 2 · Responding to Objections",
-        phrase: "I completely understand why timeline certainty matters most here—let's break it into weekly milestones.",
-        tip: "Validate first, pivot calmly second.",
-        task: "Roleplay responding to a budget or deadline question aloud."
-      },
-      {
-        heading: "Stage 3 · Clear Call to Action",
-        phrase: "Shall we lock in a 15-minute kickoff on Monday to map out week one?",
-        tip: "Propose a specific, low-friction next step.",
-        task: "Finish the module to bank XP."
-      }
-    ]
-  },
-  {
-    id: "mod-exec-debate",
-    courseId: "business-english",
-    level: "C1",
-    program: "Business English",
-    title: "Executive Debate & Diplomatic Nuance",
-    duration: "35 min",
-    xp: 160,
-    summary: "Disagree tactfully, hedge claims accurately, and defend complex positions under pressure.",
-    stages: [
-      {
-        heading: "Stage 1 · Diplomatic Pushback",
-        phrase: "While I see the merit in expanding immediately, the operational risk may outweigh short-term gains.",
-        tip: "'While I see the merit in...' softens disagreement without weakening your argument.",
-        task: "Practice delivering this pushback at a measured, composed pace."
-      },
-      {
-        heading: "Stage 2 · Precision Hedging",
-        phrase: "The data strongly suggests a correlation, though further testing is warranted before committing.",
-        tip: "C1 speakers distinguish certainty from strong probability naturally.",
-        task: "Replace 'definitely proves' with precise hedging language."
-      },
-      {
-        heading: "Stage 3 · Decisive Synthesis",
-        phrase: "In light of both constraints, a phased rollout strikes the most practical balance.",
-        tip: "Conclude debates by synthesizing opposing views into one clear path forward.",
-        task: "Complete this stage to earn C1 XP credit."
-      }
-    ]
-  },
-  {
-    id: "mod-c2-rhetoric",
-    courseId: "exam-preparation",
-    level: "C2",
-    program: "Mastery Rhetoric",
-    title: "C2 Inversion, Nuance & Rhetoric",
-    duration: "35 min",
-    xp: 180,
-    summary: "Wield negative inversion, subtle register shifts, and idiomatic precision effortlessly.",
-    stages: [
-      {
-        heading: "Stage 1 · Emphatic Inversion",
-        phrase: "Not only did the pilot exceed engagement benchmarks, but it also halved onboarding friction.",
-        tip: "Use emphatic negative inversion selectively in key keynote or essay moments.",
-        task: "Deliver this sentence with crisp stress on 'Not only' and 'also'."
-      },
-      {
-        heading: "Stage 2 · Register Adaptation",
-        phrase: "Should unforeseen bottlenecks arise, we retain ample contingency capacity to pivot cleanly.",
-        tip: "Formal conditional inversion signals effortless command in executive settings.",
-        task: "Contrast how you would phrase this casually vs formally."
-      },
-      {
-        heading: "Stage 3 · Nuanced Conclusion",
-        phrase: "Ultimately, sustainable fluency stems less from memorized rules than from deliberate daily dialogue.",
-        tip: "Parallel comparisons ('less from X than from Y') create memorable rhetoric.",
-        task: "Complete the final mastery module!"
-      }
-    ]
-  }
-];
+function buildStagesFromLesson(lesson) {
+  const rules = Array.isArray(lesson?.ruleDetails) ? lesson.ruleDetails : [];
+  const total = rules.length;
+  const stages = rules.map((r, idx) => {
+    const examplesText = (r.examples || [])
+      .map((ex, i) => `${i + 1}. ${ex.sentence}${ex.note ? ` — ${ex.note}` : ""}`)
+      .join(" | ");
+    const ex = r.exercise || null;
+    return {
+      heading: `Rule ${r.num || idx + 1} of ${total} · ${r.title || "Core Concept"}`,
+      phrase: r.body || lesson.rulesText || lesson.notes || "",
+      tip: examplesText || "Read each example aloud twice to lock in the pattern.",
+      task: ex ? `${ex.type}: ${ex.prompt}` : `Write 2 original sentences using ${r.title || lesson.title}.`,
+      exercise: ex
+    };
+  });
+  const bonus = buildBonusExerciseForLesson(lesson);
+  stages.push({
+    heading: "Bonus Mastery · Speaking & Synthesis",
+    phrase: bonus.prompt,
+    tip: bonus.answer,
+    task: `${bonus.type}: Complete this final check to earn bonus XP.`,
+    exercise: bonus
+  });
+  return stages;
+}
+
+const NEW_MODULES = MASTER_LESSONS.map((lesson) => ({
+  id: lesson.id,
+  courseId: lesson.courseId,
+  level: lesson.level || "B1",
+  program: lesson.program || lesson.track || "English",
+  track: lesson.track || "Grammar",
+  title: lesson.title,
+  duration: lesson.duration || "35 min",
+  xp: (Array.isArray(lesson.ruleDetails) ? lesson.ruleDetails.length * 25 : 50) + 40,
+  summary: lesson.notes || lesson.rulesText || `Master ${lesson.title} step by step.`,
+  stages: buildStagesFromLesson(lesson)
+}));
 
 const QUIZ_DECKS = [
   { id: "quiz-a1", title: "A1 Foundations Sprint", level: "A1", count: 5, xpBase: 100, description: "Core present tense, everyday vocabulary, and polite basics." },
@@ -423,11 +189,8 @@ function defaultGamificationState() {
     streakDays: 3,
     lastActivityDate: "",
     activeWeekDays: [todayDayCode()],
-    savedCourses: ["business-english", "speaking-accelerator"],
-    moduleProgress: {
-      "mod-exec-email": { completedStages: [0, 1], completed: false },
-      "mod-fluency-cafes": { completedStages: [0, 1, 2], completed: true }
-    },
+    savedCourses: [MASTER_COURSES[0]?.id, MASTER_COURSES[4]?.id].filter(Boolean),
+    moduleProgress: {},
     quizHistory: [],
     speakingLogs: [],
     speakingMinutesWeek: 15,
@@ -1196,7 +959,27 @@ function renderModulesGrid() {
     return;
   }
 
-  list.forEach((mod) => {
+  if (activeModuleTrackFilter) {
+    const activeCourse = COURSE_CATALOG.find((c) => c.id === activeModuleTrackFilter);
+    const bar = document.createElement("div");
+    bar.style.cssText = "grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;";
+    bar.innerHTML = `<span style="font-size:13px;font-weight:600;color:#312e81;">Showing ${list.length} units in <strong>${activeCourse?.title || activeModuleTrackFilter}</strong></span>`;
+    const clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "portal-button-secondary sp-btn-sm";
+    clearBtn.textContent = "Show All 1,026 Units";
+    clearBtn.addEventListener("click", () => {
+      activeModuleTrackFilter = "";
+      visibleModuleCount = 24;
+      renderModulesGrid();
+    });
+    bar.append(clearBtn);
+    grid.append(bar);
+  }
+
+  const slice = list.slice(0, visibleModuleCount);
+
+  slice.forEach((mod) => {
     const progress = gamificationState.moduleProgress?.[mod.id] || { completedStages: [], completed: false };
     const doneStages = progress.completedStages?.length || 0;
     const totalStages = mod.stages.length;
@@ -1207,6 +990,16 @@ function renderModulesGrid() {
     card.className = "sp-item-card";
 
     const top = document.createElement("div");
+    const bannerWrap = document.createElement("div");
+    bannerWrap.style.marginBottom = "10px";
+    bannerWrap.innerHTML = getLessonIllustrationSvg({
+      track: mod.track,
+      program: mod.program,
+      level: mod.level,
+      title: mod.title,
+      compact: true
+    });
+
     const meta = document.createElement("div");
     meta.className = "sp-meta-line sp-tabular";
     meta.innerHTML = `<strong>${mod.level}</strong><span>·</span><span>${mod.program}</span><span>·</span><span>${mod.duration}</span><span>·</span><span class="is-xp">+${mod.xp} XP</span>`;
@@ -1236,7 +1029,7 @@ function renderModulesGrid() {
     track.append(fill);
     progWrap.append(progLabel, track);
 
-    top.append(meta, title, desc, progWrap);
+    top.append(bannerWrap, meta, title, desc, progWrap);
 
     const footer = document.createElement("div");
     footer.className = "sp-item-footer";
@@ -1257,6 +1050,21 @@ function renderModulesGrid() {
     card.append(top, footer);
     grid.append(card);
   });
+
+  if (list.length > slice.length) {
+    const moreWrap = document.createElement("div");
+    moreWrap.style.cssText = "grid-column:1/-1;display:flex;justify-content:center;padding:12px 0;";
+    const moreBtn = document.createElement("button");
+    moreBtn.type = "button";
+    moreBtn.className = "portal-button-secondary";
+    moreBtn.textContent = `Show More Units (${slice.length} of ${list.length})`;
+    moreBtn.addEventListener("click", () => {
+      visibleModuleCount += 24;
+      renderModulesGrid();
+    });
+    moreWrap.append(moreBtn);
+    grid.append(moreWrap);
+  }
 }
 
 function speakText(text) {
@@ -1286,6 +1094,16 @@ function openModuleModal(moduleId) {
   metaEl.innerHTML = `<strong>${mod.level}</strong><span>·</span><span>${mod.program}</span><span>·</span><span>${mod.duration}</span><span>·</span><span class="is-xp">+${mod.xp} XP</span>`;
   titleEl.textContent = mod.title;
   bodyEl.replaceChildren();
+
+  const heroBanner = document.createElement("div");
+  heroBanner.style.marginBottom = "12px";
+  heroBanner.innerHTML = getLessonIllustrationSvg({
+    track: mod.track,
+    program: mod.program,
+    level: mod.level,
+    title: mod.title
+  });
+  bodyEl.append(heroBanner);
 
   const intro = document.createElement("p");
   intro.className = "portal-note";
@@ -1324,6 +1142,48 @@ function openModuleModal(moduleId) {
     task.style.fontWeight = "600";
     task.textContent = `Practice: ${stage.task}`;
 
+    // Interactive quick-check options when stage.exercise has A) / | options
+    const exCheckWrap = document.createElement("div");
+    const ansStr = stage.exercise?.answer || "";
+    const arrowParts = ansStr.split("-> Answer:");
+    if (arrowParts.length === 2) {
+      const correctVal = arrowParts[1].trim();
+      const rawOpts = arrowParts[0].trim();
+      let opts = [];
+      if (rawOpts.includes("|")) {
+        opts = rawOpts.split("|").map((s) => s.trim()).filter(Boolean);
+      } else {
+        const mcMatches = rawOpts.match(/[A-D]\)\s*[^A-D)]+/g);
+        if (mcMatches) opts = mcMatches.map((s) => s.trim());
+      }
+      if (opts.length >= 2) {
+        exCheckWrap.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px;";
+        const fb = document.createElement("div");
+        fb.style.cssText = "width:100%;font-size:12.5px;font-weight:600;margin-top:4px;";
+        opts.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "portal-button-secondary sp-btn-sm";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            const isCorrect =
+              opt.toLowerCase() === correctVal.toLowerCase() ||
+              opt.toUpperCase().startsWith(`${correctVal.toUpperCase()})`);
+            exCheckWrap.querySelectorAll("button").forEach((b) => {
+              b.style.borderColor = "";
+              b.style.background = "";
+            });
+            btn.style.background = isCorrect ? "#dcfce7" : "#fee2e2";
+            btn.style.borderColor = isCorrect ? "#16a34a" : "#dc2626";
+            fb.style.color = isCorrect ? "#15803d" : "#b91c1c";
+            fb.textContent = isCorrect ? "✅ Correct! Great job." : `❌ Try again (Hint: check the rule above).`;
+          });
+          exCheckWrap.append(btn);
+        });
+        exCheckWrap.append(fb);
+      }
+    }
+
     const actions = document.createElement("div");
     actions.className = "portal-actions";
 
@@ -1356,7 +1216,7 @@ function openModuleModal(moduleId) {
     });
 
     actions.append(listenBtn, completeBtn);
-    box.append(h, quote, tip, task, actions);
+    box.append(h, quote, tip, task, exCheckWrap, actions);
     stageList.append(box);
   });
 
@@ -1422,6 +1282,16 @@ function renderCoursesGrid() {
     card.className = "sp-item-card";
 
     const top = document.createElement("div");
+    const bannerWrap = document.createElement("div");
+    bannerWrap.style.marginBottom = "10px";
+    bannerWrap.innerHTML = getLessonIllustrationSvg({
+      track: course.category,
+      program: course.title,
+      level: course.levels,
+      title: course.title,
+      compact: true
+    });
+
     const meta = document.createElement("div");
     meta.className = "sp-meta-line sp-tabular";
     meta.textContent = `${course.category} · ${course.levels} · ${totalMods} modules`;
@@ -1451,7 +1321,7 @@ function renderCoursesGrid() {
     track.append(fill);
     progWrap.append(progLabel, track);
 
-    top.append(meta, title, desc, progWrap);
+    top.append(bannerWrap, meta, title, desc, progWrap);
 
     const footer = document.createElement("div");
     footer.className = "sp-item-footer";
