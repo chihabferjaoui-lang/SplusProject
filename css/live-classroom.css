@@ -1540,3 +1540,35 @@ html, body.lc-body {
     font-size: 10px;
   }
 }
+
+/* Lively per-rule visual cards & interactive polish */
+.lc-rule-visual {
+  margin-bottom: 12px;
+  border-radius: 10px;
+  box-shadow: 0 8px 18px -10px rgba(15, 23, 42, 0.35);
+}
+
+.lc-rule-block {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lc-rule-block:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -14px rgba(15, 23, 42, 0.22);
+}
+
+.lc-rule-example-item {
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.lc-rule-example-item:hover {
+  background-color: #f8fafc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lc-rule-block,
+  .lc-rule-example-item {
+    transition: none;
+    transform: none;
+  }
+}

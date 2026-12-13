@@ -3058,16 +3058,46 @@
           .join("");
       } else if (Array.isArray(lesson.ruleDetails) && lesson.ruleDetails.length > 0) {
         const totalRules = lesson.ruleDetails.length;
+        const rulePalettes = [
+          ["#4f46e5", "#06b6d4", "Pattern & Form", "M4 6h16M4 12h10M4 18h14"],
+          ["#0d9488", "#10b981", "In Conversation", "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"],
+          ["#d97706", "#f59e0b", "Contrast & Nuance", "M13 2L3 14h9l-1 8 10-12h-9l1-8z"],
+          ["#e11d48", "#f97316", "Fluency Mastery", "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"]
+        ];
         orderedHtml = lesson.ruleDetails
           .map((r, rIdx) => {
             const ruleExamples = Array.isArray(r.examples) ? r.examples : [];
             const ex = r.exercise || null;
+            const pal = rulePalettes[rIdx % rulePalettes.length];
+            const firstSentence = ruleExamples[0]?.sentence || r.title || "";
+            const visualSvg = `
+              <div class="lc-rule-visual" style="--lc-accent-a:${pal[0]};--lc-accent-b:${pal[1]};">
+                <svg viewBox="0 0 420 68" width="100%" height="68" role="img" aria-label="Rule ${r.num || rIdx + 1} visual" style="display:block;border-radius:10px;overflow:hidden;">
+                  <defs>
+                    <linearGradient id="lc-rg-${rIdx}" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="${pal[0]}"/>
+                      <stop offset="100%" stop-color="${pal[1]}"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="420" height="68" fill="url(#lc-rg-${rIdx})"/>
+                  <circle cx="385" cy="14" r="34" fill="rgba(255,255,255,0.14)"/>
+                  <circle cx="348" cy="60" r="22" fill="rgba(255,255,255,0.10)"/>
+                  <rect x="14" y="14" width="40" height="40" rx="10" fill="rgba(255,255,255,0.22)"/>
+                  <g transform="translate(22, 22)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="${pal[3]}"/>
+                  </g>
+                  <text x="66" y="29" fill="rgba(255,255,255,0.9)" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" font-weight="800" letter-spacing="0.06em">RULE ${r.num || rIdx + 1} · ${pal[2].toUpperCase()}</text>
+                  <text x="66" y="49" fill="#ffffff" font-family="system-ui,-apple-system,sans-serif" font-size="13.5" font-weight="700">${escapeHtml(firstSentence.slice(0, 48))}</text>
+                </svg>
+              </div>
+            `;
             return `
-              <section class="lc-rule-block ${r.isWarning ? "is-warning" : ""}" data-stage-rule="${r.num || rIdx + 1}">
+              <section class="lc-rule-block ${r.isWarning ? "is-warning" : ""}" data-stage-rule="${r.num || rIdx + 1}" style="border-left:4px solid ${pal[0]};">
+                ${visualSvg}
                 <div class="lc-rule-block-head">
-                  <span class="lc-rule-num">${r.num || rIdx + 1}</span>
+                  <span class="lc-rule-num" style="background:${pal[0]};color:#fff;">${r.num || rIdx + 1}</span>
                   <div style="min-width:0;flex:1;">
-                    <div class="lc-stage-ex-type" style="color:${r.isWarning ? "#b45309" : "#0284c7"};">Rule ${r.num || rIdx + 1} of ${totalRules}</div>
+                    <div class="lc-stage-ex-type" style="color:${r.isWarning ? "#b45309" : pal[0]};">Rule ${r.num || rIdx + 1} of ${totalRules}</div>
                     <div class="lc-rule-title">${escapeHtml(r.title || `Rule ${r.num || rIdx + 1}`)}</div>
                     ${rIdx === 0 && lesson.rulesFormula ? `<div class="lc-rule-formula" style="margin-top:6px;">🧩 ${escapeHtml(lesson.rulesFormula)}</div>` : ""}
                     <div class="lc-rule-body">${escapeHtml(r.body || "")}</div>
@@ -3077,9 +3107,12 @@
                   <div class="lc-rule-examples">
                     <div class="lc-rule-section-label">💡 Examples for Rule ${r.num || rIdx + 1} (${ruleExamples.length})</div>
                     ${ruleExamples.map((exm, i) => `
-                      <div class="lc-rule-example-item">
-                        <strong>${i + 1}. ${escapeHtml(exm.sentence)}</strong>
-                        ${exm.note ? `<div class="lc-rule-example-note">${escapeHtml(exm.note)}</div>` : ""}
+                      <div class="lc-rule-example-item" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                        <div>
+                          <strong>${i + 1}. ${escapeHtml(exm.sentence)}</strong>
+                          ${exm.note ? `<div class="lc-rule-example-note">${escapeHtml(exm.note)}</div>` : ""}
+                        </div>
+                        <button type="button" class="lc-btn-sm" data-speak-snippet="${escapeHtml(exm.sentence)}" title="Hear pronunciation" style="flex-shrink:0;padding:4px 9px;font-size:11.5px;">🔊 Hear</button>
                       </div>
                     `).join("")}
                   </div>
@@ -3097,6 +3130,22 @@
             `;
           })
           .join("");
+        const bonusPrompt = lesson.ruleDetails[0]?.examples?.[0]?.sentence
+          ? `Create 2 original sentences modeled on "${lesson.ruleDetails[0].examples[0].sentence}" and share them aloud with the class.`
+          : `Summarize the ${totalRules} rules of "${lesson.title}" in 3 spoken sentences.`;
+        orderedHtml += `
+          <section class="lc-rule-block" style="border-left:4px solid #10b981;background:linear-gradient(135deg,#f0fdf4,#ecfeff);">
+            <div class="lc-rule-block-head">
+              <span class="lc-rule-num" style="background:#10b981;color:#fff;">★</span>
+              <div style="min-width:0;flex:1;">
+                <div class="lc-stage-ex-type" style="color:#047857;">Bonus Speaking &amp; Mastery Challenge</div>
+                <div class="lc-rule-title">Live Class Rapid-Fire Practice</div>
+                <div class="lc-rule-body">${escapeHtml(bonusPrompt)}</div>
+              </div>
+              <button type="button" class="lc-btn-sm" data-speak-snippet="${escapeHtml(bonusPrompt)}" style="flex-shrink:0;">🔊 Hear</button>
+            </div>
+          </section>
+        `;
       } else {
         const rulesHtml = (lesson.rulesFormula || lesson.rulesText)
           ? `
@@ -3709,6 +3758,18 @@
         window.speechSynthesis.speak(u);
       });
       stageLessonExercises?.addEventListener("click", (e) => {
+        const speakBtn = e.target.closest("[data-speak-snippet]");
+        if (speakBtn) {
+          const text = speakBtn.getAttribute("data-speak-snippet") || "";
+          if (text && "speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = "en-US";
+            u.rate = 0.94;
+            window.speechSynthesis.speak(u);
+          }
+          return;
+        }
         const ruleBtn = e.target.closest("[data-launch-ex-rule]");
         const stepBtn = e.target.closest("[data-launch-ex-step]");
         const pollBtn = e.target.closest("[data-launch-ex-poll]");
