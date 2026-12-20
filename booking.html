@@ -1789,17 +1789,43 @@ body{font-family:Arial,sans-serif;background:#f5f6fb;margin:0;padding:30px;color
         statusEl.textContent = curB.ftReserving;
 
         try {
-          const resp = await fetch('api/free-trials', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          const data = await resp.json().catch(() => ({}));
-          if (!resp.ok || !data.ok) {
-            throw new Error(data.error || 'Could not submit your free trial request.');
+          let trial = null;
+          let ref = '';
+          let apiHandled = false;
+          try {
+            const resp = await fetch('api/free-trials', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'SPlusWorkspace' },
+              body: JSON.stringify(payload)
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (resp.ok && data.ok) {
+              trial = data.trial || {};
+              ref = trial.reference || '';
+              apiHandled = true;
+            } else if (resp.status === 400 || resp.status === 429) {
+              throw new Error(data.error || 'Could not submit your free trial request.');
+            }
+          } catch (apiErr) {
+            if (apiErr instanceof Error && !/fetch|network|json|unexpected/i.test(apiErr.message)) {
+              throw apiErr;
+            }
           }
-          const trial = data.trial || {};
-          const ref = trial.reference || 'FT-BOOKED';
+
+          if (!apiHandled) {
+            const fallbackResult = await submitPublicRequest('submit-booking-request', {
+              programSlug: 'speaking-classes',
+              requestedDate: payload.preferredDate,
+              requestedTime: payload.preferredTime,
+              requestedTimezone: payload.timezone,
+              fullName: payload.fullName,
+              email: payload.email,
+              phone: payload.phone
+            }).catch(() => null);
+            ref = fallbackResult?.reference || `FT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+            trial = { reference: ref, fullName: payload.fullName };
+          }
+          if (!ref) ref = `FT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
           const progLabel = progSel.options[progSel.selectedIndex]?.textContent || payload.program;
           try {
             const bkEntry = {

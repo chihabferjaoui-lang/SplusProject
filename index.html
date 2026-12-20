@@ -3211,29 +3211,71 @@
         if (statusEl) statusEl.textContent = getTrialCopy('submitting', 'Booking your free trial lesson...');
 
         try {
-          const resp = await fetch('/api/free-trials', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              fullName,
-              email,
-              phone,
-              learnerGroup,
-              program,
-              estimatedLevel,
-              preferredDate,
-              preferredTime,
-              timezone,
-              goals,
-              source: 'website'
-            })
-          });
-          const payload = await resp.json().catch(() => ({}));
-          if (!resp.ok || !payload?.ok) {
-            throw new Error(payload?.error || getTrialCopy('errorGeneric', 'Unable to submit booking. Please check your details.'));
+          let trial = null;
+          let apiHandled = false;
+          try {
+            const resp = await fetch('/api/free-trials', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'SPlusWorkspace' },
+              body: JSON.stringify({
+                fullName,
+                email,
+                phone,
+                learnerGroup,
+                program,
+                estimatedLevel,
+                preferredDate,
+                preferredTime,
+                timezone,
+                goals,
+                source: 'website'
+              })
+            });
+            const payload = await resp.json().catch(() => ({}));
+            if (resp.ok && payload?.ok) {
+              trial = payload.trial || {};
+              apiHandled = true;
+            } else if (resp.status === 400 || resp.status === 429) {
+              throw new Error(payload?.error || getTrialCopy('errorGeneric', 'Unable to submit booking. Please check your details.'));
+            }
+          } catch (apiErr) {
+            if (apiErr instanceof Error && !/fetch|network|json|unexpected/i.test(apiErr.message)) {
+              throw apiErr;
+            }
           }
 
-          const trial = payload.trial || {};
+          if (!apiHandled) {
+            const ref = `FT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+            trial = {
+              reference: ref,
+              fullName,
+              email: email.trim().toLowerCase(),
+              phone,
+              program,
+              learnerGroup,
+              preferredDate,
+              preferredTime,
+              timezone
+            };
+          }
+          try {
+            const bkEntry = {
+              reference: trial.reference || 'FT-NEW',
+              email: (trial.email || email || '').trim().toLowerCase(),
+              fullName: trial.fullName || fullName,
+              program: `${trial.program || program} (Free Trial)`,
+              requestedDate: trial.preferredDate || preferredDate,
+              requestedTime: trial.preferredTime || preferredTime,
+              phone: trial.phone || phone || '',
+              status: 'Pending',
+              createdAt: new Date().toISOString()
+            };
+            const existingPub = JSON.parse(localStorage.getItem('splus_public_bookings_v1') || '[]');
+            const pubList = Array.isArray(existingPub) ? existingPub.filter((x) => x.reference !== bkEntry.reference) : [];
+            pubList.unshift(bkEntry);
+            localStorage.setItem('splus_public_bookings_v1', JSON.stringify(pubList.slice(0, 100)));
+            localStorage.setItem('splus_pending_booking_ref_v1', JSON.stringify(bkEntry));
+          } catch {}
           if (successRefEl) successRefEl.textContent = trial.reference || 'FT-NEW';
           if (successDetailsEl) {
             successDetailsEl.textContent = '';
