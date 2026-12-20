@@ -4,7 +4,7 @@ import {
   getSupabaseClient
 } from "./supabase-client.js";
 import { submitPublicRequest } from "./public-submissions.js";
-import { MASTER_COURSES, MASTER_LESSONS } from "./curriculum-catalog.js?v=20261208a";
+import { MASTER_COURSES, MASTER_LESSONS } from "./curriculum-catalog.js?v=20261220b";
 import { getLessonIllustrationSvg, buildBonusExerciseForLesson } from "./lesson-visuals.js";
 
 const message = document.querySelector("[data-portal-message]");

@@ -3,7 +3,7 @@ import {
   MASTER_COURSE_DEFS,
   MASTER_LESSONS,
   MASTER_COURSES
-} from "./curriculum-catalog.js?v=20261208a";
+} from "./curriculum-catalog.js?v=20261220b";
 
 const config = window.SPLUS_SUPABASE_CONFIG || {
   url: "",

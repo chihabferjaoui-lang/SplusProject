@@ -3520,7 +3520,7 @@
       const storageMeta = loadLessonsStorageMeta();
       if (state.availableLessons.length >= 100 && !storageMeta.masterOmitted) return;
       try {
-        const mod = await import("./curriculum-catalog.js?v=20261208a");
+        const mod = await import("./curriculum-catalog.js?v=20261220b");
         if (state.destroyed) return;
         const catalogLessons = Array.isArray(mod?.MASTER_LESSONS) ? mod.MASTER_LESSONS : [];
         if (!catalogLessons.length) return;

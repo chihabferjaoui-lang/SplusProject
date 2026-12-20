@@ -14,6 +14,7 @@ import { RULES_AG } from "./curriculum/rules-ag.js?v=20261208a";
 import { RULES_AV } from "./curriculum/rules-av.js?v=20261208a";
 import { RULES_AP_AI } from "./curriculum/rules-ap-ai.js?v=20261208a";
 import { ALL_RULE_PRACTICE } from "./curriculum/rule-practice-index.js?v=20261208a";
+import { C2_COURSE_DEF, C2_MASTERY_LESSONS } from "./c2-mastery-units.js?v=20261220a";
 
 const ALL_MULTI_RULES = {
   ...RULES_FG,
@@ -147,7 +148,8 @@ export const MASTER_COURSE_DEFS = [
     theme: "purple",
     activityCount: 4,
     description: "60 executive rhetoric and advanced idiom units for diplomatic disagreement, strategic framing, negotiation nuance, and persuasive leadership."
-  }
+  },
+  C2_COURSE_DEF
 ];
 
 const NORMALIZED_FOUNDATION_LESSONS = FOUNDATION_GRAMMAR_LESSONS.map((lesson) => ({
@@ -163,7 +165,8 @@ const RAW_MASTER_LESSONS = [
   ...ELEMENTARY_TRACK_LESSONS,
   ...INTERMEDIATE_GRAMMAR_LESSONS,
   ...INTERMEDIATE_SKILLS_LESSONS,
-  ...ADVANCED_TRACK_LESSONS
+  ...ADVANCED_TRACK_LESSONS,
+  ...C2_MASTERY_LESSONS
 ];
 
 export const MASTER_LESSONS = RAW_MASTER_LESSONS.map((lesson) => {
