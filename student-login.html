@@ -61,6 +61,9 @@
           <label><span data-i18n="signup.realEmail">Real email address</span>
             <input name="email" type="email" autocomplete="email" maxlength="254" required>
           </label>
+          <label><span>Booking Reference (Optional — use the same email as your booking)</span>
+            <input name="bookingRef" type="text" placeholder="e.g. BR-... or FT-..." maxlength="40">
+          </label>
           <label><span data-i18n="signup.password">Password (at least 8 characters)</span>
             <input name="password" type="password" autocomplete="new-password" minlength="8" required>
           </label>
@@ -87,6 +90,6 @@
 
   <script src="js/site-i18n.js"></script>
   <script src="js/supabase-config.js"></script>
-  <script type="module" src="js/login.js?v=20261205e"></script>
+  <script type="module" src="js/login.js?v=20261220a"></script>
 </body>
 </html>

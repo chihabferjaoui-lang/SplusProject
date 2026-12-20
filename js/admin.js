@@ -4336,6 +4336,9 @@ function setupEvents() {
       const req = (APP_STATE.booking_requests || []).find(r => r.reference === ref);
       if (req) {
         req.status = "Confirmed";
+        if (supabase && ref) {
+          supabase.from("booking_requests").update({ status: "accepted" }).eq("reference", ref).then(() => null).catch(() => null);
+        }
         const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(req.preferredDate || "") ? req.preferredDate : TODAY_ISO;
         const targetTime = (req.preferredTime && req.preferredTime !== "Flexible") ? req.preferredTime : "14:00";
 
@@ -8250,7 +8253,7 @@ async function verifyBackendAccess() {
     userEmailEl.textContent = resolvedUser?.email || "admin@splusacademy.com";
   }
   await syncAdminScheduleToServer();
-  await Promise.all([loadBackendTeachers(), loadBackendStudents(), loadStaffFluencyGrades(), loadAdminFreeTrials(), loadIrisGuides()]);
+  await Promise.all([loadBackendTeachers(), loadBackendStudents(), loadStaffFluencyGrades(), loadAdminFreeTrials(), loadWebsiteBookingRequests(), loadIrisGuides()]);
   switchView(APP_STATE.active_nav || "overview");
   revealWorkspaceShell();
   return true;
@@ -8669,6 +8672,70 @@ function updateFreeTrialNavAndStats() {
   }
 }
 
+async function loadWebsiteBookingRequests() {
+  APP_STATE.booking_requests = APP_STATE.booking_requests || [];
+  const existingByRef = new Map(APP_STATE.booking_requests.map(r => [String(r.reference || "").toUpperCase(), r]));
+  let changed = false;
+
+  const mergeBookingRow = (row) => {
+    const ref = String(row.reference || "").trim();
+    if (!ref) return;
+    const key = ref.toUpperCase();
+    const mappedStatus = (row.status === "accepted" || row.status === "Confirmed") ? "Confirmed" : "Pending";
+    if (!existingByRef.has(key)) {
+      const entry = {
+        reference: ref,
+        name: row.name || row.full_name || "Student",
+        email: row.email || "",
+        phone: row.phone || "",
+        program: row.program || row.programs?.name || "English Course",
+        preferredDate: row.preferredDate || row.requested_date || "Flexible",
+        preferredTime: (row.preferredTime || row.requested_time || "Flexible").slice(0, 5),
+        status: mappedStatus,
+        submitted: row.submitted || (row.created_at ? new Date(row.created_at).toLocaleDateString("fr-FR") : new Date().toLocaleDateString("fr-FR"))
+      };
+      APP_STATE.booking_requests.unshift(entry);
+      existingByRef.set(key, entry);
+      changed = true;
+    }
+  };
+
+  try {
+    const localPub = JSON.parse(localStorage.getItem("splus_public_bookings_v1") || "[]");
+    if (Array.isArray(localPub)) {
+      localPub.forEach((b) => mergeBookingRow({
+        reference: b.reference,
+        full_name: b.fullName,
+        email: b.email,
+        phone: b.phone,
+        program: b.program,
+        preferredDate: b.requestedDate,
+        preferredTime: b.requestedTime,
+        status: b.status,
+        created_at: b.createdAt
+      }));
+    }
+  } catch {}
+
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("booking_requests")
+        .select("reference, full_name, email, phone, requested_date, requested_time, status, created_at, programs(name)")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (!error && Array.isArray(data)) {
+        data.forEach(mergeBookingRow);
+      }
+    } catch {}
+  }
+
+  if (changed) {
+    saveWorkspaceState();
+    renderApplications();
+  }
+}
+
 async function loadAdminFreeTrials() {
   if (currentStaffRole !== "admin" || !HAS_LOCAL_API) return;
   try {
@@ -8681,6 +8748,30 @@ async function loadAdminFreeTrials() {
       const data = await resp.json().catch(() => ({}));
       backendFreeTrials = Array.isArray(data.trials) ? data.trials : [];
       if (data.stats) freeTrialStats = data.stats;
+      APP_STATE.booking_requests = APP_STATE.booking_requests || [];
+      const existingRefs = new Set(APP_STATE.booking_requests.map(r => String(r.reference || "").toUpperCase()));
+      let addedFromTrials = false;
+      backendFreeTrials.forEach((t) => {
+        const ref = String(t.reference || "").trim();
+        if (!ref || existingRefs.has(ref.toUpperCase())) return;
+        APP_STATE.booking_requests.unshift({
+          reference: ref,
+          name: t.fullName || "Free Trial Student",
+          email: t.email || "",
+          phone: t.phone || "",
+          program: `${t.program || "English"} (Free Trial)`,
+          preferredDate: t.preferredDate || "Flexible",
+          preferredTime: t.preferredTime || "Flexible",
+          status: t.status === "Confirmed" || t.status === "Completed" || t.status === "Converted" ? "Confirmed" : "Pending",
+          submitted: t.createdAt ? new Date(t.createdAt).toLocaleDateString("fr-FR") : new Date().toLocaleDateString("fr-FR")
+        });
+        existingRefs.add(ref.toUpperCase());
+        addedFromTrials = true;
+      });
+      if (addedFromTrials) {
+        saveWorkspaceState();
+        renderApplications();
+      }
     }
   } catch {
     // Keep existing list on transient error

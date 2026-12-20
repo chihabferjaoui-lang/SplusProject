@@ -139,6 +139,20 @@
           </div>
         </div>
 
+        <div id="spLinkedBookingsWrap" style="margin-top:20px;padding:16px;border:1px solid var(--portal-border);border-radius:12px;background:#f8fafc;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;font-size:15px;">My Booking References</h3>
+              <p class="portal-note" style="margin:2px 0 0;">Bookings made with your registered email appear here automatically, or link a booking reference below.</p>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="text" id="spClaimBookingRefInput" placeholder="Enter reference (e.g. BR-... or FT-...)" maxlength="40" style="padding:7px 10px;border:1px solid var(--portal-border);border-radius:8px;font-size:13px;min-width:210px;">
+              <button type="button" class="portal-button-secondary sp-btn-sm" id="spClaimBookingRefBtn">Link Reference</button>
+            </div>
+          </div>
+          <div id="spLinkedBookingsList"></div>
+        </div>
+
         <div id="book-class" hidden style="margin-top:22px;padding-top:20px;border-top:1px solid var(--portal-border);">
           <div class="portal-section-heading">
             <div>
@@ -464,6 +478,6 @@
   <script src="js/question-bank-b1-b2.js"></script>
   <script src="js/question-bank-c1-c2.js"></script>
   <script src="js/live-classroom.js?v=20261213a"></script>
-  <script type="module" src="js/student.js?v=20261213a"></script>
+  <script type="module" src="js/student.js?v=20261220a"></script>
 </body>
 </html>

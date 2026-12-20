@@ -1801,6 +1801,25 @@ body{font-family:Arial,sans-serif;background:#f5f6fb;margin:0;padding:30px;color
           const trial = data.trial || {};
           const ref = trial.reference || 'FT-BOOKED';
           const progLabel = progSel.options[progSel.selectedIndex]?.textContent || payload.program;
+          try {
+            const bkEntry = {
+              reference: ref,
+              email: (payload.email || '').trim().toLowerCase(),
+              fullName: trial.fullName || payload.fullName,
+              program: progLabel,
+              requestedDate: payload.preferredDate,
+              requestedTime: payload.preferredTime,
+              phone: payload.phone || '',
+              status: 'Pending',
+              createdAt: new Date().toISOString()
+            };
+            const existingList = JSON.parse(localStorage.getItem('splus_public_bookings_v1') || '[]');
+            const list = Array.isArray(existingList) ? existingList.filter(x => x.reference !== ref) : [];
+            list.unshift(bkEntry);
+            localStorage.setItem('splus_public_bookings_v1', JSON.stringify(list.slice(0, 100)));
+            localStorage.setItem('splus_pending_booking_ref_v1', JSON.stringify(bkEntry));
+          } catch {}
+          const signupLink = `student-login.html?mode=signup&booking_ref=${encodeURIComponent(ref)}&email=${encodeURIComponent(payload.email || '')}`;
           bot(curB.ftBookedMsg.replace('{ref}', ref));
           setInteractive(`
             <div class="summary">
@@ -1809,10 +1828,14 @@ body{font-family:Arial,sans-serif;background:#f5f6fb;margin:0;padding:30px;color
               <strong>${escapeHTML(curB.ftStudentLbl)}</strong> ${escapeHTML(trial.fullName || payload.fullName)}<br>
               <strong>${escapeHTML(curB.ftProgSummaryLbl)}</strong> ${escapeHTML(progLabel)}<br>
               <strong>${escapeHTML(curB.ftSlotLbl)}</strong> ${escapeHTML(formatDateForDisplay(payload.preferredDate))} ${escapeHTML(curB.ftAt)} ${escapeHTML(formatTimeForDisplay(payload.preferredTime))}
+              <div style="margin-top:10px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:13px;">
+                Create your student account using <strong>${escapeHTML(payload.email || '')}</strong> and reference <strong>${escapeHTML(ref)}</strong> to track this booking in your portal.
+              </div>
             </div>
             <div class="action-row" style="margin-top:14px;">
+              <a class="btn btn-primary" href="${signupLink}">Create Account &amp; Link Booking</a>
               <button type="button" class="btn btn-outline" id="btnFtReset">${escapeHTML(curB.ftAnother)}</button>
-              <a class="btn btn-primary" href="index.html">${escapeHTML(getCopy().nav.home)}</a>
+              <a class="btn btn-outline" href="index.html">${escapeHTML(getCopy().nav.home)}</a>
             </div>
           `);
           document.getElementById('btnFtReset').addEventListener('click', startFlow);
@@ -1992,8 +2015,27 @@ body{font-family:Arial,sans-serif;background:#f5f6fb;margin:0;padding:30px;color
             phone: state.phone
           }, document.getElementById('bookingCaptcha'));
           state.reference = result.reference;
+          try {
+            const bkEntry = {
+              reference: state.reference,
+              email: (state.email || '').trim().toLowerCase(),
+              fullName: state.name,
+              program: state.program,
+              requestedDate: state.dateISO,
+              requestedTime: state.time24,
+              phone: state.phone || '',
+              status: 'Pending',
+              createdAt: new Date().toISOString()
+            };
+            const existingList = JSON.parse(localStorage.getItem('splus_public_bookings_v1') || '[]');
+            const list = Array.isArray(existingList) ? existingList.filter(x => x.reference !== state.reference) : [];
+            list.unshift(bkEntry);
+            localStorage.setItem('splus_public_bookings_v1', JSON.stringify(list.slice(0, 100)));
+            localStorage.setItem('splus_pending_booking_ref_v1', JSON.stringify(bkEntry));
+          } catch {}
+          const signupLink = `student-login.html?mode=signup&booking_ref=${encodeURIComponent(state.reference)}&email=${encodeURIComponent(state.email || '')}`;
           bot(curB.receivedMsg.replace('{ref}', state.reference));
-          setInteractive(`<div class="summary"><strong>${escapeHTML(curB.statusLbl)}</strong> ${escapeHTML(curB.statusVal)}<br><strong>${escapeHTML(curB.ftRefLbl)}</strong> ${escapeHTML(state.reference)}</div><div style="height:14px"></div><button class="btn btn-outline" id="restartFlowBtn">${escapeHTML(curB.startNewBooking)}</button>`);
+          setInteractive(`<div class="summary"><strong>${escapeHTML(curB.statusLbl)}</strong> ${escapeHTML(curB.statusVal)}<br><strong>${escapeHTML(curB.ftRefLbl)}</strong> ${escapeHTML(state.reference)}<div style="margin-top:10px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:13px;">Create your student account using <strong>${escapeHTML(state.email || '')}</strong> and reference <strong>${escapeHTML(state.reference)}</strong> to link this booking.</div></div><div class="action-row" style="margin-top:14px;"><a class="btn btn-primary" href="${signupLink}">Create Account &amp; Link Booking</a><button class="btn btn-outline" id="restartFlowBtn">${escapeHTML(curB.startNewBooking)}</button></div>`);
           document.getElementById('restartFlowBtn').addEventListener('click', startFlow);
           renderPDFActions();
         } catch (error) {

@@ -2753,12 +2753,92 @@ async function loadStudentAccount() {
   }
 }
 
+function renderLinkedBookings() {
+  const wrap = document.getElementById("spLinkedBookingsList");
+  if (!wrap || !currentUser?.email) return;
+  const userEmail = String(currentUser.email).trim().toLowerCase();
+  let pubList = [];
+  let linkedMap = {};
+  try {
+    pubList = JSON.parse(localStorage.getItem("splus_public_bookings_v1") || "[]");
+    linkedMap = JSON.parse(localStorage.getItem("splus_linked_bookings_v1") || "{}");
+  } catch {
+    pubList = [];
+    linkedMap = {};
+  }
+  const byEmail = Array.isArray(pubList)
+    ? pubList.filter((b) => String(b?.email || "").trim().toLowerCase() === userEmail)
+    : [];
+  const explicitlyLinked = Array.isArray(linkedMap[userEmail]) ? linkedMap[userEmail] : [];
+  const combinedMap = new Map();
+  [...byEmail, ...explicitlyLinked].forEach((b) => {
+    const ref = String(b?.reference || "").trim().toUpperCase();
+    if (ref && !combinedMap.has(ref)) combinedMap.set(ref, b);
+  });
+  const items = [...combinedMap.values()];
+  if (!items.length) {
+    wrap.innerHTML = `<p class="portal-note" style="margin:0;">No booking references linked to ${userEmail} yet.</p>`;
+    return;
+  }
+  wrap.replaceChildren();
+  items.forEach((b) => {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--portal-border);border-radius:8px;background:#fff;margin-top:8px;flex-wrap:wrap;";
+    const left = document.createElement("div");
+    left.innerHTML = `<strong style="color:var(--portal-primary);">${b.reference}</strong> · ${b.program || "English Class"} · <span style="color:var(--portal-muted);font-size:12.5px;">${b.requestedDate || ""} ${b.requestedTime || ""}</span>`;
+    const badge = statusBadge(b.status || "Pending");
+    row.append(left, badge);
+    wrap.append(row);
+  });
+}
+
+function setupBookingReferenceClaim() {
+  const input = document.getElementById("spClaimBookingRefInput");
+  const btn = document.getElementById("spClaimBookingRefBtn");
+  if (!input || !btn) return;
+  btn.addEventListener("click", () => {
+    const ref = String(input.value || "").trim().toUpperCase();
+    const userEmail = String(currentUser?.email || "").trim().toLowerCase();
+    if (!ref || !userEmail) {
+      showMessage("Enter your booking reference number first.", "error");
+      return;
+    }
+    let pubList = [];
+    let linkedMap = {};
+    try {
+      pubList = JSON.parse(localStorage.getItem("splus_public_bookings_v1") || "[]");
+      linkedMap = JSON.parse(localStorage.getItem("splus_linked_bookings_v1") || "{}");
+    } catch {
+      pubList = [];
+      linkedMap = {};
+    }
+    const matched = Array.isArray(pubList)
+      ? pubList.find((b) => String(b?.reference || "").trim().toUpperCase() === ref)
+      : null;
+    if (matched && matched.email && matched.email.trim().toLowerCase() !== userEmail) {
+      showMessage("This booking reference belongs to a different email address. Use the same email you registered with.", "error");
+      return;
+    }
+    const list = Array.isArray(linkedMap[userEmail]) ? linkedMap[userEmail] : [];
+    if (!list.some((x) => String(x?.reference || "").toUpperCase() === ref)) {
+      list.unshift(matched || { reference: ref, email: userEmail, program: "English Class", status: "Pending", createdAt: new Date().toISOString() });
+      linkedMap[userEmail] = list.slice(0, 50);
+      localStorage.setItem("splus_linked_bookings_v1", JSON.stringify(linkedMap));
+    }
+    input.value = "";
+    renderLinkedBookings();
+    showMessage(`Booking reference ${ref} linked to your account (${userEmail}).`, "success");
+  });
+}
+
 setupPortalInteractions();
 setupSpeakingStudio();
 setupStudentBookingForm();
+setupBookingReferenceClaim();
 
 try {
   await loadStudentAccount();
+  renderLinkedBookings();
 } catch (error) {
   loading.hidden = true;
   showMessage(`Could not load your account: ${error.message}`, "error");

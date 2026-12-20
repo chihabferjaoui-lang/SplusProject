@@ -1163,6 +1163,24 @@ async function routeSignedInUser(supabase, user) {
 if (signupDetails && initialMode === "signup") {
   signupDetails.open = true;
 }
+const urlBookingRef = (urlParams.get("booking_ref") || "").trim().toUpperCase();
+const urlBookingEmail = (urlParams.get("email") || "").trim().toLowerCase();
+if (signupForm) {
+  let pendingBooking = null;
+  try {
+    pendingBooking = JSON.parse(localStorage.getItem("splus_pending_booking_ref_v1") || "null");
+  } catch {
+    pendingBooking = null;
+  }
+  const prefillRef = urlBookingRef || String(pendingBooking?.reference || "").trim().toUpperCase();
+  const prefillEmail = urlBookingEmail || String(pendingBooking?.email || "").trim().toLowerCase();
+  if (prefillEmail && signupForm.elements?.email && !signupForm.elements.email.value) {
+    signupForm.elements.email.value = prefillEmail;
+  }
+  if (prefillRef && signupForm.elements?.bookingRef && !signupForm.elements.bookingRef.value) {
+    signupForm.elements.bookingRef.value = prefillRef;
+  }
+}
 
 const loginSubmitButton = loginForm.querySelector('button[type="submit"]');
 const signupSubmitButton = signupForm?.querySelector('button[type="submit"]');
@@ -1532,6 +1550,7 @@ signupForm?.addEventListener("submit", async (event) => {
   const fullName = String(formData.get("fullName") || "").trim();
   const rawEmail = String(formData.get("email") || "").trim();
   const password = String(formData.get("password") || "");
+  const bookingRef = String(formData.get("bookingRef") || "").trim().toUpperCase();
 
   setFormBusy(signupForm, true);
   try {
@@ -1543,6 +1562,26 @@ signupForm?.addEventListener("submit", async (event) => {
     }
 
     const email = await validateRealEmail(rawEmail);
+    if (bookingRef) {
+      try {
+        const pubBookings = JSON.parse(localStorage.getItem("splus_public_bookings_v1") || "[]");
+        const matched = Array.isArray(pubBookings)
+          ? pubBookings.find((b) => String(b?.reference || "").trim().toUpperCase() === bookingRef)
+          : null;
+        if (matched && matched.email && matched.email.trim().toLowerCase() !== email.toLowerCase()) {
+          throw new Error("This booking reference belongs to a different email address. Please register with the same email you used when booking.");
+        }
+        const linkedMap = JSON.parse(localStorage.getItem("splus_linked_bookings_v1") || "{}");
+        const prev = Array.isArray(linkedMap[email.toLowerCase()]) ? linkedMap[email.toLowerCase()] : [];
+        if (!prev.some((x) => String(x?.reference || "").toUpperCase() === bookingRef)) {
+          prev.unshift(matched || { reference: bookingRef, email: email.toLowerCase(), status: "Pending", createdAt: new Date().toISOString() });
+          linkedMap[email.toLowerCase()] = prev.slice(0, 50);
+          localStorage.setItem("splus_linked_bookings_v1", JSON.stringify(linkedMap));
+        }
+      } catch (bkErr) {
+        if (bkErr instanceof Error && bkErr.message.includes("different email")) throw bkErr;
+      }
+    }
     let supabaseUserId = "";
     let supabaseHadSession = false;
 
