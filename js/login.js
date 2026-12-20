@@ -1031,7 +1031,7 @@ async function validateRealEmail(email) {
     } catch {
       // Keep fallback message when response body is not JSON.
     }
-    if (response.status >= 400 && response.status < 500 && response.status !== 404) {
+    if (response.status === 400 || response.status === 422 || response.status === 429) {
       throw new Error(serverError);
     }
   }
