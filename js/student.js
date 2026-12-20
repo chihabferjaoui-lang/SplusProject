@@ -2753,7 +2753,7 @@ async function loadStudentAccount() {
   }
 }
 
-function renderLinkedBookings() {
+async function renderLinkedBookings() {
   const wrap = document.getElementById("spLinkedBookingsList");
   if (!wrap || !currentUser?.email) return;
   const userEmail = String(currentUser.email).trim().toLowerCase();
@@ -2766,12 +2766,31 @@ function renderLinkedBookings() {
     pubList = [];
     linkedMap = {};
   }
+  const cloudBookings = [];
+  if (backendConfigured && hasSupabaseAuth) {
+    try {
+      const supabase = getSupabaseClient();
+      const { data, error } = await supabase.rpc("get_my_booking_requests");
+      if (!error && Array.isArray(data)) {
+        data.forEach((b) => {
+          cloudBookings.push({
+            reference: b.reference,
+            email: b.email,
+            program: b.program_name || "English Class",
+            requestedDate: b.requested_date || "",
+            requestedTime: String(b.requested_time || "").slice(0, 5),
+            status: b.status === "accepted" ? "Confirmed" : "Pending"
+          });
+        });
+      }
+    } catch {}
+  }
   const byEmail = Array.isArray(pubList)
     ? pubList.filter((b) => String(b?.email || "").trim().toLowerCase() === userEmail)
     : [];
   const explicitlyLinked = Array.isArray(linkedMap[userEmail]) ? linkedMap[userEmail] : [];
   const combinedMap = new Map();
-  [...byEmail, ...explicitlyLinked].forEach((b) => {
+  [...cloudBookings, ...byEmail, ...explicitlyLinked].forEach((b) => {
     const ref = String(b?.reference || "").trim().toUpperCase();
     if (ref && !combinedMap.has(ref)) combinedMap.set(ref, b);
   });
@@ -2796,12 +2815,35 @@ function setupBookingReferenceClaim() {
   const input = document.getElementById("spClaimBookingRefInput");
   const btn = document.getElementById("spClaimBookingRefBtn");
   if (!input || !btn) return;
-  btn.addEventListener("click", () => {
+  btn.addEventListener("click", async () => {
     const ref = String(input.value || "").trim().toUpperCase();
     const userEmail = String(currentUser?.email || "").trim().toLowerCase();
     if (!ref || !userEmail) {
       showMessage("Enter your booking reference number first.", "error");
       return;
+    }
+    let cloudMatched = null;
+    if (backendConfigured && hasSupabaseAuth) {
+      try {
+        const supabase = getSupabaseClient();
+        const { data, error } = await supabase.rpc("link_booking_reference", { p_reference: ref });
+        if (error) {
+          if (/different email/i.test(error.message || "")) {
+            showMessage(error.message, "error");
+            return;
+          }
+        } else if (Array.isArray(data) && data.length > 0) {
+          const row = data[0];
+          cloudMatched = {
+            reference: row.reference,
+            email: userEmail,
+            program: row.program_name || "English Class",
+            requestedDate: row.requested_date || "",
+            requestedTime: String(row.requested_time || "").slice(0, 5),
+            status: row.status === "accepted" ? "Confirmed" : "Pending"
+          };
+        }
+      } catch {}
     }
     let pubList = [];
     let linkedMap = {};
@@ -2812,9 +2854,9 @@ function setupBookingReferenceClaim() {
       pubList = [];
       linkedMap = {};
     }
-    const matched = Array.isArray(pubList)
+    const matched = cloudMatched || (Array.isArray(pubList)
       ? pubList.find((b) => String(b?.reference || "").trim().toUpperCase() === ref)
-      : null;
+      : null);
     if (matched && matched.email && matched.email.trim().toLowerCase() !== userEmail) {
       showMessage("This booking reference belongs to a different email address. Use the same email you registered with.", "error");
       return;
@@ -2826,7 +2868,7 @@ function setupBookingReferenceClaim() {
       localStorage.setItem("splus_linked_bookings_v1", JSON.stringify(linkedMap));
     }
     input.value = "";
-    renderLinkedBookings();
+    await renderLinkedBookings();
     showMessage(`Booking reference ${ref} linked to your account (${userEmail}).`, "success");
   });
 }
@@ -2838,7 +2880,7 @@ setupBookingReferenceClaim();
 
 try {
   await loadStudentAccount();
-  renderLinkedBookings();
+  await renderLinkedBookings();
 } catch (error) {
   loading.hidden = true;
   showMessage(`Could not load your account: ${error.message}`, "error");

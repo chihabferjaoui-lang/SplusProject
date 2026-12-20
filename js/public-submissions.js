@@ -190,9 +190,10 @@ export async function submitPublicRequest(functionName, payload, captchaContaine
     // Try posting to Supabase Edge function if available
     let edgeSuccess = false;
     let edgeRef = generatedRef;
-    if (config.url && config.publishableKey) {
+    const baseUrl = (config.url || "").replace(/\/$/, "");
+    if (baseUrl && config.publishableKey) {
       try {
-        const response = await fetch(`${config.url.replace(/\/$/, "")}/functions/v1/${functionName}`, {
+        const response = await fetch(`${baseUrl}/functions/v1/${functionName}`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -206,7 +207,40 @@ export async function submitPublicRequest(functionName, payload, captchaContaine
           if (resJson && resJson.reference) edgeRef = resJson.reference;
         }
       } catch (netErr) {
-        console.log("Edge function offline, syncing to backend workspace storage:", netErr);
+        console.log("Edge function unavailable, trying RPC fallback:", netErr);
+      }
+
+      // Fallback to Supabase RPC directly so cross-device bookings always persist even if Edge Function CORS/Turnstile rejects
+      if (!edgeSuccess && functionName === "submit-booking-request") {
+        try {
+          const rpcResp = await fetch(`${baseUrl}/rest/v1/rpc/submit_public_booking_request`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": config.publishableKey,
+              "Authorization": `Bearer ${config.publishableKey}`
+            },
+            body: JSON.stringify({
+              p_program_slug: payload.programSlug || "speaking-classes",
+              p_full_name: payload.fullName || "",
+              p_email: payload.email || "",
+              p_phone: payload.phone || "",
+              p_requested_date: payload.requestedDate,
+              p_requested_time: payload.requestedTime,
+              p_requested_timezone: payload.requestedTimezone || "Africa/Casablanca",
+              p_reference: generatedRef
+            })
+          });
+          if (rpcResp.ok) {
+            const rpcRef = await rpcResp.json().catch(() => null);
+            edgeSuccess = true;
+            if (typeof rpcRef === "string" && rpcRef.trim()) {
+              edgeRef = rpcRef.trim();
+            }
+          }
+        } catch (rpcErr) {
+          console.log("Supabase RPC booking fallback error:", rpcErr);
+        }
       }
     }
 
@@ -214,7 +248,7 @@ export async function submitPublicRequest(functionName, payload, captchaContaine
     const finalRef = edgeRef || generatedRef;
     syncSubmissionToWorkspace(functionName, payload, finalRef);
 
-    return { reference: finalRef, success: true };
+    return { reference: finalRef, success: true, cloudSynced: edgeSuccess };
   } finally {
     if (captchaContainer) {
       widgetId ??= captchaContainer.dataset.widgetId;

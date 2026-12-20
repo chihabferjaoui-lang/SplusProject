@@ -45,7 +45,7 @@ Deno.serve(async (request) => {
     }
 
     const supabase = createServiceClient();
-    const { data: program, error: programError } = await supabase
+    let { data: program, error: programError } = await supabase
       .from("programs")
       .select("id,name")
       .eq("slug", programSlug)
@@ -53,21 +53,34 @@ Deno.serve(async (request) => {
       .maybeSingle();
     if (programError) throw programError;
     if (!program) {
+      const fallback = await supabase
+        .from("programs")
+        .select("id,name")
+        .eq("active", true)
+        .limit(1)
+        .maybeSingle();
+      if (fallback.error) throw fallback.error;
+      program = fallback.data;
+    }
+    if (!program) {
       return jsonResponse({ error: "Choose an available program." }, 400, cors);
     }
 
     const email = readEmail(body);
+    const clientRef = readText(body, "reference", 40, false, 0).toUpperCase();
+    const insertPayload: Record<string, unknown> = {
+      program_id: program.id,
+      full_name: fullName,
+      email,
+      phone,
+      requested_date: requestedDate,
+      requested_time: requestedTime,
+      requested_timezone: requestedTimezone,
+    };
+    if (clientRef) insertPayload.reference = clientRef;
     const { data, error: insertError } = await supabase
       .from("booking_requests")
-      .insert({
-        program_id: program.id,
-        full_name: fullName,
-        email,
-        phone,
-        requested_date: requestedDate,
-        requested_time: requestedTime,
-        requested_timezone: requestedTimezone,
-      })
+      .insert(insertPayload)
       .select("reference")
       .single();
     if (insertError) throw insertError;

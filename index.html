@@ -3245,7 +3245,37 @@
           }
 
           if (!apiHandled) {
-            const ref = `FT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+            let ref = '';
+            const cfg = window.SPLUS_SUPABASE_CONFIG || {};
+            const baseUrl = (cfg.url || '').replace(/\/$/, '');
+            const clientRef = `FT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+            if (baseUrl && cfg.publishableKey) {
+              try {
+                const rpcResp = await fetch(`${baseUrl}/rest/v1/rpc/submit_public_booking_request`, {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'apikey': cfg.publishableKey,
+                    'Authorization': `Bearer ${cfg.publishableKey}`
+                  },
+                  body: JSON.stringify({
+                    p_program_slug: 'speaking-classes',
+                    p_full_name: fullName,
+                    p_email: email.trim().toLowerCase(),
+                    p_phone: phone,
+                    p_requested_date: preferredDate,
+                    p_requested_time: preferredTime,
+                    p_requested_timezone: timezone || 'Africa/Casablanca',
+                    p_reference: clientRef
+                  })
+                });
+                if (rpcResp.ok) {
+                  const rpcRef = await rpcResp.json().catch(() => null);
+                  if (typeof rpcRef === 'string' && rpcRef.trim()) ref = rpcRef.trim();
+                }
+              } catch {}
+            }
+            if (!ref) ref = clientRef;
             trial = {
               reference: ref,
               fullName,

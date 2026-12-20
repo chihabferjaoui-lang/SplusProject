@@ -684,6 +684,9 @@ function switchView(targetView) {
     panel.hidden = panel.dataset.adminPanel !== effectiveView;
   });
   renderCurrentView();
+  if (effectiveView === "applications" || effectiveView === "overview") {
+    loadWebsiteBookingRequests();
+  }
   if (effectiveView === "kronos") {
     setTimeout(scrollKronosToToday, 60);
   }

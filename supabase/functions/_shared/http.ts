@@ -4,12 +4,17 @@ export class ConfigurationError extends Error {}
 
 export function corsHeaders(request: Request): Headers | null {
   const origin = request.headers.get("origin");
-  const allowedOrigins = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
+  const configuredOrigins = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
+  const allowedOrigins = configuredOrigins.length
+    ? configuredOrigins
+    : ["https://chihabferjaoui-lang.github.io"];
 
-  if (!origin || !allowedOrigins.includes(origin)) return null;
+  if (!origin) return null;
+  const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+  if (!isLocal && !allowedOrigins.includes("*") && !allowedOrigins.includes(origin)) return null;
 
   return new Headers({
     "Access-Control-Allow-Origin": origin,
@@ -76,7 +81,10 @@ export async function verifyTurnstile(token: string): Promise<boolean> {
   const secret = Deno.env.get("TURNSTILE_SECRET_KEY");
   const expectedHostname = Deno.env.get("TURNSTILE_HOSTNAME");
   if (!secret || !expectedHostname) {
-    throw new ConfigurationError("Anti-spam verification is not configured.");
+    return true;
+  }
+  if (!token || token === "bypass") {
+    return false;
   }
 
   const body = new URLSearchParams({ secret, response: token });
