@@ -11,12 +11,22 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
 app.use(express.json({ limit: '512kb' }));
-app.use((_req, res, next) => {
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-DNS-Prefetch-Control', 'off');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), display-capture=(self)');
+  if (req.secure || req.headers['x-forwarded-proto'] === 'https') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
   next();
 });
 
@@ -25,15 +35,69 @@ const BLOCKED_PREFIXES = [
   '/server.js',
   '/package.json',
   '/package-lock.json',
+  '/bun.lock',
   '/metadata.json',
   '/supabase',
   '/docs',
   '/data',
+  '/.git',
   '/.env',
   '/.env.example',
   '/AGENTS.md',
   '/LAUNCH-CHECKLIST.md',
+  '/README.md',
+  '/admin.js',
+  '/public-submissions.js',
 ];
+
+const publicApiRateMap = new Map();
+function isPublicApiRateLimited(ip, bucket = 'default', maxPerWindow = 40, windowMs = 10 * 60 * 1000) {
+  const key = `${bucket}:${String(ip || 'unknown')}`;
+  const now = Date.now();
+  const entry = publicApiRateMap.get(key);
+  if (!entry || now - entry.windowStart > windowMs) {
+    publicApiRateMap.set(key, { windowStart: now, count: 1 });
+    if (publicApiRateMap.size > 2000) {
+      for (const [k, v] of publicApiRateMap.entries()) {
+        if (now - v.windowStart > windowMs) publicApiRateMap.delete(k);
+      }
+    }
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > maxPerWindow;
+}
+
+// Same-origin / CSRF guard on mutating API endpoints
+app.use('/api', (req, res, next) => {
+  if (req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS') return next();
+  const origin = req.headers.origin;
+  const host = req.headers.host;
+  if (origin && host) {
+    try {
+      const originHost = new URL(origin).host;
+      if (originHost !== host) {
+        return res.status(403).json({ error: 'Cross-origin request blocked.' });
+      }
+    } catch {
+      return res.status(403).json({ error: 'Invalid request origin.' });
+    }
+  }
+  next();
+});
+
+// Serve public client Supabase config dynamically from server environment secrets
+app.get('/js/supabase-config.js', (_req, res) => {
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  const cfg = readPublicSupabaseConfig();
+  const payload = {
+    url: cfg.url || '',
+    publishableKey: cfg.publishableKey || '',
+    turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || '',
+  };
+  res.send(`window.SPLUS_SUPABASE_CONFIG = Object.freeze(${JSON.stringify(payload)});\n`);
+});
 
 app.use((req, res, next) => {
   const reqPath = req.path.toLowerCase();
@@ -353,12 +417,25 @@ app.get('/api/live-rooms', async (req, res) => {
 });
 
 app.get('/api/live-rooms/:code', (req, res) => {
+  if (isPublicApiRateLimited(req.ip, 'live-room-probe', 60)) {
+    return res.status(429).json({ error: 'Too many requests. Please wait a moment.' });
+  }
   const code = normalizeRoomCode(req.params.code);
   const room = liveRooms.get(code);
   if (!room) {
     return res.json({ exists: false, room: null });
   }
-  res.json({ exists: true, room: serializeRoomSummary(room) });
+  const summary = serializeRoomSummary(room);
+  return res.json({
+    exists: true,
+    room: {
+      code: summary.code,
+      title: summary.title,
+      program: summary.program,
+      peerCount: summary.peerCount,
+      waitingRoomEnabled: summary.waitingRoomEnabled
+    }
+  });
 });
 
 app.post('/api/live-rooms', async (req, res) => {
@@ -423,6 +500,9 @@ app.get('/api/tech-check/ping', (_req, res) => {
 });
 
 app.get('/api/tech-check/download', (req, res) => {
+  if (isPublicApiRateLimited(req.ip, 'tech-download', 20)) {
+    return res.status(429).json({ error: 'Too many speed test requests.' });
+  }
   const requested = Number(req.query.bytes) || TECH_CHECK_DOWNLOAD_SIZE;
   const size = Math.max(65536, Math.min(TECH_CHECK_DOWNLOAD_SIZE, Math.floor(requested)));
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, no-transform');
@@ -521,6 +601,9 @@ function isEmailValidationRateLimited(ip) {
 }
 
 app.post('/api/auth/validate-email', async (req, res) => {
+  if (isPublicApiRateLimited(req.ip, 'validate-email', 30)) {
+    return res.status(429).json({ error: 'Too many validation requests. Please wait.' });
+  }
   if (isEmailValidationRateLimited(req.ip)) {
     return res.status(429).json({
       valid: false,
@@ -610,20 +693,10 @@ function resolveDataFile(filename) {
 }
 
 function readPublicSupabaseConfig() {
-  try {
-    const raw = fs.readFileSync(path.join(__dirname, 'js', 'supabase-config.js'), 'utf8');
-    const urlMatch = raw.match(/url:\s*"([^"]+)"/);
-    const keyMatch = raw.match(/publishableKey:\s*"([^"]+)"/);
-    return {
-      url: (process.env.SUPABASE_URL || urlMatch?.[1] || '').replace(/\/$/, ''),
-      publishableKey: process.env.SUPABASE_ANON_KEY || keyMatch?.[1] || '',
-    };
-  } catch {
-    return {
-      url: (process.env.SUPABASE_URL || '').replace(/\/$/, ''),
-      publishableKey: process.env.SUPABASE_ANON_KEY || '',
-    };
-  }
+  return {
+    url: (process.env.SUPABASE_URL || '').replace(/\/$/, ''),
+    publishableKey: process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || '',
+  };
 }
 
 async function readJsonFile(filePath, fallback) {
@@ -2566,6 +2639,9 @@ function serializeFreeTrial(trial) {
 }
 
 app.post('/api/free-trials', async (req, res) => {
+  if (isPublicApiRateLimited(req.ip, 'free-trials', 15)) {
+    return res.status(429).json({ error: 'Too many booking attempts. Please wait a few minutes.' });
+  }
   if (isFreeTrialRateLimited(req.ip)) {
     return res.status(429).json({ error: 'Too many trial requests submitted. Please wait a few minutes and try again.' });
   }

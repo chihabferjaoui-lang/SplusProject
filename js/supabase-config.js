@@ -1,5 +1,7 @@
+// Runtime public config is injected by server.js from environment secrets (SUPABASE_URL, SUPABASE_ANON_KEY).
+// Never commit API keys or secrets in this file.
 window.SPLUS_SUPABASE_CONFIG = Object.freeze({
-  url: "https://awhcmgyoldepoghxmtfs.supabase.co",
-  publishableKey: "sb_publishable_z0XE84bwp4vKDoZ0jAIuHw_dLhUd6jE",
+  url: "",
+  publishableKey: "",
   turnstileSiteKey: ""
 });

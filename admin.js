@@ -1,8 +1,8 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const config = window.SPLUS_SUPABASE_CONFIG || {
-  url: "https://awhcmgyoldepoghxmtfs.supabase.co",
-  publishableKey: "sb_publishable_z0XE84bwp4vKDoZ0jAIuHw_dLhUd6jE"
+  url: "",
+  publishableKey: ""
 };
 
 let supabase = null;
