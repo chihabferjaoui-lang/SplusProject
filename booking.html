@@ -1803,8 +1803,8 @@ body{font-family:Arial,sans-serif;background:#f5f6fb;margin:0;padding:30px;color
               trial = data.trial || {};
               ref = trial.reference || '';
               apiHandled = true;
-            } else if (resp.status === 400 || resp.status === 429) {
-              throw new Error(data.error || 'Could not submit your free trial request.');
+            } else if ((resp.status === 400 || resp.status === 429) && data.error) {
+              throw new Error(data.error);
             }
           } catch (apiErr) {
             if (apiErr instanceof Error && !/fetch|network|json|unexpected/i.test(apiErr.message)) {

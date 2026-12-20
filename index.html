@@ -3235,8 +3235,8 @@
             if (resp.ok && payload?.ok) {
               trial = payload.trial || {};
               apiHandled = true;
-            } else if (resp.status === 400 || resp.status === 429) {
-              throw new Error(payload?.error || getTrialCopy('errorGeneric', 'Unable to submit booking. Please check your details.'));
+            } else if ((resp.status === 400 || resp.status === 429) && payload?.error) {
+              throw new Error(payload.error);
             }
           } catch (apiErr) {
             if (apiErr instanceof Error && !/fetch|network|json|unexpected/i.test(apiErr.message)) {
