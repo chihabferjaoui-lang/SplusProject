@@ -22,6 +22,7 @@ let hasSupabaseAuth = false;
 let studentModulesAvailable = false;
 let supabaseSessionsCache = [];
 let academyScheduleCache = [];
+let acceptedBookingsCache = [];
 let academyStudentName = "";
 let teacherProgressCache = [];
 let teacherFluencyGradeCache = null;
@@ -856,13 +857,39 @@ function renderScheduleView() {
       timeLabel: item.date ? `${formatDate(item.date)} · ${item.time}` : `${String(item.bucket || "").toUpperCase()} · ${item.time}`,
       dayCode: String(item.bucket || "").toLowerCase(),
       startsAtMs: item.date ? new Date(`${item.date}T${item.time || "09:00"}`).getTime() : 0,
-      status: item.status || "Confirmed"
+      status: item.status || "Confirmed",
+      reference: item.reference || ""
     }));
 
-  const combined = [...normalizedSupabase, ...normalizedAcademy]
+  const existingRefs = new Set(normalizedAcademy.map((x) => String(x.reference || "").toUpperCase()).filter(Boolean));
+  const normalizedAcceptedBookings = (acceptedBookingsCache || [])
+    .filter((b) => {
+      const ref = String(b?.reference || "").toUpperCase();
+      return !ref || !existingRefs.has(ref);
+    })
+    .map((b) => {
+      const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(b.requestedDate || "") ? b.requestedDate : "";
+      const timeStr = (b.requestedTime && b.requestedTime !== "Flexible") ? b.requestedTime : "14:00";
+      const dt = dateStr ? new Date(`${dateStr}T${timeStr}`) : null;
+      const dayCode = dt && Number.isFinite(dt.getTime())
+        ? ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][dt.getDay()]
+        : "";
+      return {
+        id: `booking-${b.reference || Date.now()}`,
+        title: b.program || "Live English Lesson",
+        teacherName: "S+ Teacher",
+        timeLabel: dateStr ? `${formatDate(dateStr)} · ${timeStr}` : (timeStr || "Scheduled"),
+        dayCode,
+        startsAtMs: dt && Number.isFinite(dt.getTime()) ? dt.getTime() : 0,
+        status: "Confirmed",
+        reference: b.reference || ""
+      };
+    });
+
+  const combined = [...normalizedSupabase, ...normalizedAcademy, ...normalizedAcceptedBookings]
     .sort((a, b) => (a.startsAtMs || 9e15) - (b.startsAtMs || 9e15));
 
-  showNextLesson(normalizedSupabase[0] || normalizedAcademy[0] || null);
+  showNextLesson(normalizedSupabase[0] || normalizedAcademy[0] || normalizedAcceptedBookings[0] || null);
 
   const filtered = activeScheduleFilter === "upcoming"
     ? combined
@@ -2097,7 +2124,27 @@ async function loadNotifications() {
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) throw error;
-  const merged = [...(data || []), ...localNotificationsForCurrentUser()];
+  const baseList = [...(data || []), ...localNotificationsForCurrentUser()];
+  const acceptedNotifs = (acceptedBookingsCache || [])
+    .filter((b) => {
+      const ref = String(b?.reference || "").trim();
+      if (!ref) return false;
+      return !baseList.some((n) =>
+        (n.reference && String(n.reference).toUpperCase() === ref.toUpperCase() && n.status === "accepted")
+        || (n.body && String(n.body).toUpperCase().includes(ref.toUpperCase()) && /confirm|accept/i.test(`${n.title || ""} ${n.body || ""}`))
+      );
+    })
+    .map((b) => ({
+      id: `local-booking-acc-${b.reference}`,
+      email: currentUser?.email || "",
+      reference: b.reference,
+      title: "Booking confirmed",
+      body: `Your ${b.program || "English Class"} session is confirmed for ${b.requestedDate || "your scheduled date"} at ${b.requestedTime || "your scheduled time"}. Reference: ${b.reference}.`,
+      status: "accepted",
+      created_at: b.createdAt || new Date().toISOString(),
+      read_at: null
+    }));
+  const merged = [...baseList, ...acceptedNotifs];
   merged.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   renderNotifications(merged.slice(0, 50));
 }
@@ -2795,6 +2842,31 @@ async function renderLinkedBookings() {
     if (ref && !combinedMap.has(ref)) combinedMap.set(ref, b);
   });
   const items = [...combinedMap.values()];
+  acceptedBookingsCache = items.filter((b) => {
+    const st = String(b?.status || "").toLowerCase();
+    return st === "confirmed" || st === "accepted";
+  });
+  renderScheduleView();
+  if (currentUser?.id && studentModulesAvailable) {
+    loadNotifications().catch(() => null);
+  } else {
+    const localWithAccepted = [
+      ...localNotificationsForCurrentUser(),
+      ...acceptedBookingsCache
+        .filter((b) => b.reference && !localNotificationsForCurrentUser().some((n) => String(n.reference || "").toUpperCase() === String(b.reference).toUpperCase() && n.status === "accepted"))
+        .map((b) => ({
+          id: `local-booking-acc-${b.reference}`,
+          email: userEmail,
+          reference: b.reference,
+          title: "Booking confirmed",
+          body: `Your ${b.program || "English Class"} session is confirmed for ${b.requestedDate || "your scheduled date"} at ${b.requestedTime || "your scheduled time"}. Reference: ${b.reference}.`,
+          status: "accepted",
+          created_at: b.createdAt || new Date().toISOString(),
+          read_at: null
+        }))
+    ];
+    if (localWithAccepted.length) renderNotifications(localWithAccepted);
+  }
   if (!items.length) {
     wrap.innerHTML = `<p class="portal-note" style="margin:0;">No booking references linked to ${userEmail} yet.</p>`;
     return;

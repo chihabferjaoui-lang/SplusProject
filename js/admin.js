@@ -4376,6 +4376,15 @@ function setupEvents() {
         }
 
         saveWorkspaceState();
+        notifyAndSyncAcceptedBooking({
+          name: req.name || "Student",
+          email: req.email || "",
+          program: req.program || "English Course",
+          date: targetDate,
+          time: targetTime,
+          reference: req.reference,
+          isFreeTrial: /free trial/i.test(req.program || "") || /^FT-/i.test(req.reference || "")
+        });
         renderCurrentView();
         showToast(`Booking ${ref} for ${req.name} approved & added to Kronos on ${targetDate}!`, "success");
       }
@@ -4492,6 +4501,15 @@ function setupEvents() {
         });
 
         saveWorkspaceState();
+        notifyAndSyncAcceptedBooking({
+          name: app.name || "Student",
+          email: app.email || "",
+          program: app.program || "English Program",
+          date: targetDate,
+          time: newSession.time,
+          reference: newSession.reference,
+          isFreeTrial: false
+        });
         renderCurrentView();
         showToast(`Application for ${app.name} approved! Transferred to Kronos schedule and Customers.`, "success");
       }
@@ -8675,6 +8693,107 @@ function updateFreeTrialNavAndStats() {
   }
 }
 
+function notifyAndSyncAcceptedBooking({ name, email, program, date, time, reference, isFreeTrial }) {
+  const cleanRef = String(reference || "").trim();
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  const progLabel = String(program || "English Course").trim();
+  const targetDate = date || TODAY_ISO;
+  const targetTime = time || "14:00";
+  const kindLabel = isFreeTrial ? "Free Trial" : "Booking";
+
+  if (cleanRef) {
+    const reqMatch = (APP_STATE.booking_requests || []).find(
+      (r) => String(r.reference || "").toUpperCase() === cleanRef.toUpperCase()
+    );
+    if (reqMatch) reqMatch.status = "Confirmed";
+  }
+
+  APP_STATE.notifications = APP_STATE.notifications || [];
+  APP_STATE.notifications.unshift({
+    target: name || "Student",
+    channel: "In-app",
+    topic: `${kindLabel} Confirmed: ${progLabel} (${targetDate} ${targetTime})${cleanRef ? ` · Ref ${cleanRef}` : ""}`,
+    scheduled: `${targetDate}, ${targetTime}`,
+    attempts: 1,
+    status: "Sent"
+  });
+
+  try {
+    const pubList = JSON.parse(localStorage.getItem("splus_public_bookings_v1") || "[]");
+    if (Array.isArray(pubList) && cleanRef) {
+      let touched = false;
+      pubList.forEach((b) => {
+        if (String(b?.reference || "").toUpperCase() === cleanRef.toUpperCase()) {
+          b.status = "Confirmed";
+          b.requestedDate = targetDate;
+          b.requestedTime = targetTime;
+          touched = true;
+        }
+      });
+      if (touched) localStorage.setItem("splus_public_bookings_v1", JSON.stringify(pubList));
+    }
+
+    const stuNotifKey = "splus_student_notifications_v1";
+    const stuNotifs = JSON.parse(localStorage.getItem(stuNotifKey) || "[]");
+    const list = Array.isArray(stuNotifs) ? stuNotifs : [];
+    const notifTitle = isFreeTrial ? "Free trial confirmed" : "Booking confirmed";
+    const notifBody = `Your ${progLabel} session is confirmed for ${targetDate} at ${targetTime}.${cleanRef ? ` Reference: ${cleanRef}.` : ""}`;
+    const alreadyExists = cleanRef && list.some(
+      (n) => String(n?.reference || "").toUpperCase() === cleanRef.toUpperCase() && n?.status === "accepted"
+    );
+    if (!alreadyExists) {
+      list.unshift({
+        id: `local-acc-${Date.now()}`,
+        email: cleanEmail,
+        reference: cleanRef,
+        title: notifTitle,
+        body: notifBody,
+        status: "accepted",
+        created_at: new Date().toISOString(),
+        read_at: null
+      });
+      localStorage.setItem(stuNotifKey, JSON.stringify(list.slice(0, 100)));
+    }
+  } catch {}
+
+  saveWorkspaceState();
+
+  if (HAS_LOCAL_API && currentStaffRole === "admin" && cleanRef) {
+    fetch(`api/admin/bookings/${encodeURIComponent(cleanRef)}`, {
+      method: "PATCH",
+      credentials: "same-origin",
+      headers: getStaffRequestHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ status: "Confirmed" })
+    }).catch(() => null);
+  }
+
+  if (supabase) {
+    if (cleanRef) {
+      supabase.from("booking_requests").update({ status: "accepted" }).eq("reference", cleanRef).then(() => null).catch(() => null);
+    }
+    if (cleanEmail) {
+      supabase
+        .from("profiles")
+        .select("id, preferred_locale")
+        .eq("email", cleanEmail)
+        .maybeSingle()
+        .then(({ data: student }) => {
+          if (!student?.id) return null;
+          return supabase.from("notifications").insert({
+            recipient_id: student.id,
+            channel: "in_app",
+            delivery_status: "sent",
+            locale: student.preferred_locale || "en",
+            title: isFreeTrial ? "Free trial confirmed" : "Booking confirmed",
+            body: `Your ${progLabel} session is confirmed for ${targetDate} at ${targetTime}.${cleanRef ? ` Reference: ${cleanRef}.` : ""}`,
+            sent_at: new Date().toISOString()
+          });
+        })
+        .catch(() => null);
+    }
+  }
+}
+
 async function loadWebsiteBookingRequests() {
   APP_STATE.booking_requests = APP_STATE.booking_requests || [];
   const existingByRef = new Map(APP_STATE.booking_requests.map(r => [String(r.reference || "").toUpperCase(), r]));
@@ -8700,6 +8819,12 @@ async function loadWebsiteBookingRequests() {
       APP_STATE.booking_requests.unshift(entry);
       existingByRef.set(key, entry);
       changed = true;
+    } else {
+      const existing = existingByRef.get(key);
+      if (mappedStatus === "Confirmed" && existing.status !== "Confirmed") {
+        existing.status = "Confirmed";
+        changed = true;
+      }
     }
   };
 
@@ -8719,6 +8844,22 @@ async function loadWebsiteBookingRequests() {
       }));
     }
   } catch {}
+
+  if (HAS_LOCAL_API && currentStaffRole === "admin") {
+    try {
+      const resp = await fetch("api/admin/bookings", {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: getStaffRequestHeaders()
+      });
+      if (resp.ok) {
+        const data = await resp.json().catch(() => ({}));
+        if (Array.isArray(data.bookings)) {
+          data.bookings.forEach(mergeBookingRow);
+        }
+      }
+    } catch {}
+  }
 
   if (supabase) {
     try {
@@ -9016,6 +9157,15 @@ async function sendFreeTrialToKronos(trial) {
   }
 
   saveWorkspaceState();
+  notifyAndSyncAcceptedBooking({
+    name: trial.fullName || "Free Trial Student",
+    email: trial.email || "",
+    program: sessionEntry.program,
+    date: targetDate,
+    time: targetTime,
+    reference: trial.reference,
+    isFreeTrial: true
+  });
   await syncAdminScheduleToServer();
   renderCurrentView();
 

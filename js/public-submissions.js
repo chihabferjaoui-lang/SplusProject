@@ -64,13 +64,16 @@ function syncSubmissionToWorkspace(functionName, payload, reference) {
   }
 
   if (functionName === "submit-booking-request") {
-    const progTitle = (payload.programSlug || "English Course")
+    const progTitle = payload.programLabel || (payload.programSlug || "English Course")
       .replace(/-/g, " ")
       .replace(/\b\w/g, c => c.toUpperCase());
 
     // Add to Booking Requests (Applications) — transferred to Kronos upon admin approval
     store.booking_requests = store.booking_requests || [];
-    store.booking_requests.unshift({
+    const existingIdx = store.booking_requests.findIndex(
+      (r) => String(r.reference || "").toUpperCase() === String(reference || "").toUpperCase()
+    );
+    const bookingEntry = {
       reference: reference,
       name: payload.fullName,
       email: payload.email,
@@ -80,7 +83,12 @@ function syncSubmissionToWorkspace(functionName, payload, reference) {
       preferredTime: payload.requestedTime || "Flexible",
       status: "Pending",
       submitted: new Date().toLocaleDateString("fr-FR")
-    });
+    };
+    if (existingIdx !== -1) {
+      store.booking_requests[existingIdx] = { ...store.booking_requests[existingIdx], ...bookingEntry };
+    } else {
+      store.booking_requests.unshift(bookingEntry);
+    }
 
     // Add Notification
     store.notifications = store.notifications || [];
@@ -173,7 +181,9 @@ function syncSubmissionToWorkspace(functionName, payload, reference) {
 
 export async function submitPublicRequest(functionName, payload, captchaContainer) {
   const config = getConfig();
-  const generatedRef = "BK-" + Math.floor(100000 + Math.random() * 900000);
+  const generatedRef = (payload && typeof payload.reference === "string" && payload.reference.trim())
+    ? payload.reference.trim().toUpperCase()
+    : ("BK-" + Math.floor(100000 + Math.random() * 900000));
   let widgetId = null;
 
   try {
@@ -244,11 +254,39 @@ export async function submitPublicRequest(functionName, payload, captchaContaine
       }
     }
 
-    // Always sync locally to backend workspace store so it appears in Kronos and admin dashboard immediately!
+    // Also sync to local Node server API when available so admin sees bookings even without Supabase
+    let localApiSuccess = false;
     const finalRef = edgeRef || generatedRef;
+    const hasLocalApi = typeof window !== "undefined"
+      && !window.location.hostname.endsWith(".github.io")
+      && window.location.protocol !== "file:";
+    if (hasLocalApi && functionName === "submit-booking-request") {
+      try {
+        const localResp = await fetch("/api/bookings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Requested-With": "SPlusWorkspace" },
+          body: JSON.stringify({
+            reference: finalRef,
+            fullName: payload.fullName || "",
+            email: payload.email || "",
+            phone: payload.phone || "",
+            program: payload.programLabel || payload.programSlug || "English Course",
+            programSlug: payload.programSlug || "speaking-classes",
+            requestedDate: payload.requestedDate || "",
+            requestedTime: payload.requestedTime || "",
+            requestedTimezone: payload.requestedTimezone || "Africa/Casablanca"
+          })
+        });
+        if (localResp.ok) localApiSuccess = true;
+      } catch {
+        // Ignore if local API is not running
+      }
+    }
+
+    // Always sync locally to backend workspace store so it appears in Kronos and admin dashboard immediately!
     syncSubmissionToWorkspace(functionName, payload, finalRef);
 
-    return { reference: finalRef, success: true, cloudSynced: edgeSuccess };
+    return { reference: finalRef, success: true, cloudSynced: edgeSuccess || localApiSuccess };
   } finally {
     if (captchaContainer) {
       widgetId ??= captchaContainer.dataset.widgetId;

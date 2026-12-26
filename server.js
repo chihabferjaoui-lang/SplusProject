@@ -2032,8 +2032,8 @@ function normalizePersonText(value) {
 function doesSessionBelongToStudent(sess, student) {
   if (!sess || !student) return false;
   const studentEmail = String(student.email || '').trim().toLowerCase();
-  const sessEmail = String(sess.studentEmail || '').trim().toLowerCase();
-  const rawSessStudent = String(sess.student || '').trim();
+  const sessEmail = String(sess.studentEmail || sess.email || '').trim().toLowerCase();
+  const rawSessStudent = String(sess.student || '').replace(/\s*\(free trial\)\s*$/i, '').trim();
   const sessLower = rawSessStudent.toLowerCase();
 
   if (studentEmail && (sessEmail === studentEmail || sessLower === studentEmail)) {
@@ -2221,6 +2221,7 @@ app.get('/api/student/live-schedule', async (req, res) => {
         teacher: sess.teacher || 'S+ Teacher',
         student: student.fullName,
         status: sess.status || 'Confirmed',
+        reference: sess.reference || '',
         isPersonal: true,
       });
     }
@@ -2911,6 +2912,87 @@ app.delete('/api/admin/free-trials/:id', async (req, res) => {
   await saveFreeTrialsStore(store);
   const trials = store.trials.map(serializeFreeTrial);
   return res.json({ ok: true, deletedId: targetId, trials, stats: computeTrialCounts(trials) });
+});
+
+// Public & Admin Online Bookings Store (Cross-device persistence alongside Supabase)
+const BOOKINGS_FILE = resolveDataFile('bookings.json');
+
+async function loadBookingsStore() {
+  const store = await readJsonFile(BOOKINGS_FILE, { bookings: [] });
+  return { bookings: Array.isArray(store.bookings) ? store.bookings : [] };
+}
+
+async function saveBookingsStore(store) {
+  await writeJsonFileAtomic(BOOKINGS_FILE, {
+    bookings: Array.isArray(store.bookings) ? store.bookings.slice(0, 500) : [],
+  });
+}
+
+app.post('/api/bookings', async (req, res) => {
+  if (isPublicApiRateLimited(req.ip, 'public-bookings', 25)) {
+    return res.status(429).json({ error: 'Too many booking attempts. Please wait a few minutes.' });
+  }
+  const fullName = typeof req.body?.fullName === 'string' ? req.body.fullName.trim().slice(0, 120) : '';
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase().slice(0, 254) : '';
+  const phone = typeof req.body?.phone === 'string' ? req.body.phone.trim().slice(0, 40) : '';
+  if (fullName.length < 2 || !email || normalizePhoneText(phone).length < 5) {
+    return res.status(400).json({ error: 'Check your name, email, and phone number.' });
+  }
+  const rawRef = typeof req.body?.reference === 'string' ? req.body.reference.trim().toUpperCase().slice(0, 40) : '';
+  const reference = rawRef || `BK-${Math.floor(100000 + Math.random() * 900000)}`;
+  const program = typeof req.body?.program === 'string' && req.body.program.trim()
+    ? req.body.program.trim().slice(0, 120)
+    : 'English Course';
+  const requestedDate = normalizeDateIso(req.body?.requestedDate) || String(req.body?.requestedDate || 'Flexible').slice(0, 20);
+  const requestedTime = normalizeTime24(req.body?.requestedTime) || String(req.body?.requestedTime || 'Flexible').slice(0, 20);
+
+  const store = await loadBookingsStore();
+  const existingIdx = store.bookings.findIndex((b) => String(b.reference || '').toUpperCase() === reference);
+  const entry = {
+    reference,
+    fullName,
+    email,
+    phone,
+    program,
+    requestedDate,
+    requestedTime,
+    requestedTimezone: typeof req.body?.requestedTimezone === 'string' ? req.body.requestedTimezone.trim().slice(0, 80) : 'Africa/Casablanca',
+    status: existingIdx !== -1 ? store.bookings[existingIdx].status : 'Pending',
+    createdAt: existingIdx !== -1 ? store.bookings[existingIdx].createdAt : new Date().toISOString(),
+  };
+  if (existingIdx !== -1) {
+    store.bookings[existingIdx] = entry;
+  } else {
+    store.bookings.unshift(entry);
+  }
+  await saveBookingsStore(store);
+  return res.status(201).json({ ok: true, booking: entry });
+});
+
+app.get('/api/admin/bookings', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const auth = await resolveStaffRequestAuth(req);
+  if (!auth) return res.status(401).json({ error: 'Administrator sign-in is required.' });
+  if (auth.role !== 'admin') return res.status(403).json({ error: 'Only administrators can view bookings.' });
+  const store = await loadBookingsStore();
+  return res.json({ ok: true, bookings: store.bookings });
+});
+
+app.patch('/api/admin/bookings/:reference', async (req, res) => {
+  const auth = await resolveStaffRequestAuth(req);
+  if (!auth) return res.status(401).json({ error: 'Administrator sign-in is required.' });
+  if (auth.role !== 'admin') return res.status(403).json({ error: 'Only administrators can update bookings.' });
+  if (auth.authType === 'cookie' && !isValidCsrfRequest(req)) {
+    return res.status(403).json({ error: 'Invalid request origin.' });
+  }
+  const ref = String(req.params.reference || '').trim().toUpperCase();
+  const store = await loadBookingsStore();
+  const idx = store.bookings.findIndex((b) => String(b.reference || '').toUpperCase() === ref);
+  if (idx === -1) return res.status(404).json({ error: 'Booking not found.' });
+  const nextStatus = req.body?.status === 'Confirmed' || req.body?.status === 'accepted' ? 'Confirmed' : 'Pending';
+  store.bookings[idx].status = nextStatus;
+  await saveBookingsStore(store);
+  return res.json({ ok: true, booking: store.bookings[idx] });
 });
 
 const PAGE_ALIASES = {

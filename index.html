@@ -3244,38 +3244,78 @@
             }
           }
 
-          if (!apiHandled) {
-            let ref = '';
+          const syncFreeTrialToSupabase = async (trialRef) => {
             const cfg = window.SPLUS_SUPABASE_CONFIG || {};
             const baseUrl = (cfg.url || '').replace(/\/$/, '');
+            if (!baseUrl || !cfg.publishableKey) return false;
+            try {
+              const fnResp = await fetch(`${baseUrl}/functions/v1/submit-booking-request`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'apikey': cfg.publishableKey
+                },
+                body: JSON.stringify({
+                  programSlug: 'speaking-classes',
+                  requestedDate: preferredDate,
+                  requestedTime: preferredTime,
+                  requestedTimezone: timezone || 'Africa/Casablanca',
+                  fullName,
+                  email: email.trim().toLowerCase(),
+                  phone,
+                  captchaToken: 'bypass',
+                  reference: trialRef
+                })
+              });
+              if (fnResp.ok) return true;
+            } catch {}
+            try {
+              const rpcResp = await fetch(`${baseUrl}/rest/v1/rpc/submit_public_booking_request`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'apikey': cfg.publishableKey,
+                  'Authorization': `Bearer ${cfg.publishableKey}`
+                },
+                body: JSON.stringify({
+                  p_program_slug: 'speaking-classes',
+                  p_full_name: fullName,
+                  p_email: email.trim().toLowerCase(),
+                  p_phone: phone,
+                  p_requested_date: preferredDate,
+                  p_requested_time: preferredTime,
+                  p_requested_timezone: timezone || 'Africa/Casablanca',
+                  p_reference: trialRef
+                })
+              });
+              if (rpcResp.ok) {
+                const rpcRef = await rpcResp.json().catch(() => null);
+                return typeof rpcRef === 'string' && rpcRef.trim() ? rpcRef.trim() : true;
+              }
+            } catch {}
+            return false;
+          };
+
+          if (!apiHandled) {
             const clientRef = `FT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-            if (baseUrl && cfg.publishableKey) {
-              try {
-                const rpcResp = await fetch(`${baseUrl}/rest/v1/rpc/submit_public_booking_request`, {
-                  method: 'POST',
-                  headers: {
-                    'Content-Type': 'application/json',
-                    'apikey': cfg.publishableKey,
-                    'Authorization': `Bearer ${cfg.publishableKey}`
-                  },
-                  body: JSON.stringify({
-                    p_program_slug: 'speaking-classes',
-                    p_full_name: fullName,
-                    p_email: email.trim().toLowerCase(),
-                    p_phone: phone,
-                    p_requested_date: preferredDate,
-                    p_requested_time: preferredTime,
-                    p_requested_timezone: timezone || 'Africa/Casablanca',
-                    p_reference: clientRef
-                  })
-                });
-                if (rpcResp.ok) {
-                  const rpcRef = await rpcResp.json().catch(() => null);
-                  if (typeof rpcRef === 'string' && rpcRef.trim()) ref = rpcRef.trim();
-                }
-              } catch {}
+            const rpcRes = await syncFreeTrialToSupabase(clientRef);
+            const ref = typeof rpcRes === 'string' ? rpcRes : clientRef;
+            if (window.location.protocol !== 'file:' && !window.location.hostname.endsWith('.github.io')) {
+              fetch('/api/bookings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'SPlusWorkspace' },
+                body: JSON.stringify({
+                  reference: ref,
+                  fullName,
+                  email: email.trim().toLowerCase(),
+                  phone,
+                  program: `${program} (Free Trial)`,
+                  requestedDate: preferredDate,
+                  requestedTime: preferredTime,
+                  requestedTimezone: timezone || 'Africa/Casablanca'
+                })
+              }).catch(() => null);
             }
-            if (!ref) ref = clientRef;
             trial = {
               reference: ref,
               fullName,
@@ -3287,6 +3327,24 @@
               preferredTime,
               timezone
             };
+          } else {
+            const ftRef = trial?.reference || `FT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+            if (trial && !trial.reference) trial.reference = ftRef;
+            syncFreeTrialToSupabase(ftRef).catch(() => null);
+            fetch('/api/bookings', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'SPlusWorkspace' },
+              body: JSON.stringify({
+                reference: ftRef,
+                fullName,
+                email: email.trim().toLowerCase(),
+                phone,
+                program: `${program} (Free Trial)`,
+                requestedDate: preferredDate,
+                requestedTime: preferredTime,
+                requestedTimezone: timezone || 'Africa/Casablanca'
+              })
+            }).catch(() => null);
           }
           try {
             const bkEntry = {

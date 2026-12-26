@@ -1812,9 +1812,11 @@ body{font-family:Arial,sans-serif;background:#f5f6fb;margin:0;padding:30px;color
             }
           }
 
+          const progLabel = progSel.options[progSel.selectedIndex]?.textContent || payload.program;
           if (!apiHandled) {
             const fallbackResult = await submitPublicRequest('submit-booking-request', {
               programSlug: 'speaking-classes',
+              programLabel: `${progLabel} (Free Trial)`,
               requestedDate: payload.preferredDate,
               requestedTime: payload.preferredTime,
               requestedTimezone: payload.timezone,
@@ -1824,9 +1826,21 @@ body{font-family:Arial,sans-serif;background:#f5f6fb;margin:0;padding:30px;color
             }).catch(() => null);
             ref = fallbackResult?.reference || `FT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
             trial = { reference: ref, fullName: payload.fullName };
+          } else {
+            if (!ref) ref = `FT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+            await submitPublicRequest('submit-booking-request', {
+              reference: ref,
+              programSlug: 'speaking-classes',
+              programLabel: `${progLabel} (Free Trial)`,
+              requestedDate: payload.preferredDate,
+              requestedTime: payload.preferredTime,
+              requestedTimezone: payload.timezone,
+              fullName: payload.fullName,
+              email: payload.email,
+              phone: payload.phone
+            }).catch(() => null);
           }
           if (!ref) ref = `FT-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-          const progLabel = progSel.options[progSel.selectedIndex]?.textContent || payload.program;
           try {
             const bkEntry = {
               reference: ref,
