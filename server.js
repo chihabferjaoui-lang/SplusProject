@@ -659,28 +659,11 @@ const STAFF_SESSION_TTL_SEC = 12 * 60 * 60;
 const STAFF_SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
 const DEFAULT_SCHEDULE_BUCKETS = {
-  mon: [
-    { id: 'sess-1', time: '09:00', student: 'Sara B.', program: 'Business English', teacher: 'Chihab', status: 'Confirmed' },
-    { id: 'sess-2', time: '14:00', student: 'Omar K.', program: 'Exam Preparation', teacher: 'Chihab', status: 'Confirmed' },
-  ],
-  tue: [
-    { id: 'sess-3', time: '09:00', student: 'Sara B.', program: 'Business English', teacher: 'Chihab', status: 'Confirmed' },
-    { id: 'sess-4', time: '11:30', student: 'Exam Prep group', program: 'Exam Preparation', teacher: 'Chihab', status: 'Confirmed' },
-    { id: 'sess-5', time: '14:00', student: 'Omar K.', program: 'Private Tutoring', teacher: 'Chihab', status: 'Pending' },
-    { id: 'sess-6', time: '17:00', student: 'Lina M.', program: 'Day-to-Day English', teacher: 'Chihab', status: 'Confirmed' },
-  ],
-  wed: [
-    { id: 'sess-7', time: '09:00', student: 'Sara B.', program: 'Business English', teacher: 'Chihab', status: 'Confirmed' },
-    { id: 'sess-8', time: '15:00', student: 'Youssef A.', program: 'Private Tutoring', teacher: 'Chihab', status: 'Confirmed' },
-  ],
-  thu: [
-    { id: 'sess-9', time: '11:30', student: 'Exam Prep group', program: 'Exam Preparation', teacher: 'Chihab', status: 'Confirmed' },
-    { id: 'sess-10', time: '17:00', student: 'Lina M.', program: 'Day-to-Day English', teacher: 'Chihab', status: 'Confirmed' },
-  ],
-  fri: [
-    { id: 'sess-11', time: '10:00', student: 'Hana R.', program: 'Business English', teacher: 'Chihab', status: 'Confirmed' },
-    { id: 'sess-12', time: '16:00', student: 'Adam A.', program: 'Exam Preparation', teacher: 'Chihab', status: 'Confirmed' },
-  ],
+  mon: [],
+  tue: [],
+  wed: [],
+  thu: [],
+  fri: [],
 };
 
 function resolveDataFile(filename) {

@@ -19,32 +19,15 @@ try {
   console.warn("Supabase init warning:", e);
 }
 
-// Default Seed Data
+// Default Workspace Data (no sample/fake records)
 const DEFAULT_WORKSPACE_DATA = {
   active_nav: "overview",
   kronos_week: {
-    mon: [
-      { id: "sess-1", time: "09:00", student: "Sara B.", program: "Business English", teacher: "Chihab", status: "Confirmed" },
-      { id: "sess-2", time: "14:00", student: "Omar K.", program: "Exam Preparation", teacher: "Chihab", status: "Confirmed" }
-    ],
-    tue: [
-      { id: "sess-3", time: "09:00", student: "Sara B.", program: "Business English", teacher: "Chihab", status: "Confirmed" },
-      { id: "sess-4", time: "11:30", student: "Exam Prep group", program: "Exam Preparation", teacher: "Chihab", status: "Confirmed" },
-      { id: "sess-5", time: "14:00", student: "Omar K.", program: "Private Tutoring", teacher: "Chihab", status: "Pending" },
-      { id: "sess-6", time: "17:00", student: "Lina M.", program: "Day-to-Day English", teacher: "Chihab", status: "Confirmed" }
-    ],
-    wed: [
-      { id: "sess-7", time: "09:00", student: "Sara B.", program: "Business English", teacher: "Chihab", status: "Confirmed" },
-      { id: "sess-8", time: "15:00", student: "Youssef A.", program: "Private Tutoring", teacher: "Chihab", status: "Confirmed" }
-    ],
-    thu: [
-      { id: "sess-9", time: "11:30", student: "Exam Prep group", program: "Exam Preparation", teacher: "Chihab", status: "Confirmed" },
-      { id: "sess-10", time: "17:00", student: "Lina M.", program: "Day-to-Day English", teacher: "Chihab", status: "Confirmed" }
-    ],
-    fri: [
-      { id: "sess-11", time: "10:00", student: "Hana R.", program: "Business English", teacher: "Chihab", status: "Confirmed" },
-      { id: "sess-12", time: "16:00", student: "Adam A.", program: "Exam Preparation", teacher: "Chihab", status: "Confirmed" }
-    ]
+    mon: [],
+    tue: [],
+    wed: [],
+    thu: [],
+    fri: []
   },
   genius_lessons: MASTER_LESSONS,
   genius_courses: MASTER_COURSES,
@@ -52,123 +35,15 @@ const DEFAULT_WORKSPACE_DATA = {
   genius_completed: {},
   core_curriculum_seeded: true,
   full_1026_curriculum_seeded: true,
-  era_invoices: [
-    {
-      id: "INV-0042",
-      custNo: "C-000017",
-      name: "Sara B.",
-      program: "Business English",
-      mad: 800,
-      due: "12 Nov",
-      status: "Overdue",
-      statusClass: "overdue",
-      address: "14 Example Street, Casablanca",
-      phone: "+212 600 000 000",
-      email: "sara@example.com",
-      reminders: ["Due-date reminder, sent 9 Nov", "Overdue notice, scheduled 13 Nov"]
-    },
-    {
-      id: "INV-0045",
-      custNo: "C-000021",
-      name: "Omar K.",
-      program: "Exam Preparation",
-      mad: 500,
-      due: "19 Nov",
-      status: "Sent",
-      statusClass: "sent",
-      address: "28 Bd d'Anfa, Casablanca",
-      phone: "+212 611 111 111",
-      email: "omar@example.com",
-      reminders: ["Due-date reminder scheduled 17 Nov"]
-    },
-    {
-      id: "INV-0047",
-      custNo: "C-000024",
-      name: "Lina M.",
-      program: "Day-to-Day English",
-      mad: 600,
-      due: "22 Nov",
-      status: "Sent",
-      statusClass: "sent",
-      address: "5 Rue Victor Hugo, Rabat",
-      phone: "+212 622 222 222",
-      email: "lina@example.com",
-      reminders: ["Invoice sent on issue"]
-    },
-    {
-      id: "INV-0044",
-      custNo: "C-000019",
-      name: "Youssef A.",
-      program: "Private Tutoring",
-      mad: 350,
-      due: "10 Nov",
-      status: "Paid",
-      statusClass: "paid",
-      address: "87 Avenue Hassan II, Casablanca",
-      phone: "+212 633 333 333",
-      email: "youssef@example.com",
-      reminders: ["Paid via Bank Transfer"]
-    },
-    {
-      id: "INV-0043",
-      custNo: "C-000018",
-      name: "Hana R.",
-      program: "Business English",
-      mad: 800,
-      due: "8 Nov",
-      status: "Paid",
-      statusClass: "paid",
-      address: "12 Rue de Fès, Marrakech",
-      phone: "+212 644 444 444",
-      email: "hana@example.com",
-      reminders: ["Receipt sent 8 Nov"]
-    },
-    {
-      id: "INV-0041",
-      custNo: "C-000015",
-      name: "Adam A.",
-      program: "Exam Preparation",
-      mad: 500,
-      due: "5 Nov",
-      status: "Paid",
-      statusClass: "paid",
-      address: "3 Rue Zerktouni, Casablanca",
-      phone: "+212 655 555 555",
-      email: "adam@example.com",
-      reminders: ["Paid via Cash receipt"]
-    }
-  ],
-  customers: [
-    { custNo: "C-000017", name: "Sara B.", email: "sara@example.com", phone: "+212 600 000 000", city: "Casablanca", status: "Active" },
-    { custNo: "C-000021", name: "Omar K.", email: "omar@example.com", phone: "+212 611 111 111", city: "Casablanca", status: "Active" },
-    { custNo: "C-000024", name: "Lina M.", email: "lina@example.com", phone: "+212 622 222 222", city: "Rabat", status: "Active" },
-    { custNo: "C-000019", name: "Youssef A.", email: "youssef@example.com", phone: "+212 633 333 333", city: "Casablanca", status: "Active" },
-    { custNo: "C-000018", name: "Hana R.", email: "hana@example.com", phone: "+212 644 444 444", city: "Marrakech", status: "Active" },
-    { custNo: "C-000015", name: "Adam A.", email: "adam@example.com", phone: "+212 655 555 555", city: "Casablanca", status: "Active" }
-  ],
-  notifications: [
-    { target: "Sara B.", channel: "Email", topic: "Invoice INV-0042 Overdue", scheduled: "13 Nov 2026, 09:00", attempts: 1, status: "Sent" },
-    { target: "Omar K.", channel: "WhatsApp", topic: "Session Reminder (14:00)", scheduled: "17 Nov 2026, 08:30", attempts: 1, status: "Sent" },
-    { target: "Lina M.", channel: "In-app", topic: "New Lesson: Writing Business Emails", scheduled: "17 Nov 2026, 10:00", attempts: 1, status: "Delivered" }
-  ],
-  student_applications: [
-    { id: "stu-sample-1", name: "Fatima E.", email: "fatima@example.com", phone: "+212 670 123 456", program: "Business English", level: "B1", status: "Under Review", submitted: "15 Nov 2026" },
-    { id: "stu-sample-2", name: "Karim Z.", email: "karim@example.com", phone: "+212 661 987 654", program: "Exam Preparation", level: "B2", status: "Approved", submitted: "14 Nov 2026" },
-    { id: "stu-sample-3", name: "Nour H.", email: "nour@example.com", phone: "+212 652 334 455", program: "Day-to-Day English", level: "A2", status: "Contacted", submitted: "12 Nov 2026" }
-  ],
-  teacher_applications: [
-    { id: "tea-sample-1", name: "David M.", email: "david@example.com", phone: "+44 7700 900077", country: "United Kingdom", spec: "CELTA Certified / IELTS", status: "Interviewed", submitted: "10 Nov 2026" },
-    { id: "tea-sample-2", name: "Sophie L.", email: "sophie@example.com", phone: "+33 612 345 678", country: "France", spec: "Business Communication & TOEFL", status: "Under Review", submitted: "13 Nov 2026" }
-  ],
-  class_slots: [
-    { program: "Business English (Evening)", starts: "18:00", ends: "19:30", capacity: "8 / 10", status: "Active" },
-    { program: "IELTS Exam Preparation", starts: "11:30", ends: "13:00", capacity: "6 / 6 (Full)", status: "Full" },
-    { program: "Day-to-Day English A2", starts: "17:00", ends: "18:30", capacity: "4 / 10", status: "Active" }
-  ],
-  newsletter_subscribers: [
-    { email: "subscriber.one@example.com", date: "16 Nov 2026", status: "Active" },
-    { email: "learning.pro@example.com", date: "14 Nov 2026", status: "Active" }
-  ]
+  _sample_data_purged_v1: true,
+  era_invoices: [],
+  customers: [],
+  notifications: [],
+  booking_requests: [],
+  student_applications: [],
+  teacher_applications: [],
+  class_slots: [],
+  newsletter_subscribers: []
 };
 
 
@@ -229,6 +104,28 @@ function loadWorkspaceState() {
   }
   if (!state) {
     state = JSON.parse(JSON.stringify(DEFAULT_WORKSPACE_DATA));
+  }
+  if (!state._sample_data_purged_v1) {
+    const sampleSessionIds = new Set(["sess-1","sess-2","sess-3","sess-4","sess-5","sess-6","sess-7","sess-8","sess-9","sess-10","sess-11","sess-12"]);
+    const sampleInvoiceIds = new Set(["INV-0041","INV-0042","INV-0043","INV-0044","INV-0045","INV-0047"]);
+    const sampleCustNos = new Set(["C-000015","C-000017","C-000018","C-000019","C-000021","C-000024"]);
+    const sampleEmails = new Set(["sara@example.com","omar@example.com","lina@example.com","youssef@example.com","hana@example.com","adam@example.com","fatima@example.com","karim@example.com","nour@example.com","david@example.com","sophie@example.com","subscriber.one@example.com","learning.pro@example.com"]);
+    if (state.kronos_week && typeof state.kronos_week === "object") {
+      Object.keys(state.kronos_week).forEach((k) => {
+        if (Array.isArray(state.kronos_week[k])) {
+          state.kronos_week[k] = state.kronos_week[k].filter((s) => s && !sampleSessionIds.has(s.id));
+        }
+      });
+    }
+    state.era_invoices = (state.era_invoices || []).filter((inv) => inv && !sampleInvoiceIds.has(inv.id) && !sampleEmails.has(String(inv.email || "").toLowerCase()));
+    state.customers = (state.customers || []).filter((c) => c && !sampleCustNos.has(c.custNo) && !sampleEmails.has(String(c.email || "").toLowerCase()));
+    state.notifications = (state.notifications || []).filter((n) => n && !(n.scheduled && String(n.scheduled).includes("Nov 2026") && ["Sara B.","Omar K.","Lina M."].includes(n.target)));
+    state.student_applications = (state.student_applications || []).filter((a) => a && !String(a.id || "").startsWith("stu-sample-") && !sampleEmails.has(String(a.email || "").toLowerCase()));
+    state.teacher_applications = (state.teacher_applications || []).filter((a) => a && !String(a.id || "").startsWith("tea-sample-") && !sampleEmails.has(String(a.email || "").toLowerCase()));
+    state.newsletter_subscribers = (state.newsletter_subscribers || []).filter((s) => s && !sampleEmails.has(String(s.email || "").toLowerCase()));
+    state.class_slots = (state.class_slots || []).filter((sl) => sl && !["Business English (Evening)","IELTS Exam Preparation","Day-to-Day English A2"].includes(sl.program));
+    state._sample_data_purged_v1 = true;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
   }
   (state.student_applications || []).forEach((app, i) => {
     if (!app.id) app.id = `stu-${i}-${Date.now()}`;
