@@ -8021,6 +8021,205 @@ function renderIrisView() {
   mountEl.innerHTML = renderIrisGuideIssuesHtml(selectedGuide);
 }
 
+function buildFallbackIrisGuides() {
+  const overviewMd = `# Iris — S+ Academy Customer Support Module
+
+> **Critical Rule: Iris Is Admin-Side Only**
+> - **Never public or student-facing:** Iris must never appear on the public website or student pages (no link, no menu item, no page, and no mention of Iris anywhere in the public or student frontend).
+> - **Backend only:** When wired into the app in a later step, Iris lives exclusively in the admin workspace (\`admin.html\`), as the very last item of the admin sidebar, and only logged-in staff can open it.
+> - **Not publicly reachable:** Operational guides must stay outside \`public/\` and never be served as public pages or linked from any public page (\`/docs/*\` returns \`404\` on the server).
+> - **Payment isolation via RLS:** Teachers and students must never see \`payment.md\`, invoices, or payment details. Enforce this with **Supabase Row Level Security** (\`public.user_roles\` / \`public.is_admin()\`), not just hidden UI links.
+> - **Student FAQ held until requested:** The student-facing FAQ (\`faq.md\`) is drafted internally only and must **not** be published until explicitly requested in a later step.
+
+---
+
+## Iris Guidelines
+
+### 1. Support Channels & Response Targets
+Use only the official S+ Academy contact channels already on the site:
+- **Email:** \`contact.englishcourse94@gmail.com\`
+- **WhatsApp / Phone:** \`+212 718 613 036\` (\`https://wa.me/212718613036\`)
+- **Standard Target Response Time:** Reply within **24 hours** (prioritize immediately right before or during live classes; formal refund reviews follow the Refund Policy's **3 business days** review and **5–10 business days** processing window).
+
+### 2. Flowchart Standard
+Every issue has one dedicated flowchart built with these rules:
+1. **Mermaid + Plain Text:** Write the chart using Mermaid diagram syntax (\`flowchart TD\`), followed immediately by a numbered plain-text version of the steps so it remains usable if the diagram does not render.
+2. **Start Box:** Open with a clear box naming the problem.
+3. **Diamond Decisions:** Use diamond-shaped boxes (\`{...}\`) for Yes/No questions, with every outgoing arrow clearly labelled \`Yes\` or \`No\`.
+4. **Clear Outcomes:** End every path in a concrete outcome box (for example: *Resend the Zoom link*, *Issue a refund*, *Escalate to the owner*).
+5. **One-Screen Size:** Keep each chart to roughly **6 to 12 boxes**.
+
+### 3. Rules for Every Guide Entry
+Each issue entry must clearly state:
+- **Role per step:** Who acts at each step (**Student**, **Teacher**, or **Owner (admin)**).
+- **Support contact & target time:** Where the student reaches out and expected reply time.
+- **Real platform tools only:** Name only existing S+ Academy features (**Student Login**, **Reset Password**, **Student Dashboard**, **Applications**, **Kronos**, **Live Classroom**, **Genius**, **Customers**, and **Owner-only Era**). Never invent non-existent pages or buttons.
+- **Ready-to-send reply:** One friendly, professional copy-and-paste reply for the Owner, strictly **under 80 words**.
+- **Policy compliance:** Follow the exact S+ Academy **Refund Policy**, **Terms & Conditions**, and **Privacy Policy** on \`index.html\`. Never promise exceptions or guarantees not allowed by those policies.
+- **Owner-only payment rule:** All payment, refund, and invoice troubleshooting belongs strictly to the **Owner (admin)**. Teachers must never view invoices or payment records.
+
+### 4. FAQ Rules (Final Step, Unpublished Draft)
+- 20 to 30 questions grouped under the 5 headings (**Access**, **Payment**, **Scheduling**, **Lessons**, **Technical**).
+- Short answers in plain English, zero internal/technical jargon, aligned with the Refund Policy, Terms, and Privacy Policy, ready to become a site page only when requested.
+
+### 5. Baseline Guidelines for Pending Topics (Minimum Operational Details)
+
+#### scheduling · Group 3: Scheduling (Owner & Teachers)
+- **When a student wants to reschedule:** Check how soon the class starts and what slots are open. Update the session time in Kronos, or move the student's credit to another cohort or program within 12 months.
+- **When a student misses a class:** The teacher marks attendance in My Schedule. Explain our attendance terms politely—missed classes caused by student no-shows or home internet issues are non-refundable, though we always help them get ready for the next session.
+- **When a teacher is late or does not show up:** Treat this as urgent on WhatsApp (+212 718 613 036). Check in with the teacher right away or reschedule the session in Kronos at no cost or penalty to the student.
+- **When there is time zone confusion:** Compare the student's local time against the session time shown in Kronos and their Student Dashboard, then resend the exact date and time with the time zone clearly spelled out.
+
+#### lessons · Group 4: Lessons (Owner & Teachers)
+- **When a student cannot find an assigned lesson:** Show them how to open My assigned learning in their Student Dashboard, and have the teacher or owner verify in Genius that the lesson is assigned to their account.
+- **When a lesson feels too hard or too easy:** The teacher checks the student's level and recent progress notes, adjusts the exercises in Genius, or speaks with the owner about moving the student to a better-fitting group in Kronos.
+- **When a student asks to switch teachers:** The owner handles this directly through Teachers and Kronos so future sessions move smoothly to a new instructor.
+
+#### technical · Group 5: Technical (Owner & Teachers)
+- **Audio, video, or connection problems during class:** Walk the student through checking microphone and camera permissions in their browser, refreshing and rejoining with their room code in Live Video Classroom, switching browsers or devices, or using text chat if audio cuts out. Home internet problems are not refundable, while persistent platform errors blocking entry should be passed to the owner right away.
+
+#### faq · Group 6: Student FAQ (Unpublished Internal Draft)
+- **Ready only when you choose to publish:** 20 to 30 short, plain-English questions and answers across Access, Payment, Scheduling, Lessons, and Technical—written in friendly student language with no internal tool names, kept private until you ask to put it live.`;
+
+  const accessMd = `# Iris — Access Support Guide
+
+**Scope:** Student login problems, password resets, and missing Zoom / live classroom links or confirmation emails.
+**Access Level:** Owner (Admin) and Teachers (if a booking is still waiting on payment check, teachers pass it straight to the owner without looking at invoices).
+**Support Contact:** contact.englishcourse94@gmail.com | WhatsApp: +212 718 613 036
+**Target Response Time:** Reply within 24 hours (answer right away if a class starts within 2 hours).
+
+---
+
+## 1. Student Cannot Log In (Wrong Password, Account Not Found, Unconfirmed Email)
+
+**Handled by:** Student (self-service first), Owner (account verification if they stay stuck).
+**Platform features used:** Student Login (Sign in form, Create a student account, Verify your email address / Resend verification code, and Forgot your password?).
+
+\`\`\`mermaid
+flowchart TD
+    A[Problem: Student cannot log in] --> B{Did they use a real non-disposable email?}
+    B -->|No| C[Student: Create account on Student Login with a real email]
+    B -->|Yes| D{Does an account exist for this email?}
+    D -->|No| C
+    C --> E[Student: Enter 6-digit verification code sent to email]
+    D -->|Yes| F{Is the email address verified?}
+    F -->|No| G[Student: Check spam folder and click Resend verification code]
+    G --> E
+    F -->|Yes| H{Is the password accepted?}
+    H -->|No| I[Student: Click Forgot your password? to reset]
+    H -->|Yes| J[Owner: Check account role and advise within 24h]
+    E --> K[Outcome: Email confirmed and Student Dashboard opens]
+    I --> K
+\`\`\`
+
+### Plain-Text Steps
+1. Make sure the student is on the Student Login page (not the Staff & Teacher sign-in page) and using a real email address, since disposable email addresses are blocked.
+2. If they don't have an account yet, they can click Create a student account, enter their name, real email, and a password of at least 8 characters, then type in the 6-digit code sent to their inbox.
+3. If their email isn't confirmed yet, the page automatically asks them to Verify your email address. Have them check spam for the 6-digit code or click Resend verification code.
+4. If their email is verified but the password isn't working, they can click Forgot your password? to pick a new one.
+5. If they still can't get in, they email contact.englishcourse94@gmail.com or message WhatsApp +212 718 613 036. The owner checks their email spelling in Customers or Applications and replies within 24 hours.
+
+### Ready-to-Send Reply (Owner Copy & Paste)
+> Hi [Student Name],
+>
+> Thanks for reaching out to S+ Academy. Please sign in on our Student Login page using the email address you registered with. If you haven't verified your email yet, check your spam folder for our 6-digit verification code or click Resend verification code. If your password isn't working, click Forgot your password? to set a new one. Just reply here if you still need help!
+>
+> Best regards,
+> S+ Academy Support
+
+*(68 words)*
+
+---
+
+## 2. Student Forgot Their Password
+
+**Handled by:** Student (self-service reset), Owner (backup help if the email does not arrive).
+**Platform features used:** Student Login ("Forgot your password?") and Reset Password ("Choose a new password").
+
+\`\`\`mermaid
+flowchart TD
+    A[Problem: Student forgot their password] --> B[Student: Open Student Login and click Forgot your password?]
+    B --> C[Student: Enter account email and submit reset form]
+    C --> D{Did the reset link arrive within 10 minutes?}
+    D -->|No| E[Student: Check spam/junk and confirm exact registered email]
+    E --> F{Still no reset email received?}
+    F -->|Yes| G[Owner: Confirm registered email via Email/WhatsApp within 24h]
+    F -->|No| H[Student: Open reset link and save new 8+ char password]
+    D -->|Yes| H
+    G --> B
+    H --> I[Outcome: Return to Student Login and sign in]
+\`\`\`
+
+### Plain-Text Steps
+1. The student opens Student Login and clicks Forgot your password?.
+2. They enter their registered email address, complete any displayed security check, and click Send password reset email.
+3. They wait up to 10 minutes and check their Inbox, Promotions, and Spam folders for the S+ Academy reset link.
+4. They open the link, enter and confirm a new password of at least 8 characters, and click Update password.
+5. If no email arrives, they message contact.englishcourse94@gmail.com or WhatsApp +212 718 613 036. The owner checks which email address is on file in Customers and replies within 24 hours (without ever reading or sharing passwords).
+
+### Ready-to-Send Reply (Owner Copy & Paste)
+> Hi [Student Name],
+>
+> No problem at all! Please go to our Student Login page, click Forgot your password?, and enter your registered email ([email]). You'll get a secure reset link within a few minutes—be sure to check your spam or promotions folder too. Once you pick a new password (at least 8 characters), you can sign straight back in. Let us know if the link doesn't arrive!
+>
+> Best regards,
+> S+ Academy Support
+
+*(70 words)*
+
+---
+
+## 3. Student Did Not Receive the Zoom Link or Confirmation Email
+
+**Handled by:** Student (checks portal & spam), Owner (verifies booking & sends link; owner only checks payment status if unconfirmed), Teacher (shares active live room code only if the class is already confirmed in My Schedule).
+**Platform features used:** Student Dashboard (Upcoming schedule, Live Video Classroom, Notifications), Admin Workspace Applications (Booking Requests), Kronos (Schedule), and Live Classroom (Invite link / room code).
+
+\`\`\`mermaid
+flowchart TD
+    A[Problem: Missing Zoom link or confirmation email] --> B[Owner: Check Applications and Kronos for booking]
+    B --> C{Is the session confirmed in Kronos?}
+    C -->|No| D{Has 24h passed since the student booked?}
+    D -->|No| E[Owner: Confirm booking is under review within 24h window]
+    D -->|Yes| F{Is approval or payment pending?}
+    F -->|Yes| G[Owner only: Verify payment in Era or Applications first]
+    F -->|No| H[Owner: Approve booking to Kronos and send confirmation]
+    C -->|Yes| I[Student: Check spam folder and Student Dashboard Schedule / Live Classroom]
+    I --> J{Can the student open the class now?}
+    J -->|No| K[Owner or Teacher: Send Live Classroom Invite link or Zoom link]
+    J -->|Yes| L[Outcome: Student enters class]
+    H --> K
+    K --> L
+\`\`\`
+
+### Plain-Text Steps
+1. Booking confirmations and class links go out within 24 hours. If the student booked recently, reassure them by email or WhatsApp.
+2. The owner checks Applications (Booking Requests) and Kronos (Schedule). If the booking is still pending or waiting on payment confirmation, only the owner verifies payment in Era before approving it into Kronos. If a teacher is asked before class, the teacher checks My Schedule only and passes any missing booking to the owner.
+3. Once confirmed, the student checks their spam folder for the confirmation email and signs into their Student Dashboard, where confirmed sessions appear under Upcoming schedule and active classes appear in Live Video Classroom.
+4. For quick help before class, the owner (or assigned teacher if already confirmed in My Schedule) copies the Invite link or room code and sends it via contact.englishcourse94@gmail.com or WhatsApp +212 718 613 036.
+
+### Ready-to-Send Reply (Owner Copy & Paste)
+> Hi [Student Name],
+>
+> Your class for [Program] on [Date & Time] is confirmed! You can sign in to your Student Dashboard and join right from Upcoming schedule or Live Video Classroom, or use this direct link / room code: [Link or Room Code]. If our confirmation email isn't in your inbox, please check your spam folder. Message us anytime before class if you need a hand!
+>
+> Best regards,
+> S+ Academy Support
+
+*(70 words)*`;
+
+  const adminPaymentOverview = `\n#### payment · Group 2: Payment (Owner Only — Current Workflow)\n- **How payments are handled today:** Until online checkout is connected, payments, receipts, and refunds are handled in MAD through email (contact.englishcourse94@gmail.com), WhatsApp (+212 718 613 036), Applications, and the owner-only Era invoices page. Only the owner handles payment questions; teachers never open Era or look up invoices.\n- **When a student says they paid, but their booking is still unconfirmed:** Ask them to send their payment proof or transfer reference by email or WhatsApp. Match it against Applications and Era, mark the invoice as paid with Record payment, approve the session in Kronos, and send their confirmation and class link within 24 hours.\n- **When a student asks for a refund:** Check the official Refund Policy first. A full refund is allowed when requested within 7 days of enrollment and before the first class, if S+ Academy cancels a course, or if a documented technical problem on our side keeps blocking access. After the first class (still within 7 days) with a valid reason, a 50% refund may be considered, or the student can move their credit to a future cohort or program within 12 months. Always review requests within 3 business days and process approved refunds within 5 to 10 business days.\n- **When a student questions an invoice or needs a receipt:** Search for the student by name or customer number in Era, double-check the MAD amount and payment status, open the invoice view to send or fix their receipt, or send a polite payment reminder if a balance is still due.\n`;
+
+  return [
+    { slug: "overview", title: "Guidelines & Index", category: "guidelines", audience: "staff", ready: true, contentMd: isTeacherMode() ? overviewMd : overviewMd.replace("### 5. Baseline Guidelines for Pending Topics (Minimum Operational Details)\n", "### 5. Baseline Guidelines for Pending Topics (Minimum Operational Details)\n" + adminPaymentOverview) },
+    { slug: "access", title: "Access", category: "access", audience: "staff", ready: true, contentMd: accessMd },
+    { slug: "payment", title: "Payment", category: "payment", audience: "admin_only", ready: false, contentMd: "" },
+    { slug: "scheduling", title: "Scheduling", category: "scheduling", audience: "staff", ready: false, contentMd: "" },
+    { slug: "lessons", title: "Lessons", category: "lessons", audience: "staff", ready: false, contentMd: "" },
+    { slug: "technical", title: "Technical", category: "technical", audience: "staff", ready: false, contentMd: "" },
+    { slug: "faq", title: "Student FAQ (Draft)", category: "faq", audience: "admin_only", ready: false, contentMd: "" }
+  ];
+}
+
 async function loadIrisGuides() {
   if (!currentStaffRole) return;
   let loaded = [];
@@ -8062,6 +8261,10 @@ async function loadIrisGuides() {
     } catch {
       // Table optional if migration hasn't been applied yet
     }
+  }
+
+  if (!loaded.length) {
+    loaded = buildFallbackIrisGuides();
   }
 
   if (isTeacherMode()) {
