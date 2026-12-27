@@ -2755,17 +2755,9 @@ async function loadStudentAccount() {
     3,
     "No course access has been recorded yet."
   );
-  fillTable(
-    document.querySelector("[data-orders-body]"),
-    orders.map((item) => [
-      item.programs?.name || "Course",
-      `${item.amount_mad} ${item.currency}`,
-      item.status,
-      formatDate(item.paid_at || item.created_at)
-    ]),
-    4,
-    "No enrollment or payment records are available."
-  );
+
+  cachedSupabaseOrders = Array.isArray(orders) ? orders : [];
+  renderOrdersTable();
 
   document.querySelector("[data-refresh-notifications]")?.addEventListener("click", async (event) => {
     const button = event.currentTarget;
@@ -2945,6 +2937,45 @@ function setupBookingReferenceClaim() {
   });
 }
 
+let cachedSupabaseOrders = [];
+
+function readLocalStudentPayments() {
+  const email = String(currentUser?.email || "").trim().toLowerCase();
+  if (!email) return [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem("splus_student_payments_v1") || "[]");
+    return Array.isArray(parsed)
+      ? parsed.filter((p) => String(p?.email || "").trim().toLowerCase() === email)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function recordLocalStudentPayment(entry) {
+  try {
+    const existing = JSON.parse(localStorage.getItem("splus_student_payments_v1") || "[]");
+    const list = Array.isArray(existing) ? existing : [];
+    list.unshift(entry);
+    localStorage.setItem("splus_student_payments_v1", JSON.stringify(list.slice(0, 100)));
+  } catch {}
+}
+
+function renderOrdersTable() {
+  const combined = [...readLocalStudentPayments(), ...(cachedSupabaseOrders || [])];
+  fillTable(
+    document.querySelector("[data-orders-body]"),
+    combined.map((item) => [
+      item.programs?.name || item.programName || "Course",
+      `${item.amount_mad} ${item.currency || "MAD"}`,
+      item.status || "Paid",
+      formatDate(item.paid_at || item.created_at)
+    ]),
+    4,
+    "No enrollment or payment records are available."
+  );
+}
+
 function setupPaddleSandboxButton() {
   const btn = document.getElementById("btnPaddleSandboxPay");
   const select = document.getElementById("spPaddleProgramSelect");
@@ -2970,7 +3001,22 @@ function setupPaddleSandboxButton() {
         }
       },
       onCompleted: () => {
-        showMessage("Sandbox checkout completed! Your test transaction was sent to Paddle.", "success");
+        const madPrices = {
+          "business-english": 800,
+          "exam-preparation": 500,
+          "day-to-day-english": 600,
+          "private-tutoring": 350
+        };
+        recordLocalStudentPayment({
+          email: currentUser?.email || "",
+          programName: label.replace(/\s*\(.*?\)\s*/g, "").trim() || "English Program",
+          amount_mad: madPrices[slug] || 800,
+          currency: "MAD",
+          status: "Paid (Sandbox)",
+          paid_at: new Date().toISOString()
+        });
+        renderOrdersTable();
+        showMessage("Sandbox checkout completed! Your test payment is recorded below.", "success");
       }
     });
     btn.disabled = false;
