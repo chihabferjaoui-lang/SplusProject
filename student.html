@@ -427,7 +427,17 @@
 
         <section class="portal-card" aria-labelledby="invoices-title">
           <h2 id="invoices-title">Invoices &amp; Enrollment Records</h2>
-          <p class="portal-note">Recorded status only. No payment is collected on this page.</p>
+          <p class="portal-note">Prices are shown in MAD. At checkout, Paddle automatically converts the amount to your local currency.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--portal-border);border-radius:10px;background:#f8fafc;margin-bottom:16px;">
+            <select id="spPaddleProgramSelect" style="flex:1;min-width:210px;padding:8px 10px;border:1px solid var(--portal-border);border-radius:8px;background:#fff;">
+              <option value="business-english">Business English (800 MAD / mo)</option>
+              <option value="exam-preparation">Exam Preparation (500 MAD / mo)</option>
+              <option value="day-to-day-english">Day-to-Day English (600 MAD / mo)</option>
+              <option value="private-tutoring">Private Tutoring (350 MAD / mo)</option>
+            </select>
+            <button type="button" class="portal-button-secondary sp-btn-sm" id="btnPaddleSandboxPay">Pay with Paddle (Sandbox)</button>
+            <span id="spPaddlePayStatus" class="portal-note" style="margin:0;width:100%;"></span>
+          </div>
           <div class="portal-table-wrap" style="margin-bottom:16px;">
             <table class="portal-table">
               <thead><tr><th>Invoice</th><th>Issued</th><th>Due</th><th>Total</th><th>Paid</th><th>Status</th></tr></thead>
@@ -474,6 +484,8 @@
   <div id="spToast" class="sp-toast" role="status" aria-live="polite"></div>
 
   <script src="js/supabase-config.js"></script>
+  <script src="js/paddle-config.js"></script>
+  <script type="module" src="js/paddle-checkout.js"></script>
   <script src="js/question-bank-a1-a2.js"></script>
   <script src="js/question-bank-b1-b2.js"></script>
   <script src="js/question-bank-c1-c2.js"></script>

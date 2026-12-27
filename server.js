@@ -16,7 +16,12 @@ app.set('trust proxy', 1);
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
 
-app.use(express.json({ limit: '512kb' }));
+app.use(express.json({
+  limit: '512kb',
+  verify: (req, _res, buf) => {
+    req.rawBody = buf.toString('utf8');
+  },
+}));
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
@@ -97,6 +102,26 @@ app.get('/js/supabase-config.js', (_req, res) => {
     turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || '',
   };
   res.send(`window.SPLUS_SUPABASE_CONFIG = Object.freeze(${JSON.stringify(payload)});\n`);
+});
+
+// Serve public client Paddle config dynamically from server environment secrets (never exposes webhook secret)
+app.get('/js/paddle-config.js', (_req, res) => {
+  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  const env = String(process.env.PADDLE_ENV || 'sandbox').trim().toLowerCase() === 'production'
+    ? 'production'
+    : 'sandbox';
+  const payload = {
+    env,
+    clientToken: String(process.env.PADDLE_CLIENT_TOKEN || '').trim(),
+    prices: {
+      'business-english': String(process.env.PADDLE_PRICE_BUSINESS || '').trim(),
+      'exam-preparation': String(process.env.PADDLE_PRICE_EXAM || '').trim(),
+      'day-to-day-english': String(process.env.PADDLE_PRICE_DAILY || '').trim(),
+      'private-tutoring': String(process.env.PADDLE_PRICE_TUTORING || '').trim(),
+    },
+  };
+  res.send(`window.SPLUS_PADDLE_CONFIG = Object.freeze(${JSON.stringify(payload)});\n`);
 });
 
 app.use((req, res, next) => {
@@ -2993,6 +3018,98 @@ app.patch('/api/admin/bookings/:reference', async (req, res) => {
   store.bookings[idx].status = nextStatus;
   await saveBookingsStore(store);
   return res.json({ ok: true, booking: store.bookings[idx] });
+});
+
+// ============================================================
+// Paddle Billing Sandbox & Production Webhook Endpoints
+// ============================================================
+const PADDLE_PAYMENTS_FILE = resolveDataFile('paddle-payments.json');
+
+async function loadPaddlePaymentsStore() {
+  const store = await readJsonFile(PADDLE_PAYMENTS_FILE, { events: [] });
+  return { events: Array.isArray(store.events) ? store.events : [] };
+}
+
+async function savePaddlePaymentsStore(store) {
+  await writeJsonFileAtomic(PADDLE_PAYMENTS_FILE, {
+    events: Array.isArray(store.events) ? store.events.slice(0, 500) : [],
+  });
+}
+
+function verifyPaddleSignatureHeader(rawBody, signatureHeader, secret) {
+  if (!rawBody || !signatureHeader || !secret) return false;
+  let ts = '';
+  let h1 = '';
+  for (const part of String(signatureHeader).split(';')) {
+    const [k, v] = part.trim().split('=');
+    if (k === 'ts' && v) ts = v.trim();
+    if (k === 'h1' && v) h1 = v.trim().toLowerCase();
+  }
+  if (!ts || !h1 || !/^[0-9a-f]+$/i.test(h1)) return false;
+  const expected = crypto.createHmac('sha256', secret).update(`${ts}:${rawBody}`).digest('hex');
+  const h1Buf = Buffer.from(h1, 'hex');
+  const expBuf = Buffer.from(expected, 'hex');
+  return h1Buf.length === expBuf.length && crypto.timingSafeEqual(h1Buf, expBuf);
+}
+
+app.post('/api/payments/paddle-webhook', async (req, res) => {
+  const secret = String(process.env.PADDLE_WEBHOOK_SECRET || '').trim();
+  if (!secret) {
+    return res.status(503).json({ error: 'Paddle webhook secret is not configured.' });
+  }
+  const sigHeader = req.headers['paddle-signature'];
+  const rawBody = typeof req.rawBody === 'string' ? req.rawBody : JSON.stringify(req.body || {});
+  if (!verifyPaddleSignatureHeader(rawBody, sigHeader, secret)) {
+    return res.status(401).json({ error: 'Invalid Paddle webhook signature.' });
+  }
+
+  const event = req.body && typeof req.body === 'object' ? req.body : {};
+  const eventId = String(event.event_id || crypto.randomUUID());
+  const eventType = String(event.event_type || 'unknown');
+  const data = event.data && typeof event.data === 'object' ? event.data : {};
+  const customData = data.custom_data && typeof data.custom_data === 'object' ? data.custom_data : {};
+
+  const store = await loadPaddlePaymentsStore();
+  if (!store.events.some((e) => e.eventId === eventId)) {
+    store.events.unshift({
+      eventId,
+      eventType,
+      transactionId: String(data.id || ''),
+      status: String(data.status || ''),
+      customerEmail: String(data.customer?.email || customData.customerEmail || ''),
+      bookingRef: String(customData.bookingRef || ''),
+      programSlug: String(customData.programSlug || ''),
+      programName: String(customData.programName || ''),
+      env: String(process.env.PADDLE_ENV || 'sandbox').toLowerCase() === 'production' ? 'production' : 'sandbox',
+      receivedAt: new Date().toISOString(),
+    });
+    await savePaddlePaymentsStore(store);
+  }
+
+  if (
+    (eventType === 'transaction.completed' || eventType === 'transaction.paid')
+    && customData.bookingRef
+  ) {
+    const bookingsStore = await loadBookingsStore();
+    const targetRef = String(customData.bookingRef).trim().toUpperCase();
+    const match = bookingsStore.bookings.find((b) => String(b.reference || '').toUpperCase() === targetRef);
+    if (match) {
+      match.status = 'Confirmed';
+      match.paymentStatus = 'Paid';
+      await saveBookingsStore(bookingsStore);
+    }
+  }
+
+  return res.json({ ok: true, eventId, eventType });
+});
+
+app.get('/api/admin/paddle-payments', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const auth = await resolveStaffRequestAuth(req);
+  if (!auth) return res.status(401).json({ error: 'Administrator sign-in is required.' });
+  if (auth.role !== 'admin') return res.status(403).json({ error: 'Only administrators can view payment events.' });
+  const store = await loadPaddlePaymentsStore();
+  return res.json({ ok: true, events: store.events });
 });
 
 const PAGE_ALIASES = {

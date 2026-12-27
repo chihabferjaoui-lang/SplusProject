@@ -82,6 +82,23 @@ export async function openPaddleCheckout({
       );
     }
 
+    let convertedHint = "";
+    try {
+      if (typeof window.Paddle.PricePreview === "function") {
+        const preview = await window.Paddle.PricePreview({
+          items: [{ priceId: resolvedPriceId, quantity: 1 }]
+        });
+        const line = preview?.data?.details?.lineItems?.[0];
+        const formatted = line?.formattedTotals?.total;
+        const currency = preview?.data?.currencyCode;
+        if (formatted && currency) {
+          convertedHint = ` Checkout currency: ${formatted} (${currency}).`;
+        }
+      }
+    } catch {
+      // Proceed to checkout even if price preview is unavailable
+    }
+
     const openOptions = {
       items: [{ priceId: resolvedPriceId, quantity: 1 }],
       customData: {
@@ -96,7 +113,7 @@ export async function openPaddleCheckout({
     }
 
     window.Paddle.Checkout.open(openOptions);
-    report("Paddle Sandbox checkout opened.", false);
+    report(`Paddle Sandbox checkout opened.${convertedHint}`, false);
     return { ok: true };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Could not open Paddle checkout.";

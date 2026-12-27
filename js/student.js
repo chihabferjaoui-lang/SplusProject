@@ -2945,10 +2945,43 @@ function setupBookingReferenceClaim() {
   });
 }
 
+function setupPaddleSandboxButton() {
+  const btn = document.getElementById("btnPaddleSandboxPay");
+  const select = document.getElementById("spPaddleProgramSelect");
+  const statusEl = document.getElementById("spPaddlePayStatus");
+  if (!btn || !select) return;
+  btn.addEventListener("click", async () => {
+    const slug = select.value || "business-english";
+    const label = select.options[select.selectedIndex]?.textContent || "English Program";
+    if (!window.SPlusPaddle?.openCheckout) {
+      if (statusEl) statusEl.textContent = "Paddle checkout helper is still loading. Please try again.";
+      return;
+    }
+    btn.disabled = true;
+    await window.SPlusPaddle.openCheckout({
+      programSlug: slug,
+      programName: label,
+      customerEmail: currentUser?.email || "",
+      studentId: currentUser?.id || "",
+      onStatus: (msg, isError) => {
+        if (statusEl) {
+          statusEl.textContent = msg;
+          statusEl.style.color = isError ? "#b91c1c" : "#047857";
+        }
+      },
+      onCompleted: () => {
+        showMessage("Sandbox checkout completed! Your test transaction was sent to Paddle.", "success");
+      }
+    });
+    btn.disabled = false;
+  });
+}
+
 setupPortalInteractions();
 setupSpeakingStudio();
 setupStudentBookingForm();
 setupBookingReferenceClaim();
+setupPaddleSandboxButton();
 
 try {
   await loadStudentAccount();
