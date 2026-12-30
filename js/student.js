@@ -2980,15 +2980,14 @@ function setupPaddleSandboxButton() {
   const btn = document.getElementById("btnPaddleSandboxPay");
   const select = document.getElementById("spPaddleProgramSelect");
   const statusEl = document.getElementById("spPaddlePayStatus");
-  if (!btn || !select) return;
-  btn.addEventListener("click", async () => {
-    const slug = select.value || "business-english";
-    const label = select.options[select.selectedIndex]?.textContent || "English Program";
+  const plansWrap = document.getElementById("spSubscriptionPlans");
+
+  const startCheckout = async (slug, label, triggerBtn) => {
     if (!window.SPlusPaddle?.openCheckout) {
       if (statusEl) statusEl.textContent = "Paddle checkout helper is still loading. Please try again.";
       return;
     }
-    btn.disabled = true;
+    if (triggerBtn) triggerBtn.disabled = true;
     await window.SPlusPaddle.openCheckout({
       programSlug: slug,
       programName: label,
@@ -3020,8 +3019,27 @@ function setupPaddleSandboxButton() {
         showMessage("Sandbox checkout completed! Your test payment is recorded below.", "success");
       }
     });
-    btn.disabled = false;
-  });
+    if (triggerBtn) triggerBtn.disabled = false;
+  };
+
+  if (btn && select) {
+    btn.addEventListener("click", () => {
+      const slug = select.value || "business-english";
+      const label = select.options[select.selectedIndex]?.textContent || "English Program";
+      startCheckout(slug, label, btn);
+    });
+  }
+
+  if (plansWrap) {
+    plansWrap.addEventListener("click", (e) => {
+      const planBtn = e.target.closest("[data-paddle-plan]");
+      if (!planBtn) return;
+      const slug = planBtn.dataset.paddlePlan || "business-english";
+      const label = planBtn.dataset.paddleLabel || "English Program";
+      if (select) select.value = slug;
+      startCheckout(slug, label, planBtn);
+    });
+  }
 }
 
 setupPortalInteractions();

@@ -427,8 +427,45 @@
         </section>
 
         <section class="portal-card" id="payments" aria-labelledby="invoices-title">
-          <h2 id="invoices-title">Payments &amp; Invoices</h2>
-          <p class="portal-note">Prices are shown in MAD. At checkout, Paddle automatically converts the amount to your local currency.</p>
+          <h2 id="invoices-title">Payments &amp; Subscriptions</h2>
+          <p class="portal-note">Choose a subscription plan below. Prices are shown in MAD, and Paddle automatically converts the total to your local currency at checkout.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px;" id="spSubscriptionPlans">
+            <div style="border:1px solid var(--portal-border);border-radius:10px;padding:14px;background:#f8fafc;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+              <div>
+                <strong style="display:block;font-size:15px;">Business English</strong>
+                <span class="portal-note" style="display:block;margin-top:4px;">800 MAD / month</span>
+              </div>
+              <button type="button" class="portal-button-secondary sp-btn-sm" data-paddle-plan="business-english" data-paddle-label="Business English (800 MAD / mo)">Subscribe</button>
+            </div>
+            <div style="border:1px solid var(--portal-border);border-radius:10px;padding:14px;background:#f8fafc;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+              <div>
+                <strong style="display:block;font-size:15px;">Exam Preparation</strong>
+                <span class="portal-note" style="display:block;margin-top:4px;">500 MAD / month</span>
+              </div>
+              <button type="button" class="portal-button-secondary sp-btn-sm" data-paddle-plan="exam-preparation" data-paddle-label="Exam Preparation (500 MAD / mo)">Subscribe</button>
+            </div>
+            <div style="border:1px solid var(--portal-border);border-radius:10px;padding:14px;background:#f8fafc;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+              <div>
+                <strong style="display:block;font-size:15px;">Day-to-Day English</strong>
+                <span class="portal-note" style="display:block;margin-top:4px;">600 MAD / month</span>
+              </div>
+              <button type="button" class="portal-button-secondary sp-btn-sm" data-paddle-plan="day-to-day-english" data-paddle-label="Day-to-Day English (600 MAD / mo)">Subscribe</button>
+            </div>
+            <div style="border:1px solid var(--portal-border);border-radius:10px;padding:14px;background:#f8fafc;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+              <div>
+                <strong style="display:block;font-size:15px;">Private Tutoring</strong>
+                <span class="portal-note" style="display:block;margin-top:4px;">350 MAD / month</span>
+              </div>
+              <button type="button" class="portal-button-secondary sp-btn-sm" data-paddle-plan="private-tutoring" data-paddle-label="Private Tutoring (350 MAD / mo)">Subscribe</button>
+            </div>
+            <div style="border:1px solid var(--portal-border);border-radius:10px;padding:14px;background:#f8fafc;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+              <div>
+                <strong style="display:block;font-size:15px;">Speaking Classes</strong>
+                <span class="portal-note" style="display:block;margin-top:4px;">100 MAD / hour</span>
+              </div>
+              <button type="button" class="portal-button-secondary sp-btn-sm" data-paddle-plan="speaking-classes" data-paddle-label="Speaking Classes (100 MAD / hr)">Subscribe</button>
+            </div>
+          </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--portal-border);border-radius:10px;background:#f8fafc;margin-bottom:16px;">
             <select id="spPaddleProgramSelect" style="flex:1;min-width:210px;padding:8px 10px;border:1px solid var(--portal-border);border-radius:8px;background:#fff;">
               <option value="business-english">Business English (800 MAD / mo)</option>
