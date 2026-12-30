@@ -120,6 +120,7 @@ app.get('/js/paddle-config.js', (_req, res) => {
       'exam-preparation': String(process.env.PADDLE_PRICE_EXAM || '').trim(),
       'day-to-day-english': String(process.env.PADDLE_PRICE_DAILY || '').trim(),
       'private-tutoring': String(process.env.PADDLE_PRICE_TUTORING || '').trim(),
+      'speaking-classes': String(process.env.PADDLE_PRICE_SPEAKING || '').trim(),
     },
   };
   res.send(`window.SPLUS_PADDLE_CONFIG = Object.freeze(${JSON.stringify(payload)});\n`);

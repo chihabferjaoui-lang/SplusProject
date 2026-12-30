@@ -3005,7 +3005,8 @@ function setupPaddleSandboxButton() {
           "business-english": 800,
           "exam-preparation": 500,
           "day-to-day-english": 600,
-          "private-tutoring": 350
+          "private-tutoring": 350,
+          "speaking-classes": 100
         };
         recordLocalStudentPayment({
           email: currentUser?.email || "",
